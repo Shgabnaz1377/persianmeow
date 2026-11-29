@@ -1,15 +1,19 @@
 # Spoken forms for PersianMeow's audio
 
-The app shows Persian as it is written, but the recorded audio should sound like real everyday Persian
+The app shows Persian as it is written. From B1 on, the recorded audio sounds like real everyday Persian
 (Tehran colloquial), the way a friendly native speaker would say the sentence to a learner. These files map a
-displayed text to the text the voice should read. The display never changes; only the audio does.
+displayed text to the text the voice should read, and the app shows that spoken form under the sentence
+("Spoken: …", in FaText) so the learner sees why the audio differs.
+
+A1 and A2 have no spoken forms on purpose: beginners hear exactly what they read. (A learner who saw
+"man Sârâ hastam" and heard "man Sârâm" reported the audio as cut off.)
 
 ## File format
-`src/content/spoken/<level>.ts` (a1, a2, b1, b2):
+`src/content/spoken/<level>.ts` (b1, b2, tracks):
 
 ```ts
 /** Displayed Persian → how the voice should say it (only entries that differ). */
-export const SPOKEN_A1: Record<string, string> = {
+export const SPOKEN_B1: Record<string, string> = {
   'من آب می‌خواهم.': 'من آب می‌خوام.',
 }
 ```

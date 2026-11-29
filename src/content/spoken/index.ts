@@ -1,9 +1,6 @@
-import { SPOKEN_A1 } from './a1.ts'
-import { SPOKEN_A2 } from './a2.ts'
 import { SPOKEN_B1 } from './b1.ts'
 import { SPOKEN_B2 } from './b2.ts'
 import { SPOKEN_TRACKS } from './tracks.ts'
-import { SPOKEN_COUPLES } from './couples.ts'
 
 /** Pishi's own lines, said the everyday way. */
 const SPOKEN_OTHER: Record<string, string> = {
@@ -11,7 +8,9 @@ const SPOKEN_OTHER: Record<string, string> = {
 }
 
 /**
- * Displayed Persian → how the recorded voice says it (everyday Tehran Persian).
- * Used only when generating audio (scripts/gen-audio.ts); the app always shows the written text.
+ * Displayed Persian → how the recorded voice says it (everyday Tehran Persian), from B1 on.
+ * A1–A2 learners hear exactly what they read: a beginner who sees "man Sârâ hastam" and hears "man Sârâm"
+ * thinks the audio is cut off. From B1 the audio is the spoken form, and the app shows it under the
+ * sentence (FaText), so the difference is visible. Used by scripts/gen-audio.ts and by FaText.
  */
-export const SPOKEN: Record<string, string> = { ...SPOKEN_OTHER, ...SPOKEN_A1, ...SPOKEN_A2, ...SPOKEN_B1, ...SPOKEN_B2, ...SPOKEN_TRACKS, ...SPOKEN_COUPLES }
+export const SPOKEN: Record<string, string> = { ...SPOKEN_OTHER, ...SPOKEN_B1, ...SPOKEN_B2, ...SPOKEN_TRACKS }

@@ -263,7 +263,7 @@ export const PRIVACY_VERSION = '2026-11-28'
 
 /**
  * Everything the course keeps about the signed-in learner, as one JSON document (GDPR: right of access
- * and data portability): account, profile, saved progress and their pronunciation reports.
+ * and data portability): account, profile (with the weekly league fields), saved progress and their pronunciation reports.
  */
 export async function exportMyData(): Promise<{ data?: object; error?: string }> {
   if (!sb || !account.user) return { error: t('You are not signed in.') }
@@ -281,6 +281,10 @@ export async function exportMyData(): Promise<{ data?: object; error?: string }>
       exported: new Date().toISOString(),
       account: { id: u.id, email: u.email, created_at: auth.user?.created_at, last_sign_in_at: auth.user?.last_sign_in_at, metadata: auth.user?.user_metadata },
       profile: profile.data,
+      // The weekly league (columns on the profile): whether you joined, your nickname and this week's XP.
+      league: profile.data
+        ? { joined: profile.data.league ?? false, nickname: profile.data.nickname ?? null, week_start: profile.data.week_start ?? null, week_xp: profile.data.week_xp ?? 0 }
+        : null,
       progress: progress.data,
       pronunciation_reports: feedback.data,
       this_device: JSON.parse(JSON.stringify(P)),

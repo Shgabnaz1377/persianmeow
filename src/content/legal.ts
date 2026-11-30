@@ -26,6 +26,7 @@ const en = (app: string): Record<LegalDoc, Text> => ({
         'When you sign up we store your name, your email address and your password (encrypted; we never see it), the date you joined and the last time you used the app.',
         'Your progress is copied to your account so it follows you to other devices.',
         'If you press "sounds wrong?" on a word, we store your note, the word and when you sent it, so a native speaker can fix it.',
+        'The weekly league is off unless you join it. If you join, we store the nickname you choose and the XP you earn each week, and other league members see your nickname and weekly XP on the board (never your name or email). When you leave the league (League → Leave the league), your nickname and weekly XP are erased and no longer shown to anyone.',
         'We use this only to run your account, sync your progress, fix the course and see how many people learn and how often. The owner can see the list of learners, with their name, email and progress, to look after the app.',
       ] },
       { h: 'Who else handles it', p: [
@@ -95,6 +96,7 @@ const it = (app: string): Record<LegalDoc, Text> => ({
         "Quando ti registri conserviamo nome, indirizzo email e password (cifrata: non la vediamo mai), la data di iscrizione e l'ultima volta che hai usato l'app.",
         'I progressi vengono copiati nel tuo account, così ti seguono su altri dispositivi.',
         'Se premi "suona male?" su una parola, conserviamo la tua nota, la parola e la data, così un madrelingua può correggerla.',
+        "La classifica settimanale è spenta finché non ti unisci. Se ti unisci, conserviamo il soprannome che scegli e i punti XP che guadagni ogni settimana, e gli altri partecipanti vedono in classifica il tuo soprannome e i tuoi XP della settimana (mai nome o email). Quando esci dalla classifica (Classifica → Esci dalla classifica), soprannome e XP settimanali vengono cancellati e nessuno li vede più.",
         "Usiamo questi dati solo per gestire l'account, sincronizzare i progressi, correggere il corso e capire quante persone studiano e quanto spesso. La titolare vede l'elenco degli studenti, con nome, email e progressi, per curare l'app.",
       ] },
       { h: 'Chi altro li tratta', p: [

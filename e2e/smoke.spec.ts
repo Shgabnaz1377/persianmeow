@@ -343,6 +343,18 @@ test('Progress fits one phone screen with its sections folding', async ({ page }
   expect(ignoreFonts(problems)).toEqual([])
 })
 
+test('the weekly league asks guests to sign in and fits one phone screen', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/league')
+  await expect(page.getByRole('heading', { name: 'Weekly league' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to join the league' })).toBeVisible()
+  expect(await fitsScreen(page)).toBe(true)
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/#\/account\?next=(\/|%2F)league/)
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
 test('Alphabet fits one phone screen: the path, letter tabs, and a sheet for each letter', async ({ page }) => {
   const problems = watchConsole(page)
   await page.setViewportSize({ width: 390, height: 844 })

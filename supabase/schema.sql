@@ -237,3 +237,42 @@ end $$;
 
 revoke execute on function public.is_reviewer(), public.pron_feedback_list(), public.limit_reports() from public, anon;
 grant execute on function public.is_reviewer(), public.pron_feedback_list() to authenticated;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Weekly league (opt-in leaderboard). Safe to run again.
+-- A learner who joins picks a nickname; the app keeps week_start (day number of this week's Monday,
+-- days since 1970) and week_xp (XP earned since then) up to date on their own profile.
+-- Other members see only nickname and week_xp, through league_board(); nothing else about anyone.
+-- Leaving sets league = false and clears the nickname. Deleting the account deletes the profile, so these go too.
+-- ─────────────────────────────────────────────────────────────────────────────
+
+alter table public.profiles add column if not exists league boolean not null default false;
+alter table public.profiles add column if not exists nickname text;
+alter table public.profiles add column if not exists week_start int;
+alter table public.profiles add column if not exists week_xp int not null default 0;
+
+alter table public.profiles drop constraint if exists profiles_nickname_check;
+alter table public.profiles add constraint profiles_nickname_check
+  check (nickname is null or (char_length(nickname) between 2 and 20 and nickname = btrim(nickname)));
+alter table public.profiles drop constraint if exists profiles_league_nickname;
+alter table public.profiles add constraint profiles_league_nickname check (not league or nickname is not null);
+alter table public.profiles drop constraint if exists profiles_week_xp_check;
+alter table public.profiles add constraint profiles_week_xp_check check (week_xp between 0 and 100000);
+
+-- Learners may change these four on their own row (the "update own profile" policy limits them to it).
+grant update (league, nickname, week_start, week_xp) on public.profiles to authenticated;
+
+-- This week's board: the top 50 members by weekly XP. Only members (not blocked) get rows.
+create or replace function public.league_board(week int)
+returns table (nickname text, week_xp int, me boolean)
+language sql stable security definer set search_path = '' as $$
+  select p.nickname, p.week_xp, p.id = (select auth.uid())
+  from public.profiles p
+  where p.league and not p.blocked and p.nickname is not null and p.week_start = week
+    and exists (select 1 from public.profiles m where m.id = (select auth.uid()) and m.league and not m.blocked)
+  order by p.week_xp desc, p.nickname
+  limit 50
+$$;
+
+revoke execute on function public.league_board(int) from public, anon;
+grant execute on function public.league_board(int) to authenticated;

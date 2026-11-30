@@ -5,6 +5,7 @@ import {
   account, deleteMyAccount, exportMyData, isAdmin, isReviewer, sendPasswordReset, setName, setPassword, signIn, signOut, signUp, syncNow,
 } from '@/lib/account.ts'
 import MeowCat from '@/components/MeowCat.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import { flagOn } from '@/lib/pron.ts'
 import { APP } from '@/app.ts'
 import { LANGS, t } from '@/i18n/index.ts'
@@ -139,7 +140,10 @@ const statusText = computed(() => {
     <template v-else-if="account.user">
       <section id="account" class="card block">
         <p class="eyebrow">{{ t('Signed in') }}</p>
-        <p class="who">{{ account.profile?.name || account.user.email }}</p>
+        <div class="who-row">
+          <p class="who">{{ account.profile?.name || account.user.email }}</p>
+          <RouterLink class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
+        </div>
         <p v-if="account.profile?.name" class="muted small">{{ account.user.email }}</p>
         <p class="muted small" role="status">{{ statusText }}</p>
         <p class="muted small">{{ t('Your progress ({xp} XP, {n} lessons) is saved to your account: sign in on any device to carry on.', { xp: P.xp, n: Object.keys(P.done).length }) }}</p>
@@ -233,7 +237,11 @@ h1 { font-size: 1.7rem; font-weight: 800 }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .block { display: flex; flex-direction: column; gap: 12px }
 .block h2 { font-size: 1.15rem; font-weight: 800 }
-.who { font-family: var(--f-display); font-size: 1.3rem; font-weight: 800; overflow-wrap: anywhere }
+.who { font-family: var(--f-display); font-size: 1.3rem; font-weight: 800; overflow-wrap: anywhere; min-width: 0 }
+/* The league link shares the name's line, so the signed-in card does not grow. */
+.who-row { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.league-link { flex: none; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; padding-block: 3px }
+.league-link .ico { color: var(--saffron) }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
 .gate { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-weight: 600 }
 .tabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 12px; padding: 4px }

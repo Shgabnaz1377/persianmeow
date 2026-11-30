@@ -5,6 +5,7 @@ import { HOMOGRAPHS } from './homographs.ts'
 import { COGNATES, EXTRA_LETTERS, LOANWORDS, NO_GENDER } from './notArabic.ts'
 import { FACTS } from './facts.ts'
 import { IDIOMS } from './idioms.ts'
+import { POEMS, SONGS } from './music.ts'
 import { APP } from '../app.ts'
 import { dialogueVoices, type VoiceId } from './speakers.ts'
 import { NARRATOR, clipKey } from './voices.ts'
@@ -73,6 +74,12 @@ export function allSpeech(): SpeechItem[] {
     add(i.fa, 'Idioms', { tr: i.tr, en: i.meaning.en })
     add(i.example.fa, 'Idioms', { tr: i.example.tr, en: i.example.en })
   }
+  // Learn with music: song titles and their words, and every line of the sung poems.
+  if (APP.alphabet) for (const sg of SONGS) {
+    add(sg.fa, 'Music · songs', { tr: sg.tr, en: sg.meaning.en })
+    for (const w of sg.words) if (!w.fa.startsWith('-')) add(w.fa, 'Music · songs', { tr: w.tr, en: w.en })
+  }
+  if (APP.alphabet) for (const pm of POEMS) for (const l of pm.lines) add(l.fa, `Music · ${pm.poet.name}`, { tr: l.tr, en: l.en })
   for (const p of PISHI_LINES) add(p.text, 'Pishi', { tr: p.tr, en: p.en })
 
   const groups = [...LEVELS.map((lv) => ({ label: lv.level, units: lv.units })), ...TRACKS.map((t) => ({ label: t.name, units: t.units }))]

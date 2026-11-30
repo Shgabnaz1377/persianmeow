@@ -185,12 +185,12 @@ export const POEMS: Poem[] = [
     when: { en: '13th century', it: 'XIII secolo' },
     title: { en: 'The song of the reed flute (opening of the Masnavi)', it: 'Il canto del flauto di canna (inizio del Masnavi)' },
     lines: [
-      { fa: 'بشنو از نی چون حکایت می‌کند', tr: 'beshno az ney chon hekâyat mikonad', en: 'Listen to the reed, how it tells a tale,', it: 'Ascolta il flauto di canna, come racconta una storia,' },
-      { fa: 'از جدایی‌ها شکایت می‌کند', tr: 'az jodâyi-hâ shekâyat mikonad', en: 'complaining of separations:', it: 'e si lamenta delle separazioni:' },
+      { fa: 'بشنو این نی چون شکایت می‌کند', tr: 'beshnow in ney chon shekâyat mikonad', en: 'Listen to this reed, how it complains,', it: 'Ascolta questo flauto di canna, come si lamenta,' },
+      { fa: 'از جدایی‌ها حکایت می‌کند', tr: 'az jodâyi-hâ hekâyat mikonad', en: 'how it tells the tale of separations:', it: 'come racconta le separazioni:' },
       { fa: 'کز نیستان تا مرا ببریده‌اند', tr: 'kaz neyestân tâ marâ bobride-and', en: '“Ever since they cut me from the reed bed,', it: '“Da quando mi hanno tagliato dal canneto,' },
       { fa: 'در نفیرم مرد و زن نالیده‌اند', tr: 'dar nafiram mard o zan nâlide-and', en: 'men and women have wept at my cry.”', it: 'uomini e donne hanno pianto al mio lamento.”' },
     ],
-    note: { en: 'The ney (reed flute) misses the reed bed it was cut from, as the soul misses where it came from. Many singers have set these lines to music.', it: 'Il ney (flauto di canna) rimpiange il canneto da cui è stato tagliato, come l’anima rimpiange la sua origine. Molti cantanti hanno messo in musica questi versi.' },
+    note: { en: 'The ney (reed flute) misses the reed bed it was cut from, as the soul misses where it came from. Many people know the first line as “beshnow az ney chon hekâyat mikonad”; this is the wording of the oldest manuscripts. Many singers have set these lines to music.', it: 'Il ney (flauto di canna) rimpiange il canneto da cui è stato tagliato, come l’anima rimpiange la sua origine. Molti conoscono il primo verso come “beshnow az ney chon hekâyat mikonad”; questa è la versione dei manoscritti più antichi. Molti cantanti hanno messo in musica questi versi.' },
   },
   {
     id: 'saadi-bani-adam', poet: { fa: 'سعدی', name: 'Saadi' },
@@ -198,8 +198,8 @@ export const POEMS: Poem[] = [
     title: { en: 'All people are one body', it: 'Tutti gli esseri umani sono un solo corpo' },
     lines: [
       { fa: 'بنی‌آدم اعضای یک پیکرند', tr: 'bani âdam a’zâ-ye yek peykarand', en: 'The children of Adam are limbs of one body,', it: 'I figli di Adamo sono membra di un solo corpo,' },
-      { fa: 'که در آفرینش ز یک گوهرند', tr: 'ke dar âfarinesh ze yek gowharand', en: 'for they were made from one essence.', it: 'perché nella creazione vengono da una sola essenza.' },
-      { fa: 'چو عضوی به درد آورد روزگار', tr: 'cho ozvi be dard âvarad ruzgâr', en: 'When life brings pain to one limb,', it: 'Quando la vita fa soffrire un membro,' },
+      { fa: 'که در آفرینش ز یک گوهرند', tr: 'ke dar âfarinesh ze yek goharand', en: 'for they were made from one essence.', it: 'perché nella creazione vengono da una sola essenza.' },
+      { fa: 'چو عضوی به درد آورد روزگار', tr: 'cho ozvi be dard âvarad ruzegâr', en: 'When life brings pain to one limb,', it: 'Quando la vita fa soffrire un membro,' },
       { fa: 'دگر عضوها را نماند قرار', tr: 'degar ozv-hâ râ namânad gharâr', en: 'the other limbs cannot rest.', it: 'le altre membra non trovano pace.' },
     ],
     note: { en: 'From the Golestân. Every Iranian child learns it at school, and it is often sung and quoted as a message of shared humanity.', it: 'Dal Golestân. Ogni bambino iraniano lo impara a scuola, e viene spesso cantato e citato come messaggio di umanità comune.' },

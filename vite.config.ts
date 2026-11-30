@@ -140,8 +140,11 @@ export default defineConfig(({ mode }) => {
         workbox: {
           // The whole course is in the JS bundle, so precaching the build makes every lesson work offline.
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
-          // The cast's faces used by the app (idle, talking, avatar) are precached; the other moods are not used yet.
-          globIgnores: ['**/node_modules/**', 'characters/*_{happy,sad,confused,shock}*.svg'],
+          // The whole course is one bundle of about 2 MB; allow up to 4 MB so it is never silently left out of the cache.
+          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+          // The cast's faces the app shows (idle, happy, sad, confused, waving, talking, avatar) are precached for
+          // offline lessons (src/lib/castMood.ts); the shocked and head-scratching faces are not used yet.
+          globIgnores: ['**/node_modules/**', 'characters/*_shock*.svg', 'characters/*_happy_scratch.svg'],
           navigateFallback: 'index.html',
           // Bego Ciao lives in a subfolder of PersianMeow's site; PersianMeow's worker must leave it alone.
           navigateFallbackDenylist: appId === 'persianmeow' ? [/\/begociao(\/|$)/, /\/learn-persian(\/|$)/] : [],

@@ -2,7 +2,7 @@
 import { APP } from '@/app.ts'
 import { computed } from 'vue'
 import { useMarkedText } from '@/lib/vowelMarks.ts'
-import { SPOKEN } from '@/content/spoken/index.ts'
+import { SPOKEN_SHOWN } from '@/content/spoken/index.ts'
 import { t } from '@/i18n/index.ts'
 /** Persian text with its transliteration underneath (or beside, when inline). */
 const props = withDefaults(defineProps<{
@@ -18,8 +18,8 @@ const props = withDefaults(defineProps<{
 }>(), { tr: '', size: 'md', inline: false, keepFa: false, keepTr: false, hideTr: false })
 // Vowel marks for beginners; never when the Finglish is hidden, since the marks would give the answer away.
 const shown = useMarkedText(() => props.fa, () => (props.hideTr ? '' : props.tr))
-// From B1 the audio is everyday spoken Persian; show what the voice says, unless the text is the exercise's answer.
-const spoken = computed(() => (APP.target === 'fa' && !props.hideTr && props.tr ? SPOKEN[props.fa] : undefined))
+// The everyday spoken form (from B1 it is also what the voice says), unless the text is the exercise's answer.
+const spoken = computed(() => (APP.target === 'fa' && !props.hideTr && props.tr ? SPOKEN_SHOWN[props.fa] : undefined))
 </script>
 
 <template>

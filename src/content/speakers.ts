@@ -5,7 +5,7 @@ export type Gender = 'f' | 'm'
 
 /**
  * Who speaks in the dialogues, so every line gets a voice of the right gender.
- * PersianMeow's speakers are the 21 people of the cast (src/content/cast.ts, from characters.json),
+ * PersianMeow's speakers are the 26 people of the cast (src/content/cast.ts, from characters.json),
  * the track family included (mum Leila, dad Babak, the learners Aria and Venus).
  * Bego Ciao keeps its Italian names (and its Sara); a few role nouns with no gender (Cliente, Agente…) are set per unit.
  * scripts/check-voices.ts fails if a dialogue speaker is missing here, or a PersianMeow speaker is not in the cast.

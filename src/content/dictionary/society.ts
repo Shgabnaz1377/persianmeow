@@ -199,6 +199,8 @@ export default `
 کتاب درسی | ketâb-e darsi | textbook | n
 مداد | medâd | pencil | n
 خودکار | khodkâr | ballpoint pen | n
+خط‌کش | khat-kesh | ruler | n
+مداد رنگی | medâd rangi | coloured pencil | n
 فلسفه | falsafe | philosophy | n
 روان\u200cشناسی | ravân-shenâsi | psychology | n
 جامعه\u200cشناسی | jâme'e-shenâsi | sociology | n
@@ -432,6 +434,10 @@ export default `
 پیانو | piyâno | piano | n
 گیتار | gitâr | guitar | n
 ویولن | viyolon | violin | n
+طبل | tabl | drum | n
+ترومپت | terompet | trumpet | n
+میکروفون | mikrofon | microphone | n
+هدفون | hedfon | headphones | n
 نمایش | namâyesh | show; play | n
 صحنه | sahne | stage; scene | n
 کمدی | komedi | comedy | n

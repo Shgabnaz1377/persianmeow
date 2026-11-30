@@ -38,7 +38,7 @@ WHAT'S INSIDE
 • 95 units from A1 (beginner) to B2 (upper intermediate)
 • 4,600+ words, every one with its own recording and a slow button
 • The Persian alphabet: all 32 letters, their joined shapes and six lessons
-• Dialogues with 21 characters, each with a face and a matching voice
+• Dialogues and lessons with 26 characters, each with a face and a matching voice
 • Readings, grammar in plain words, idioms, fun facts and poetry
 • Spaced review that brings words back just before you forget them
 • A talking dictionary, searchable in English, Finglish or Persian
@@ -82,7 +82,7 @@ Category *Reference, News or Educational*. No violence, sexuality, language, con
 **Subtitle** (≤30): Farsi A1–B2 with Finglish
 **Category:** Education (secondary: Reference)
 **Keywords** (≤100, comma-separated, no spaces): farsi,persian,iran,iranian,finglish,alphabet,vocabulary,language,lessons,speak,learn,course
-**Promotional text** (≤170): New: audio for all 4,600+ words in the dictionary, and 21 characters who talk in the dialogues.
+**Promotional text** (≤170): New: audio for all 4,600+ words in the dictionary, and 26 characters who talk in the lessons.
 **Description:** same as the Play full description above.
 **Age rating:** 4+ · **Privacy nutrition label:** Contact info (name, email) and User content, linked to the user, used for App Functionality; not used for tracking.
 **Sign-in for App Review:** not needed; the whole app works without an account. If they ask, give them a test account created for review.
@@ -103,7 +103,7 @@ Non serve conoscere l'alfabeto per iniziare: ogni parola e frase persiana è anc
 • 95 unità dall'A1 al B2
 • Oltre 4.600 parole, ognuna con la sua registrazione
 • L'alfabeto persiano: 32 lettere e sei lezioni
-• Dialoghi con 21 personaggi, ognuno con la sua voce
+• Dialoghi e lezioni con 26 personaggi, ognuno con la sua voce
 • Letture, grammatica semplice, modi di dire e curiosità
 • Ripasso intelligente e un dizionario parlante
 • Senza pubblicità, funziona offline, account facoltativo

@@ -15,6 +15,7 @@ const modes = computed(() => [['both', t('Persian script + Finglish')], ['latin'
 const vowelModes = computed(() => [['auto', t('By level')], ['always', t('Always')], ['never', t('Never')]] as const)
 const themes = computed(() => [['system', t('Match system')], ['light', t('Light')], ['dark', t('Dark')]] as const)
 const goals = [10, 20, 30, 50] as const
+const wordVoices = computed(() => [['m', t('Man (Farid)')], ['f', t('Woman (Dilara)')]] as const)
 const keyRows = computed(() => [
   ['â', t('long a, as in “father”')],
   ['a', t('short a, as in “cat”')],
@@ -104,11 +105,20 @@ function restore() {
         <label class="check"><input id="reminder" type="checkbox" :checked="reminder.on" :disabled="!isNative" @change="toggleReminder" /> {{ t('Daily reminder') }}</label>
         <input id="reminder-time" type="time" :value="reminder.time" :aria-label="t('Reminder time')" :disabled="!isNative || !reminder.on" @change="setReminderTime" />
       </div>
-      <p class="muted small">{{ isNative ? t('A nudge from Pishi once a day, skipped on days you have already practised.') : t('Reminders work in the Android and iPhone app.') }}</p>
+      <p class="muted small">{{ isNative ? (APP.id === 'persianmeow' ? t('A check-in from Khorshid, your coach, once a day, skipped on days you have already practised.') : t('A nudge from Pishi once a day, skipped on days you have already practised.')) : t('Reminders work in the Android and iPhone app.') }}</p>
       <p v-if="reminderNote" class="small" role="status">{{ reminderNote }}</p>
       <label class="check"><input id="relaxed" v-model="P.settings.relaxed" type="checkbox" /> {{ t('Relaxed mode: no hearts, mistakes cost nothing') }}</label>
       <label class="check"><input id="sfx" v-model="P.settings.sfx" type="checkbox" /> {{ t('Sound effects') }}</label>
       <label class="check"><input id="autoplay" v-model="P.settings.autoplay" type="checkbox" /> {{ t('Read Persian aloud automatically') }}</label>
+      <template v-if="APP.id === 'persianmeow'">
+        <p class="eyebrow">{{ t('Voice for single words') }}</p>
+        <div class="seg" role="radiogroup" :aria-label="t('Voice for single words')">
+          <template v-for="[v, label] in wordVoices" :key="v">
+            <input :id="'wv-' + v" v-model="P.settings.wordVoice" type="radio" name="wordVoice" :value="v" />
+            <label :for="'wv-' + v">{{ label }}</label>
+          </template>
+        </div>
+      </template>
       <p class="muted small">
         <template v-if="clipCount">{{ t('Every word, sentence, dialogue and reading has recorded Persian audio ({n} clips). Tap any speaker button to hear it; the smaller button next to it plays it slowly.', { n: clipCount }) }}</template>
         <template v-else-if="faVoice">{{ t('Audio uses the voice “{name}”.', { name: faVoice.name }) }}</template>

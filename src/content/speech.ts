@@ -11,12 +11,20 @@ import { NARRATOR, clipKey } from './voices.ts'
 import { TRACKS } from './tracks/index.ts'
 import { sentenceSpeaker, sentenceVoice } from './sentenceSpeakers.ts'
 import { DICTIONARY } from './dictionary/index.ts'
+import { ARIA_MISTAKES, ASEMAN_SONGS, VENUS_DIARY } from './castCorners.ts'
 
 /**
  * Dictionary words and their examples (src/content/dictionary/) are recorded too. Turning this off
  * drops them from the recording list; SpeakButton then reads them with the device's Persian voice.
  */
 export const INCLUDE_DICTIONARY_AUDIO = true
+
+/**
+ * Every word (unit words, sentence tiles, dictionary words) is also recorded in the female voice, so a woman
+ * from the cast can teach a sentence word by word ("Repeat after me") and learners can choose the voice that
+ * reads single words (Settings). Persian only.
+ */
+export const INCLUDE_FEMALE_WORDS = APP.id === 'persianmeow'
 
 /** A voice id: the narrator, or a dialogue speaker's voice (see speakers.ts and voices.ts). */
 export type Voice = VoiceId
@@ -74,6 +82,12 @@ export function allSpeech(): SpeechItem[] {
     add(i.example.fa, 'Idioms', { tr: i.example.tr, en: i.example.en })
   }
   for (const p of PISHI_LINES) add(p.text, 'Pishi', { tr: p.tr, en: p.en })
+  // The cast's corners: Aria's fixes (male voice), Venus' diary words and Aseman's song titles (female voice).
+  if (APP.id === 'persianmeow') {
+    for (const m of ARIA_MISTAKES) add(m.right.fa, 'Aria’s mistakes', { tr: m.right.tr, en: m.right.meaning.en, voice: 'm' })
+    for (const d of VENUS_DIARY) add(d.word.fa, 'Venus’ diary', { tr: d.word.tr, en: d.word.meaning.en, voice: 'f' })
+    for (const s of ASEMAN_SONGS) add(s.title.fa, 'Songs', { tr: s.title.tr, en: s.title.meaning.en, voice: 'f' })
+  }
 
   const groups = [...LEVELS.map((lv) => ({ label: lv.level, units: lv.units })), ...TRACKS.map((t) => ({ label: t.name, units: t.units }))]
   for (const g of groups) {
@@ -99,6 +113,16 @@ export function allSpeech(): SpeechItem[] {
       add(e.fa, 'Dictionary', { tr: e.tr, en: e.en })
       if (e.ex) add(e.ex.fa, 'Dictionary · examples', { tr: e.ex.tr, en: e.ex.en })
     }
+  }
+  if (INCLUDE_FEMALE_WORDS) {
+    // The female clip reads a word exactly as the narrator's clip does (same Finglish, so the same vowels).
+    const female = (text: string, where: string, tr?: string, en?: string) =>
+      add(text, `${where} (female voice)`, { tr: out.get(clipKey(text.trim(), NARRATOR))?.tr ?? tr, en, voice: 'f' })
+    for (const g of groups) for (const u of g.units) {
+      for (const w of u.words) female(w.fa, `${g.label} · ${u.title} · words`, w.tr, w.en)
+      for (const s of u.sentences) s.tiles.forEach((t, i) => female(t, `${g.label} · ${u.title} · sentence tiles`, s.trTiles[i]))
+    }
+    if (INCLUDE_DICTIONARY_AUDIO) for (const e of DICTIONARY) female(e.fa, 'Dictionary', e.tr, e.en)
   }
   return [...out.values()]
 }

@@ -6,6 +6,7 @@ import { BADGES, badgeStats } from '@/lib/badges.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import FoldSection from '@/components/FoldSection.vue'
+import CoachCard from '@/components/CoachCard.vue'
 import { APP } from '@/app.ts'
 import { account } from '@/lib/account.ts'
 import { t, tn } from '@/i18n/index.ts'
@@ -47,6 +48,8 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
       <div class="card tile"><span class="eyebrow">{{ t('Total XP') }}</span><b>{{ P.xp }}</b><span class="muted small">{{ tn(activeDays, '{n} active day', '{n} active days') }}</span></div>
       <div class="card tile"><span class="eyebrow">{{ t('Words learned') }}</span><b>{{ learnedCount() }}</b><span class="muted small">{{ t('{n} met of {total}', { n: seenCount(), total: ALL_WORDS.length }) }}</span></div>
     </div>
+
+    <CoachCard v-if="APP.id === 'persianmeow'" />
 
     <p v-if="freezeSavedToday()" class="card note small" role="status"><AppIcon name="snow" /> {{ t('A streak freeze saved your streak.') }}</p>
 

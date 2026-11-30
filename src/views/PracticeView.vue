@@ -11,6 +11,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
 import FaText from '@/components/FaText.vue'
 import InstallCard from '@/components/InstallCard.vue'
+import CoachCard from '@/components/CoachCard.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 /** Practice: everything besides the path, on one screen of tiles. */
@@ -41,6 +42,7 @@ const persian = APP.id === 'persianmeow'
 <template>
   <main class="wrap page practice">
     <h1 class="sr-only">{{ t('Practice') }}</h1>
+    <CoachCard v-if="persian" />
 
     <div class="today">
       <button type="button" class="card tile goal" :aria-label="t('Daily quests') + ', ' + t('{n} of {total} done', { n: questsDone, total: rows.length })" @click="questsOpen = true">
@@ -84,6 +86,21 @@ const persian = APP.id === 'persianmeow'
         <span class="a-ico saffron" aria-hidden="true">😼</span>
         <b>{{ t('Persian idioms') }}</b>
         <span class="muted small">{{ t('Pishi acts out sayings. Learn one, win a heart.') }}</span>
+      </RouterLink>
+      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'mistakes' }">
+        <span class="a-ico saffron" aria-hidden="true">🙈</span>
+        <b>{{ t('Aria’s mistakes') }}</b>
+        <span class="muted small">{{ t('Common mistakes, and how to fix them.') }}</span>
+      </RouterLink>
+      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'diary' }">
+        <span class="a-ico accent" aria-hidden="true">📔</span>
+        <b>{{ t('Venus’ diary') }}</b>
+        <span class="muted small">{{ t('A learner’s wins and funny moments.') }}</span>
+      </RouterLink>
+      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'songs' }">
+        <span class="a-ico lapis-soft" aria-hidden="true">🎤</span>
+        <b>{{ t('Learn with songs') }}</b>
+        <span class="muted small">{{ t('Aseman’s Persian playlist.') }}</span>
       </RouterLink>
       <RouterLink v-if="persian" class="card tile act" :to="{ name: 'cast' }">
         <span class="a-ico lapis-soft" aria-hidden="true">👥</span>

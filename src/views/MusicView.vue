@@ -11,6 +11,11 @@ import SpeakButton from '@/components/SpeakButton.vue'
  * Learn Persian with music. Songs: famous pop songs taught through the words of their titles (lyrics are
  * under copyright, so they are never shown), with a link to listen. Sung poems: classical verses, in full.
  */
+/**
+ * The synthetic voice misreads classical poetry (old vowels and forms) even with vowel marks, so poem
+ * lines have no play button until they are recorded by a person (manifest "person" clips).
+ */
+const POEM_AUDIO = false
 const L = <T,>(o: { en: T; it: T }) => (lang() === 'it' ? o.it : o.en)
 const tab = ref<'songs' | 'poems'>('songs')
 
@@ -82,7 +87,7 @@ onBeforeUnmount(stopSpeech)
         <h2>{{ L(poem.title) }}</h2>
         <ol class="lines">
           <li v-for="(l, n) in poem.lines" :key="n">
-            <SpeakButton :text="l.fa" />
+            <SpeakButton v-if="POEM_AUDIO" :text="l.fa" />
             <div>
               <FaText :fa="l.fa" :tr="l.tr" keep-tr />
               <span class="muted small">{{ lang() === 'it' ? l.it : l.en }}</span>

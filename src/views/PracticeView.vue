@@ -53,6 +53,11 @@ const persian = APP.id === 'persianmeow'
         <b>{{ t('Quick play') }}</b>
         <span class="muted small">{{ t('3-second challenge, or listen & repeat.') }}</span>
       </RouterLink>
+      <RouterLink class="card tile act" :to="{ name: 'speak' }">
+        <span class="a-ico accent"><AppIcon name="mic" /></span>
+        <b>{{ t('Speaking') }}</b>
+        <span class="muted small">{{ t('Listen, record yourself, compare.') }}</span>
+      </RouterLink>
       <RouterLink v-if="persian" class="card tile act" :to="{ name: 'facts' }">
         <span class="a-ico accent" aria-hidden="true">💡</span>
         <b>{{ t('Did you know?') }}</b>

@@ -331,9 +331,14 @@ export async function signOut() {
 /** Delete this account, its profile and its saved progress, then start this device clean. */
 export async function deleteMyAccount(): Promise<string | null> {
   if (!sb || !account.user) return t('You are not signed in.')
+  // No upload may follow the deletion (it would fail, or bring the account's progress back).
+  clearTimeout(pushTimer)
+  pushTimer = undefined
+  const user = account.user
+  account.user = null
   const { error } = await sb.rpc('delete_my_account')
-  if (error) return friendly(error.message)
-  await sb.auth.signOut()
+  if (error) { account.user = user; return friendly(error.message) }
+  await sb.auth.signOut({ scope: 'local' }) // the account is gone; there is no server session left to end
   writeOwner(null)
   apply({ ...freshProgress(), settings: { ...P.settings } })
   return null

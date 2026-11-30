@@ -200,7 +200,7 @@ const statusText = computed(() => {
         <p v-else-if="account.profile?.name && account.user.email" class="muted small">{{ account.user.email }}</p>
         <p v-if="bonusShown" class="bonus" role="status">🎁 {{ bonusText }}</p>
         <p class="muted small" role="status">{{ statusText }}</p>
-        <p class="muted small">{{ t('Your progress ({xp} XP, {n} lessons) is saved to your account: sign in on any device to carry on.', { xp: P.xp, n: Object.keys(P.done).length }) }}</p>
+        <p v-if="!account.user.anon" class="muted small">{{ t('Your progress ({xp} XP, {n} lessons) is saved to your account: sign in on any device to carry on.', { xp: P.xp, n: Object.keys(P.done).length }) }}</p>
         <label class="check"><input v-model="flagOn" type="checkbox" /> {{ t('Help fix pronunciation: after a recording plays, offer “Sounds wrong?”') }}</label>
         <div class="row">
           <RouterLink v-if="isAdmin()" class="btn primary sm" :to="{ name: 'admin' }">{{ t('Owner page: learners') }}</RouterLink>

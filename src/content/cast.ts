@@ -1,5 +1,5 @@
 /**
- * The PersianMeow cast: the 21 people who speak the dialogues and the lesson sentences.
+ * The PersianMeow cast: the 26 people who speak the dialogues and the lesson sentences.
  * Generated from the designer's characters.json (name, id, gender, role); the Persian spelling and
  * Finglish follow the course's own conventions (Leylâ, Ârash, Bâbak, Sârâ, Kurosh…).
  * Their drawings are static files in public/characters/:
@@ -30,14 +30,19 @@ export const CAST: readonly CastMember[] = [
   { name: 'Khorshid', id: 'khorshid', gender: 'f', fa: 'خورشید', tr: 'Khorshid', role: 'glam / elegant (red lipstick, gold necklace)' },
   { name: 'Roya', id: 'roya', gender: 'f', fa: 'رویا', tr: 'Royâ', role: 'Shomali (Gilan): side braid with flowers, embroidered red vest, no headscarf' },
   { name: 'Saba', id: 'saba', gender: 'f', fa: 'صبا', tr: 'Sabâ', role: 'Shomali (Mazandaran): red flowered headband, green embroidered vest, no headscarf' },
-  { name: 'Darya', id: 'darya', gender: 'f', fa: 'دریا', tr: 'Daryâ', role: 'Kurdish (braids, gold coin headband, traditional dress)' },
-  { name: 'Sahel', id: 'sahel', gender: 'f', fa: 'ساحل', tr: 'Sâhel', role: 'Azeri Turkish from Tabriz (kelaghayi silk headscarf)' },
+  { name: 'Darya', id: 'darya', gender: 'f', fa: 'دریا', tr: 'Daryâ', role: 'from Rasht in Gilan (braids, gold coin headband, red top)' },
+  { name: 'Sahel', id: 'sahel', gender: 'f', fa: 'ساحل', tr: 'Sâhel', role: 'from Rasht in Gilan (burgundy kelaghayi silk headscarf, teal top)' },
   { name: 'Fara', id: 'fara', gender: 'f', fa: 'فرا', tr: 'Farâ', role: 'Bandari (Persian Gulf): colourful light scarf, bright dress, gold nose ring' },
+  { name: 'Nika', id: 'nika', gender: 'f', fa: 'نیکا', tr: 'Nikâ', role: 'metal guitarist (long black hair, red streak, studded choker, black jacket)' },
+  { name: 'Tara', id: 'tara', gender: 'f', fa: 'تارا', tr: 'Târâ', role: 'drummer and design student (short pink pixie cut, nose ring, white hoodie)' },
+  { name: 'Yasi', id: 'yasi', gender: 'f', fa: 'یاسی', tr: 'Yâsi', role: 'street dancer and rapper (black high ponytail, red bandana, grey hoodie)' },
+  { name: 'Sheyda', id: 'sheyda', gender: 'f', fa: 'شیدا', tr: 'Sheydâ', role: 'illustrator with a café gallery (burgundy bob with bangs, round glasses, mustard top)' },
+  { name: 'Bahar', id: 'bahar', gender: 'f', fa: 'بهار', tr: 'Bahâr', role: 'photographer and skater (big dark curly hair, nose piercing, green top)' },
   { name: 'Venus', id: 'venus', gender: 'f', fa: 'ونوس', tr: 'Venus', role: 'Italian learner (blonde, red top)' },
   { name: 'Leila', id: 'leila', gender: 'f', fa: 'لیلا', tr: 'Leylâ', role: 'Persian mother / host / shopkeeper / doctor (cute bob haircut)' },
   { name: 'Ziba', id: 'ziba', gender: 'f', fa: 'زیبا', tr: 'Zibâ', role: 'grandmother (grey hair, glasses, teal scarf)' },
   { name: 'Babak', id: 'babak', gender: 'm', fa: 'بابک', tr: 'Bâbak', role: 'Persian dad (grey hair, moustache, glasses)' },
-  { name: 'Sasan', id: 'sasan', gender: 'm', fa: 'ساسان', tr: 'Sâsân', role: 'young Persian man (styled hair, light stubble, green shirt)' },
+  { name: 'Sasan', id: 'sasan', gender: 'm', fa: 'ساسان', tr: 'Sâsân', role: 'works in the bazaar (spiky black hair, stubble, black jacket, white tee, gold chain)' },
   { name: 'Arash', id: 'arash', gender: 'm', fa: 'آرش', tr: 'Ârash', role: 'young Persian man (dark hair, glasses, purple jumper)' },
   { name: 'Arshia', id: 'arshia', gender: 'm', fa: 'آرشیا', tr: 'Ârshiyâ', role: 'trendy Tehrani (fade haircut, hoodie, gold chain)' },
   { name: 'Dariush', id: 'dariush', gender: 'm', fa: 'داریوش', tr: 'Dâriush', role: 'metalhead (long hair, leather jacket, goatee)' },

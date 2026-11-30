@@ -9,8 +9,10 @@
  *
  * The choice is deterministic: a stable hash of the Persian text picks from the cast, filtered by theme
  * (the same rules as the dialogues):
- *   north → Roya / Saba · south → Fara · Kurdistan → Darya / Ali · Tabriz → Sahel
- *   history and culture → Kourosh · youth, slang, music, cinema → Hasti / Arshia / Aseman / Dariush
+ *   north → Darya / Sahel (from Rasht) / Roya / Saba · south → Fara · Kurdistan → Ali
+ *   history and culture → Kourosh · youth, slang, music, cinema → Hasti / Arshia / Aseman / Dariush / Nika / Tara / Yasi / Bahar
+ *   the units each character promises to teach on Instagram (the character bible): style and colours → Tara / Artemis,
+ *   the bazaar → Sasan / Babak, food → Ziba / Arash, weather → Darya, travel → Sahel, poetry → Sheyda / Kourosh
  *   regions and dialects → the regional cast · otherwise the general cast.
  * When the sentence itself shows the speaker's gender («من سارا هستم», «من مادرِ … هستم», a man calling
  * himself «پدر» or «آقا»), the speaker has that gender. Only Persian and Finglish are read, never the
@@ -21,16 +23,21 @@ import { CAST, castMember, type CastMember } from './cast.ts'
 import type { Gender, VoiceId } from './speakers.ts'
 import { NARRATOR } from './voices.ts'
 
-type Theme = 'north' | 'south' | 'kurdistan' | 'tabriz' | 'history' | 'youth' | 'regions' | 'general'
+type Theme = 'north' | 'south' | 'kurdistan' | 'history' | 'youth' | 'regions' | 'style' | 'bazaar' | 'food' | 'weather' | 'travel' | 'poetry' | 'general'
 
 const POOLS: Record<Theme, string[]> = {
-  north: ['Roya', 'Saba'],
+  north: ['Darya', 'Sahel', 'Roya', 'Saba'],
   south: ['Fara'],
-  kurdistan: ['Darya', 'Ali'],
-  tabriz: ['Sahel'],
+  kurdistan: ['Ali'],
   history: ['Kourosh'],
-  youth: ['Hasti', 'Arshia', 'Aseman', 'Dariush'],
+  youth: ['Hasti', 'Arshia', 'Aseman', 'Dariush', 'Nika', 'Tara', 'Yasi', 'Bahar'],
   regions: ['Roya', 'Saba', 'Fara', 'Darya', 'Ali', 'Sahel'],
+  style: ['Tara', 'Artemis'],
+  bazaar: ['Sasan', 'Babak'],
+  food: ['Ziba', 'Arash'],
+  weather: ['Darya'],
+  travel: ['Sahel'],
+  poetry: ['Sheyda', 'Kourosh'],
   general: ['Sara', 'Artemis', 'Khorshid', 'Leila', 'Venus', 'Babak', 'Sasan', 'Arash', 'Aria'],
 }
 
@@ -40,7 +47,17 @@ const UNIT_THEME: Record<string, Theme> = {
   'b1-places-history': 'history',
   'b1-persian-food-culture': 'history',
   'b2-history': 'history',
-  'b2-literature': 'history',
+  'b2-literature': 'poetry',
+  'a1-colors': 'style',
+  'a1-clothes': 'style',
+  'a1-describing-people': 'style',
+  'a2-shopping': 'bazaar',
+  'a1-food': 'food',
+  'a2-restaurant': 'food',
+  'a2-cooking': 'food',
+  'a2-weather': 'weather',
+  'a2-transport': 'travel',
+  'b1-travel': 'travel',
   'b1-cinema-music': 'youth',
   'b1-tech-media': 'youth',
   'b2-youth-slang': 'youth',
@@ -58,7 +75,7 @@ const TEXT_THEMES: [Theme, RegExp][] = [
   ['north', words('شمال|گیلان|گیلکی|رشت|مازندران|مازنی|خزر|دریای خزر|لاهیجان|شالیزار')],
   ['south', words('بندرعباس|بندری|هرمز|هرمزگان|خلیج فارس|قشم|کیش|بوشهر')],
   ['kurdistan', words('کردستان|سنندج|کرمانشاه|مریوان')],
-  ['tabriz', words('تبریز|آذربایجان|آذری|اردبیل')],
+  ['regions', words('تبریز|آذربایجان|آذری|اردبیل')],
   ['history', words('تخت جمشید|هخامنشی|هخامنشیان|پاسارگاد|شاهنامه|فردوسی')],
 ]
 

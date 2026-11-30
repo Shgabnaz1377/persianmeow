@@ -5,11 +5,12 @@ The app shows Persian as it is written. From B1 on, the recorded audio sounds li
 displayed text to the text the voice should read, and the app shows that spoken form under the sentence
 ("Spoken: …", in FaText) so the learner sees why the audio differs.
 
-A1 and A2 have no spoken forms on purpose: beginners hear exactly what they read. (A learner who saw
-"man Sârâ hastam" and heard "man Sârâm" reported the audio as cut off.)
+A1, A2 and the For-couples track (a1.ts, a2.ts, couples.ts) are shown only, never recorded: beginners hear
+exactly what they read (a learner who saw "man Sârâ hastam" and heard "man Sârâm" reported the audio as cut
+off), and still see the spoken form under the sentence. See SPOKEN and SPOKEN_SHOWN in index.ts.
 
 ## File format
-`src/content/spoken/<level>.ts` (b1, b2, tracks):
+`src/content/spoken/<level>.ts` (a1, a2, b1, b2, tracks, couples):
 
 ```ts
 /** Displayed Persian → how the voice should say it (only entries that differ). */

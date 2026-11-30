@@ -2,8 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  account, deleteMyAccount, exportMyData, isAdmin, isReviewer, sendPasswordReset, setName, setPassword, signIn, signOut, signUp, syncNow,
+  GUEST_SIGNIN, PROVIDERS, SAVE_BONUS_HEARTS, SAVE_BONUS_XP, account, deleteMyAccount, exportMyData, isAdmin, isReviewer, saveWithEmail,
+  sendPasswordReset, sendSignInLink, setName, setPassword, signIn, signInAsGuest, signInWith, signOut, signUp, syncNow, type Provider,
 } from '@/lib/account.ts'
+import PasswordInput from '@/components/PasswordInput.vue'
+import SocialButtons from '@/components/SocialButtons.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { flagOn } from '@/lib/pron.ts'
@@ -17,7 +20,8 @@ const router = useRouter()
 const gated = computed(() => route.query.gate === '1')
 const back = computed(() => (typeof route.query.next === 'string' && route.query.next.startsWith('/') ? route.query.next : ''))
 
-type Mode = 'signup' | 'signin' | 'forgot'
+/** link: sign in with an emailed one-time link, no password. */
+type Mode = 'signup' | 'signin' | 'forgot' | 'link'
 const mode = ref<Mode>(gated.value ? 'signup' : 'signin')
 const name = ref('')
 const email = ref('')
@@ -29,14 +33,58 @@ const confirmEmail = ref('')
 
 function switchTo(m: Mode) { mode.value = m; error.value = ''; notice.value = '' }
 
-const emailOk = () => /^\S+@\S+\.\S+$/.test(email.value.trim())
+/** The email forms start folded when quicker ways in exist (just a name, Google…). */
+const quick = GUEST_SIGNIN || PROVIDERS.length > 0
+const showEmail = ref(!quick)
+function useEmail(m: Mode) { showEmail.value = true; switchTo(m) }
+
+const guestName = ref('')
+async function startAsGuest() {
+  error.value = ''
+  if (!guestName.value.trim()) { error.value = t('Tell us your name.'); return }
+  busy.value = true
+  const r = await signInAsGuest(guestName.value)
+  busy.value = false
+  if (r) error.value = r
+}
+
+async function social(p: Provider) {
+  error.value = ''
+  busy.value = true
+  const r = await signInWith(p)
+  busy.value = false
+  if (r) error.value = r
+}
+
+/** A name-only guest saves their progress with an email. */
+const saveEmail = ref('')
+const saveSent = ref('')
+async function saveGuest() {
+  error.value = ''
+  if (!emailRe.test(saveEmail.value.trim())) { error.value = t('Enter your email address, like name@example.com.'); return }
+  busy.value = true
+  const r = await saveWithEmail(saveEmail.value)
+  busy.value = false
+  if (r) error.value = r
+  else saveSent.value = saveEmail.value.trim()
+}
+const confirmGuestOut = ref(false)
+
+/** Celebrate the save-your-progress bonus once, when it was just given. */
+const bonusText = computed(() => t('Thanks for saving your progress! +{h} hearts and +{xp} XP.', { h: SAVE_BONUS_HEARTS, xp: SAVE_BONUS_XP }))
+const bonusShown = ref(false)
+watch(() => account.bonusJustGiven, (b) => { if (b) { bonusShown.value = true; account.bonusJustGiven = false } }, { immediate: true })
+const bonusOffer = computed(() => (P.saveBonus ? '' : t('Save your progress and get {h} bonus hearts and {xp} XP.', { h: SAVE_BONUS_HEARTS, xp: SAVE_BONUS_XP })))
+
+const emailRe = /^\S+@\S+\.\S+$/
+const emailOk = () => emailRe.test(email.value.trim())
 
 async function submit() {
   error.value = ''
   notice.value = ''
   if (mode.value === 'signup' && !name.value.trim()) { error.value = t('Tell us your name.'); return }
   if (!emailOk()) { error.value = t('Enter your email address, like name@example.com.'); return }
-  if (mode.value !== 'forgot' && password.value.length < 8) { error.value = t('Choose a longer password: at least 8 characters.'); return }
+  if ((mode.value === 'signup' || mode.value === 'signin') && password.value.length < 8) { error.value = t('Choose a longer password: at least 8 characters.'); return }
   busy.value = true
   if (mode.value === 'signup') {
     const r = await signUp(name.value, email.value, password.value)
@@ -45,6 +93,10 @@ async function submit() {
   } else if (mode.value === 'signin') {
     const r = await signIn(email.value, password.value)
     if (r) error.value = r
+  } else if (mode.value === 'link') {
+    const r = await sendSignInLink(email.value)
+    if (r) error.value = r
+    else notice.value = t('We sent a sign-in link to {email}. Open it on this device and you are in. Check spam too.', { email: email.value.trim() })
   } else {
     const r = await sendPasswordReset(email.value)
     if (r) error.value = r
@@ -131,7 +183,7 @@ const statusText = computed(() => {
       <h2>{{ t('Choose a new password') }}</h2>
       <form class="form" @submit.prevent="saveNewPassword">
         <label for="newpw">{{ t('New password') }}</label>
-        <input id="newpw" v-model="newPassword" type="password" autocomplete="new-password" minlength="8" required />
+        <PasswordInput id="newpw" v-model="newPassword" autocomplete="new-password" />
         <button type="submit" class="btn primary" :disabled="busy">{{ t('Save password') }}</button>
       </form>
       <p v-if="error" class="err small" role="alert">{{ error }}</p>
@@ -141,19 +193,44 @@ const statusText = computed(() => {
       <section id="account" class="card block">
         <p class="eyebrow">{{ t('Signed in') }}</p>
         <div class="who-row">
-          <p class="who">{{ account.profile?.name || account.user.email }}</p>
+          <p class="who">{{ account.profile?.name || account.user.email || t('Guest') }}</p>
           <RouterLink class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
         </div>
-        <p v-if="account.profile?.name" class="muted small">{{ account.user.email }}</p>
+        <p v-if="account.user.anon" class="muted small">{{ t('Guest on this device: not saved to an email yet') }}</p>
+        <p v-else-if="account.profile?.name && account.user.email" class="muted small">{{ account.user.email }}</p>
+        <p v-if="bonusShown" class="bonus" role="status">🎁 {{ bonusText }}</p>
         <p class="muted small" role="status">{{ statusText }}</p>
-        <p class="muted small">{{ t('Your progress ({xp} XP, {n} lessons) is saved to your account: sign in on any device to carry on.', { xp: P.xp, n: Object.keys(P.done).length }) }}</p>
+        <p v-if="!account.user.anon" class="muted small">{{ t('Your progress ({xp} XP, {n} lessons) is saved to your account: sign in on any device to carry on.', { xp: P.xp, n: Object.keys(P.done).length }) }}</p>
         <label class="check"><input v-model="flagOn" type="checkbox" /> {{ t('Help fix pronunciation: after a recording plays, offer “Sounds wrong?”') }}</label>
         <div class="row">
           <RouterLink v-if="isAdmin()" class="btn primary sm" :to="{ name: 'admin' }">{{ t('Owner page: learners') }}</RouterLink>
           <RouterLink v-if="isReviewer()" class="btn ghost sm" :to="{ name: 'review' }">{{ t('Pronunciation review') }}</RouterLink>
           <button type="button" class="btn ghost sm" :disabled="account.status === 'syncing'" @click="syncNow()">{{ t('Sync now') }}</button>
-          <button type="button" class="btn ghost sm" @click="signOut()">{{ t('Sign out') }}</button>
+          <button v-if="!account.user.anon" type="button" class="btn ghost sm" @click="signOut()">{{ t('Sign out') }}</button>
+          <button v-else-if="!confirmGuestOut" type="button" class="btn ghost sm" @click="confirmGuestOut = true">{{ t('Sign out') }}</button>
         </div>
+        <div v-if="account.user.anon && confirmGuestOut" class="row">
+          <span class="small">{{ t('You have not saved your progress yet: if you sign out, it is lost.') }}</span>
+          <button type="button" class="btn danger sm" @click="signOut(); confirmGuestOut = false">{{ t('Sign out anyway') }}</button>
+          <button type="button" class="btn ghost sm" @click="confirmGuestOut = false">{{ t('Keep it') }}</button>
+        </div>
+      </section>
+
+      <!-- A name-only guest: save the progress with Google / an email, for a bonus. -->
+      <section v-if="account.user.anon" class="card block save">
+        <h2>{{ t('Save your progress') }}</h2>
+        <p v-if="bonusOffer" class="gift">🎁 {{ bonusOffer }}</p>
+        <p class="muted small">{{ t('Then it is safe if you lose your phone, and you can learn on any device.') }}</p>
+        <SocialButtons v-if="PROVIDERS.length" :providers="PROVIDERS" :busy="busy" @pick="social" />
+        <p v-if="saveSent" role="status">{{ t('We sent a link to {email}. Open it to save your progress. Check spam too.', { email: saveSent }) }}</p>
+        <form v-else class="form" @submit.prevent="saveGuest">
+          <label for="save-email">{{ t('Email address') }}</label>
+          <span class="inline">
+            <input id="save-email" v-model="saveEmail" type="email" name="email" autocomplete="email" placeholder="name@example.com" required />
+            <button type="submit" class="btn primary sm" :disabled="busy">{{ t('Save') }}</button>
+          </span>
+        </form>
+        <p v-if="error" class="err small" role="alert">{{ error }}</p>
       </section>
 
       <details class="card block more">
@@ -164,9 +241,9 @@ const statusText = computed(() => {
         </form>
         <form v-if="changing" class="form" @submit.prevent="saveNewPassword">
           <label for="newpw2">{{ t('New password') }}</label>
-          <span class="inline"><input id="newpw2" v-model="newPassword" type="password" autocomplete="new-password" minlength="8" /><button type="submit" class="btn ghost sm" :disabled="busy">{{ t('Save password') }}</button></span>
+          <span class="inline"><PasswordInput id="newpw2" v-model="newPassword" autocomplete="new-password" /><button type="submit" class="btn ghost sm" :disabled="busy">{{ t('Save password') }}</button></span>
         </form>
-        <button v-else type="button" class="btn ghost sm" @click="changing = true">{{ t('Change password') }}</button>
+        <button v-else-if="!account.user.anon" type="button" class="btn ghost sm" @click="changing = true">{{ t('Change password') }}</button>
         <button type="button" class="btn ghost sm" @click="downloadData">{{ t('Download my data') }}</button>
         <div class="row">
           <button v-if="!confirmDelete" type="button" class="btn ghost sm" @click="confirmDelete = true">{{ t('Delete my account') }}</button>
@@ -188,40 +265,69 @@ const statusText = computed(() => {
     </section>
 
     <section v-else id="account" class="card block">
-      <p v-if="gated" class="gate">{{ t('Nice work on your first lesson! Create a free account to keep going. Your progress comes with you.') }}</p>
+      <p v-if="gated" class="gate">{{ t('Nice work on your first lesson! To keep going, just tell us your name. Your progress comes with you.') }}</p>
+      <p v-else-if="bonusOffer" class="gift">🎁 {{ bonusOffer }}</p>
       <p v-if="account.error" class="err small" role="alert">{{ account.error }}</p>
 
-      <div v-if="mode !== 'forgot'" class="tabs" role="tablist">
-        <button type="button" role="tab" :aria-selected="mode === 'signup'" :class="{ on: mode === 'signup' }" @click="switchTo('signup')">{{ t('Create account') }}</button>
-        <button type="button" role="tab" :aria-selected="mode === 'signin'" :class="{ on: mode === 'signin' }" @click="switchTo('signin')">{{ t('Sign in') }}</button>
-      </div>
-      <h2 v-else>{{ t('Forgot your password?') }}</h2>
-
-      <form class="form" @submit.prevent="submit">
-        <template v-if="mode === 'signup'">
-          <label for="name">{{ t('Your name') }}</label>
-          <input id="name" v-model="name" autocomplete="name" maxlength="80" required />
-        </template>
-        <label for="email">{{ t('Email address') }}</label>
-        <input id="email" v-model="email" type="email" autocomplete="email" placeholder="name@example.com" required />
-        <template v-if="mode !== 'forgot'">
-          <label for="pw">{{ t('Password') }}</label>
-          <input id="pw" v-model="password" type="password" :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'" minlength="8" required />
-          <span v-if="mode === 'signup'" class="muted small">{{ t('At least 8 characters.') }}</span>
-        </template>
-        <button type="submit" class="btn primary" :disabled="busy">
-          {{ busy ? t('Checking…') : mode === 'signup' ? t('Create account') : mode === 'signin' ? t('Sign in') : t('Email me a reset link') }}
-        </button>
-        <p v-if="mode === 'signup'" class="muted small">
-          {{ t('By creating an account you accept:') }}
+      <template v-if="quick && !showEmail">
+        <form v-if="GUEST_SIGNIN" class="form" @submit.prevent="startAsGuest">
+          <label for="guest-name">{{ t('Just your name: no email, no password') }}</label>
+          <span class="inline">
+            <input id="guest-name" v-model="guestName" name="name" autocomplete="given-name" maxlength="80" :placeholder="t('Your name')" />
+            <button type="submit" class="btn primary sm" :disabled="busy">{{ t('Start') }}</button>
+          </span>
+        </form>
+        <p v-if="GUEST_SIGNIN && PROVIDERS.length" class="or"><span>{{ t('or') }}</span></p>
+        <SocialButtons v-if="PROVIDERS.length" :providers="PROVIDERS" :busy="busy" @pick="social" />
+        <p v-if="error" class="err small" role="alert">{{ error }}</p>
+        <div class="row email-links">
+          <button type="button" class="linkish small" @click="useEmail('signin')">{{ t('I have an account: sign in') }}</button>
+          <button type="button" class="linkish small" @click="useEmail('signup')">{{ t('Use email instead') }}</button>
+        </div>
+        <p class="muted small">
+          {{ t('By continuing you accept:') }}
           <RouterLink to="/terms">{{ t('Terms of use') }}</RouterLink> · <RouterLink to="/privacy">{{ t('Privacy policy') }}</RouterLink>
         </p>
-      </form>
-      <p v-if="error" class="err small" role="alert">{{ error }}</p>
-      <p v-if="notice" class="small" role="status">{{ notice }}</p>
-      <button v-if="mode === 'signin'" type="button" class="linkish small" @click="switchTo('forgot')">{{ t('Forgot your password?') }}</button>
-      <button v-if="mode === 'forgot'" type="button" class="linkish small" @click="switchTo('signin')">{{ t('Back to sign in') }}</button>
-      <p v-if="mode === 'signup'" class="muted small">{{ t('Progress you already have on this device is added to your new account.') }}</p>
+      </template>
+
+      <template v-else>
+        <div v-if="mode === 'signup' || mode === 'signin'" class="tabs" role="tablist">
+          <button type="button" role="tab" :aria-selected="mode === 'signup'" :class="{ on: mode === 'signup' }" @click="switchTo('signup')">{{ t('Create account') }}</button>
+          <button type="button" role="tab" :aria-selected="mode === 'signin'" :class="{ on: mode === 'signin' }" @click="switchTo('signin')">{{ t('Sign in') }}</button>
+        </div>
+        <h2 v-else-if="mode === 'forgot'">{{ t('Forgot your password?') }}</h2>
+        <h2 v-else>{{ t('Sign in without a password') }}</h2>
+
+        <form class="form" @submit.prevent="submit">
+          <template v-if="mode === 'signup'">
+            <label for="name">{{ t('Your name') }}</label>
+            <input id="name" v-model="name" name="name" autocomplete="name" maxlength="80" required />
+          </template>
+          <label for="email">{{ t('Email address') }}</label>
+          <input id="email" v-model="email" type="email" name="email" autocomplete="username email" placeholder="name@example.com" required />
+          <template v-if="mode === 'signup' || mode === 'signin'">
+            <label for="pw">{{ t('Password') }}</label>
+            <PasswordInput id="pw" v-model="password" :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'" />
+            <span v-if="mode === 'signup'" class="muted small">{{ t('At least 8 characters.') }}</span>
+          </template>
+          <button type="submit" class="btn primary" :disabled="busy">
+            {{ busy ? t('Checking…') : mode === 'signup' ? t('Create account') : mode === 'signin' ? t('Sign in') : mode === 'link' ? t('Email me a sign-in link') : t('Email me a reset link') }}
+          </button>
+          <p v-if="mode === 'signup'" class="muted small">
+            {{ t('By creating an account you accept:') }}
+            <RouterLink to="/terms">{{ t('Terms of use') }}</RouterLink> · <RouterLink to="/privacy">{{ t('Privacy policy') }}</RouterLink>
+          </p>
+        </form>
+        <p v-if="error" class="err small" role="alert">{{ error }}</p>
+        <p v-if="notice" class="small" role="status">{{ notice }}</p>
+        <div class="row email-links">
+          <button v-if="mode === 'signin'" type="button" class="linkish small" @click="switchTo('link')">{{ t('Forgot your password? Email me a sign-in link') }}</button>
+          <button v-if="mode === 'link' || mode === 'forgot'" type="button" class="linkish small" @click="switchTo('signin')">{{ t('Back to sign in') }}</button>
+          <button v-if="mode === 'link'" type="button" class="linkish small" @click="switchTo('forgot')">{{ t('Choose a new password instead') }}</button>
+          <button v-if="quick" type="button" class="linkish small" @click="showEmail = false; error = ''">{{ t('Other ways to start') }}</button>
+        </div>
+        <p v-if="mode === 'signup'" class="muted small">{{ t('Progress you already have on this device is added to your new account.') }}</p>
+      </template>
     </section>
 
     <p class="muted small">
@@ -249,11 +355,15 @@ h1 { font-size: 1.7rem; font-weight: 800 }
 .tabs button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow) }
 .form { display: flex; flex-direction: column; gap: 6px }
 .form label { font-weight: 600; font-size: 0.92rem; margin-top: 4px }
-.form input { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font-size: 1rem }
-.form input:focus { border-color: var(--lapis); outline: none }
+.form input, .form :deep(input) { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font-size: 1rem }
+.form input:focus, .form :deep(input:focus) { border-color: var(--lapis); outline: none }
 .form .btn.primary { margin-top: 8px }
 .inline { display: flex; gap: 8px }
-.inline input { flex: 1; min-width: 0 }
+.inline input, .inline .pw { flex: 1; min-width: 0 }
+.gift, .bonus { background: var(--accent-soft); border-radius: 12px; padding: 8px 12px; font-weight: 600; font-size: 0.95rem }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.85rem }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line) }
+.email-links { justify-content: space-between }
 .more summary { cursor: pointer; font-weight: 700 }
 .linkish { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; align-self: flex-start }
 .err { color: var(--bad) }

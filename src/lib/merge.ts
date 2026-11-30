@@ -59,6 +59,8 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
     freezes: Math.max(local.freezes ?? 0, remote.freezes ?? 0),
     frozeOn: Math.max(local.frozeOn ?? 0, remote.frozeOn ?? 0),
     quest: mergeQuest(local.quest, remote.quest),
+    // Once given on any device, the save-your-progress bonus is never given again.
+    saveBonus: !!(local.saveBonus || remote.saveBonus),
     days,
     done: { ...remote.done, ...local.done },
     passed: { ...remote.passed, ...local.passed },
@@ -68,6 +70,6 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
 
 /** True when two progress documents hold the same learning state (settings and hearts aside). */
 export function sameLearning(a: Progress, b: Progress): boolean {
-  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, cleanQuest(p.quest), p.days, p.done, p.passed, p.cards])
+  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, !!p.saveBonus, cleanQuest(p.quest), p.days, p.done, p.passed, p.cards])
   return pick(a) === pick(b)
 }

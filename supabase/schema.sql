@@ -276,3 +276,40 @@ $$;
 
 revoke execute on function public.league_board(int) from public, anon;
 grant execute on function public.league_board(int) to authenticated;
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Easy sign-in: start with just a name (Supabase anonymous sign-ins), or continue with Google / Apple / Facebook.
+-- Also switch on in the dashboard: Authentication → Sign In / Providers → "Allow anonymous sign-ins" and
+-- "Allow manual linking", and add <appId>://auth to Authentication → URL Configuration → Redirect URLs.
+-- Safe to run again.
+-- ─────────────────────────────────────────────────────────────────────────────
+
+-- New learners: Google and Facebook send the name as 'full_name' (or 'name'); name-only guests have no email yet.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, email, name)
+  values (new.id, coalesce(new.email, ''),
+          left(coalesce(nullif(new.raw_user_meta_data ->> 'name', ''), new.raw_user_meta_data ->> 'full_name', ''), 80))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+-- A guest who saves their progress with an email or Google (or anyone who changes their email):
+-- keep the profile's email in step, and fill in a missing name.
+create or replace function public.sync_profile_email() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles
+     set email = coalesce(new.email, ''),
+         name = case when coalesce(name, '') = ''
+                     then left(coalesce(nullif(new.raw_user_meta_data ->> 'name', ''), new.raw_user_meta_data ->> 'full_name', ''), 80)
+                     else name end
+   where id = new.id;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_updated on auth.users;
+create trigger on_auth_user_updated after update of email, raw_user_meta_data on auth.users
+  for each row when (old.email is distinct from new.email or old.raw_user_meta_data is distinct from new.raw_user_meta_data)
+  execute function public.sync_profile_email();
+revoke execute on function public.sync_profile_email() from public, anon, authenticated;

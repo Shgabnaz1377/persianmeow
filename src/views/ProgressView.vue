@@ -47,11 +47,11 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
     <p v-if="freezeSavedToday()" class="card note small" role="status"><AppIcon name="snow" /> {{ t('A streak freeze saved your streak.') }}</p>
 
     <FoldSection :title="t('Last {n} weeks', { n: WEEKS })" open>
-      <p class="muted small">{{ t('Each square is a day, Saturday to Friday down each column.') }}</p>
       <div class="cal-wrap">
         <div class="cal" role="img" :aria-label="t('Activity over the last {weeks} weeks: {n} active days', { weeks: WEEKS, n: activeDays })">
           <span v-for="x in days" :key="x.d" class="day" :class="['l' + x.level, { future: x.future }]" :title="`${dateOf(x.d)}: ${x.xp} XP`"></span>
         </div>
+        <p class="muted small cal-note">{{ t('Each square is a day, Saturday to Friday down each column.') }}</p>
       </div>
       <div class="legend small muted">{{ t('Less') }} <span class="day l0"></span><span class="day l1"></span><span class="day l2"></span><span class="day l3"></span> {{ t('More') }}</div>
     </FoldSection>
@@ -66,7 +66,7 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
       </ul>
     </FoldSection>
 
-    <FoldSection :title="t('Badges')" :badge="`${badgesEarned}/${badges.length}`" open>
+    <FoldSection :title="t('Badges')" :badge="`${badgesEarned}/${badges.length}`">
       <ul class="badges">
         <li v-for="b in badges" :key="b.id" class="badge" :class="{ locked: !b.earned }">
           <span class="badge-ico"><AppIcon :name="b.earned ? b.icon : 'lock'" /></span>
@@ -87,7 +87,9 @@ h1 { font-size: 1.6rem; font-weight: 800 }
 .tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px }
 .tile b { font-family: var(--f-display); font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15 }
 .tile .small { font-size: 0.78rem; line-height: 1.25 }
-.cal-wrap { overflow-x: auto }
+.cal-wrap { display: flex; align-items: center; gap: 12px }
+.cal { flex: none }
+.cal-note { flex: 1; min-width: 0; margin: 0; font-size: 0.75rem; line-height: 1.3 }
 .cal { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 4px; width: max-content }
 .day { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--sunk) }
 .day.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--sunk)) }

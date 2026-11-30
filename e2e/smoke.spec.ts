@@ -92,7 +92,7 @@ test('the Practice tab gathers review, games and extras on one screen', async ({
   expect(ignoreFonts(problems)).toEqual([])
 })
 
-for (const path of ['/practice', '/alphabet', '/words', '/progress', '/settings', '/unit/a1-family', '/unit/b1-travel', '/nope']) {
+for (const path of ['/practice', '/music', '/alphabet', '/words', '/progress', '/settings', '/unit/a1-family', '/unit/b1-travel', '/nope']) {
   test(`${path} renders without console errors`, async ({ page }) => {
     const problems = watchConsole(page)
     await page.goto('/#' + path)

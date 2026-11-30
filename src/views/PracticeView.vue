@@ -85,6 +85,11 @@ const persian = APP.id === 'persianmeow'
         <b>{{ t('Persian idioms') }}</b>
         <span class="muted small">{{ t('Pishi acts out sayings. Learn one, win a heart.') }}</span>
       </RouterLink>
+      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'music' }">
+        <span class="a-ico accent" aria-hidden="true">🎵</span>
+        <b>{{ t('Learn with music') }}</b>
+        <span class="muted small">{{ t('Song titles and sung poems.') }}</span>
+      </RouterLink>
       <RouterLink v-if="persian" class="card tile act" :to="{ name: 'cast' }">
         <span class="a-ico lapis-soft" aria-hidden="true">👥</span>
         <b>{{ t('Characters') }}</b>

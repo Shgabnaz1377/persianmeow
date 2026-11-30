@@ -6,6 +6,7 @@ import { BADGES, badgeStats } from '@/lib/badges.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import FoldSection from '@/components/FoldSection.vue'
+import CoachCard from '@/components/CoachCard.vue'
 import { APP } from '@/app.ts'
 import { account } from '@/lib/account.ts'
 import { t, tn } from '@/i18n/index.ts'
@@ -40,7 +41,8 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
         <h1>{{ t('Progress') }}</h1>
         <RouterLink v-if="account.enabled" class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
       </div>
-      <MeowCat :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
+      <CoachCard v-if="APP.id === 'persianmeow'" mini />
+      <MeowCat v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
     </div>
     <div class="tiles">
       <div class="card tile"><span class="eyebrow">{{ t('Streak') }}</span><b>{{ P.streak }}</b><span class="muted small">{{ t('best {n}', { n: P.bestStreak }) }}</span><span class="muted small freeze" :title="t('Streak freezes: one is earned every 7 streak days (up to {max}) and covers one missed day.', { max: MAX_FREEZES })"><AppIcon name="snow" />{{ tn(P.freezes, '{n} freeze', '{n} freezes') }}</span></div>

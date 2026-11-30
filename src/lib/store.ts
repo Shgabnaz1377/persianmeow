@@ -23,6 +23,8 @@ export interface Settings {
   /** The learner's own language: meanings, explanations and buttons. */
   lang: Lang
   vowels: VowelMarks
+  /** Who reads single words: the male narrator or the female voice (Persian only). */
+  wordVoice: 'm' | 'f'
 }
 
 export interface Progress {
@@ -93,7 +95,7 @@ export function freshProgress(): Progress {
   return {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
     days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(), saveBonus: false,
-    settings: { mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto' },
+    settings: { mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto', wordVoice: 'm' },
   }
 }
 

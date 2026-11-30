@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { lessonsOf, levelOf, unitById } from '@/content/course.ts'
 import { P, lessonUnlocked, unitDone, unitProgress, unitUnlocked } from '@/lib/store.ts'
@@ -16,7 +16,9 @@ import { provideFaLevel } from '@/lib/vowelMarks.ts'
 import CastFace from '@/components/CastFace.vue'
 import FoldSection from '@/components/FoldSection.vue'
 import { sentenceSpeaker } from '@/content/sentenceSpeakers.ts'
-import type { Phrase } from '@/content/types.ts'
+import type { Phrase, Sentence } from '@/content/types.ts'
+import BottomSheet from '@/components/BottomSheet.vue'
+import RepeatAfterMe from '@/components/RepeatAfterMe.vue'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -24,6 +26,8 @@ const unit = computed(() => unitById.get(props.id))
 provideFaLevel(computed(() => unit.value?.level))
 // Who says each grammar example and sentence (the same speaker and voice as in the lessons).
 const said = (p: Phrase) => (unit.value ? sentenceSpeaker(p, unit.value.id) : undefined)
+/** The sentence open in "Repeat after me", if any. */
+const repeating = ref<Sentence | null>(null)
 const lessons = computed(() => (unit.value ? lessonsOf(unit.value) : []))
 const faNum = (n: number) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
 
@@ -100,9 +104,14 @@ function go(key: string) {
           <CastFace v-if="said(s)" :name="said(s)!.name" kind="avatar" :text="s.fa" :voice="said(s)!.gender" />
           <SpeakButton :text="s.fa" :voice="said(s)?.gender" />
           <span class="col"><FaText :fa="s.fa" :tr="s.tr" inline keep-tr /><span class="muted small">{{ s.en }}</span></span>
+          <button v-if="s.tiles.length > 1" type="button" class="chip-btn rep" @click="repeating = s">{{ t('Repeat after me') }}</button>
         </li>
       </ul>
     </FoldSection>
+    <BottomSheet :open="!!repeating" labelledby="ram-title" @close="repeating = null">
+      <h2 id="ram-title" class="ram-title">{{ repeating && said(repeating) ? t('{name}: repeat after me', { name: said(repeating)!.name }) : t('Repeat after me') }}</h2>
+      <RepeatAfterMe v-if="repeating" :key="repeating.fa" :sentence="repeating" :name="said(repeating)?.name" :voice="said(repeating)?.gender" />
+    </BottomSheet>
 
     <FoldSection v-if="unit.dialogue?.length" :title="t('Dialogue')">
       <DialogueList :lines="unit.dialogue" :unit-id="unit.id" />
@@ -140,6 +149,8 @@ function go(key: string) {
 .words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px }
 .words :deep(.spk), .list :deep(.spk) { width: 36px; height: 36px; border-radius: 10px }
 .digit { font-size: 1.05em }
+.rep { margin-inline-start: auto; flex: none; font-size: 0.78rem; padding: 4px 10px }
+.ram-title { font-size: 1.1rem; margin: 0; padding-inline-end: 40px }
 .tip-text { font-size: 0.95rem; color: var(--muted) }
 .tip-text :deep(i), .tip-text :deep(b) { color: var(--ink) }
 .btns { display: flex; flex-direction: column; gap: 4px }

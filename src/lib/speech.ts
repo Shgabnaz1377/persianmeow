@@ -7,6 +7,7 @@ import { audioKey } from './audioKey.ts'
 import { NARRATOR, clipKey } from '@/content/voices.ts'
 import { genderOfVoice, type VoiceId } from '@/content/speakers.ts'
 import { isNative } from './platform.ts'
+import { P } from './store.ts'
 
 /**
  * Persian pronunciation.
@@ -59,7 +60,12 @@ export const clipCount = CLIPS.size
 /** The clip for a text in a voice: the speaker's own recording, else the narrator's while it is being recorded. */
 // Only when the narrator has the speaker's gender: a woman never speaks with a man's clip (without her own
 // clip, the device's voice reads her line).
+// With no speaker given, the learner's choice of voice for words (Settings) wins when that clip exists.
 function clipFor(text: string, voice?: VoiceId): string | null {
+  if (!voice && APP.id === 'persianmeow' && P.settings.wordVoice === 'f') {
+    const female = clipKey(text, 'f')
+    if (CLIPS.has(female)) return female
+  }
   const own = clipKey(text, voice)
   if (CLIPS.has(own)) return own
   if (voice && genderOfVoice(voice) !== genderOfVoice(NARRATOR)) return null

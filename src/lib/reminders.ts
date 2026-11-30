@@ -40,8 +40,17 @@ watch(reminder, () => {
   }
 }, { deep: true })
 
-/** Pishi's rotating lines: [title, body]. The day number picks one, so a reschedule keeps the same line for a day. */
-const lines = (): [string, string][] => [
+/**
+ * The rotating lines: [title, body]. The day number picks one, so a reschedule keeps the same line for a day.
+ * In PersianMeow the reminder comes from Khorshid, the cast's coach; Bego Ciao keeps Pishi.
+ */
+const lines = (): [string, string][] => APP.id === 'persianmeow' ? [
+  [t('Khorshid: time for Persian'), t('I watch your progress every single day. Five minutes today?')],
+  [t('Khorshid: your daily check-in'), t('A few words today, and they stay with you tomorrow.')],
+  [t('Khorshid: ready?'), t('Your review words are waiting. One short lesson, and you are done.')],
+  [t('Khorshid misses you'), t('Come back for a quick lesson. Pishi says hi too.')],
+  [t('Khorshid: âfarin so far!'), t('Keep going: a small lesson every day beats a long one once a week.')],
+] : [
   [t('Time for a lesson'), t('Pishi is waiting with a short lesson. Five minutes is enough.')],
   [t('Meow?'), t('Pishi has sat by your phone all day. One lesson, then a nap.')],
   [t('Your daily practice'), t('A few words today, and they stay with you tomorrow.')],
@@ -54,7 +63,7 @@ export function reminderNotifications(now = new Date()) {
   const all = lines()
   return reminderDates(now, reminder.time, streakActiveToday(), DAYS).map((at, i) => {
     const [title, body] = i === 0 && P.streak > 0
-      ? [t('Keep your {n}-day streak', { n: P.streak }), t('Pishi is waiting: one short lesson keeps it going.')]
+      ? [t('Keep your {n}-day streak', { n: P.streak }), APP.id === 'persianmeow' ? t('Khorshid is watching: one short lesson keeps it going.') : t('Pishi is waiting: one short lesson keeps it going.')]
       : all[dayNumber(at) % all.length]
     return { id: IDS[i], title, body, schedule: { at, allowWhileIdle: true }, isExactNotification: false }
   })

@@ -16,6 +16,7 @@ import {
 import { earnedBadges, newBadges } from '@/lib/badges.ts'
 import { hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
 import { chime } from '@/lib/sfx.ts'
+import { syncReminder } from '@/lib/reminders.ts'
 import { react } from '@/lib/castMood.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
@@ -190,6 +191,8 @@ function finish() {
   const comboXp = mode === 'test' ? 0 : Math.min(5, Math.floor(bestRun.value / 5))
   xp += comboXp
   const streakUp = addXp(xp)
+  // Practised today: move the daily reminder on to tomorrow (and refresh the streak it mentions).
+  void syncReminder()
   const freezeUp = P.freezes > freezesBefore
   const badges = newBadges(badgesBefore, P).map((b) => b.name())
   summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges, perfect, combo: bestRun.value, comboXp }

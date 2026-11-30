@@ -1,8 +1,10 @@
 import { reactive, watch } from 'vue'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
-import { P, freshProgress, parseProgress, type Progress } from './store.ts'
+import { MAX_HEARTS, P, addXp, freshProgress, parseProgress, type Progress } from './store.ts'
 import { mergeProgress, sameLearning } from './merge.ts'
 import { isNative } from './platform.ts'
+import { App as NativeApp } from '@capacitor/app'
+import { Browser } from '@capacitor/browser'
 import { APP } from '@/app.ts'
 import { detectLang, t } from '@/i18n/index.ts'
 import { LEGAL_UPDATED } from '@/content/legal.ts'
@@ -21,6 +23,18 @@ const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 const OWNER_KEY = `${APP.storage}:owner`
 
+/** Sign-in providers switched on in Supabase (Authentication → Sign In / Providers), e.g. "google,apple". */
+export type Provider = 'google' | 'apple' | 'facebook'
+export const PROVIDERS: Provider[] = String(import.meta.env.VITE_AUTH_PROVIDERS ?? '')
+  .split(',').map((p) => p.trim()).filter((p): p is Provider => p === 'google' || p === 'apple' || p === 'facebook')
+/** "Just your name": an anonymous Supabase account, saved later with an email or Google. Off with VITE_AUTH_GUEST=0. */
+export const GUEST_SIGNIN = import.meta.env.VITE_AUTH_GUEST !== '0'
+/** Where Google / Apple / Facebook send the phone app back (an intent filter / URL type opens the app). */
+const NATIVE_CALLBACK = `${APP.appId}://auth`
+/** Extra hearts (for the day) and XP for saving progress to a real account, once per learner. */
+export const SAVE_BONUS_HEARTS = 3
+export const SAVE_BONUS_XP = 20
+
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error'
 export type Role = 'learner' | 'reviewer' | 'admin'
 export interface Profile { name: string; role: Role; blocked: boolean }
@@ -28,7 +42,10 @@ export interface Profile { name: string; role: Role; blocked: boolean }
 export const account = reactive({
   enabled: !!(URL_ && KEY),
   ready: false,
-  user: null as null | { id: string; email: string },
+  /** anon: started with just a name (an anonymous account on this device), not saved with an email or Google yet. */
+  user: null as null | { id: string; email: string; anon: boolean },
+  /** Set when the save-your-progress bonus was just given, so the page can celebrate it. */
+  bonusJustGiven: false,
   profile: null as null | Profile,
   /** The learner came back from a "forgot password" email and must choose a new password. */
   recovering: false,
@@ -102,8 +119,19 @@ async function pull() {
   const merged = remote ? mergeProgress(local, remote, detectLang()) : local
   apply(merged)
   writeOwner(user.id)
+  // After apply() has settled, so the watcher uploads the bonus like any other change.
+  setTimeout(giveSaveBonus, 0)
   if (!remote || !sameLearning(merged, remote) || merged.settings.lang !== remote.settings.lang) await push()
   else done()
+}
+
+/** Once per learner: a saved account (email, Google…, not a name-only guest) earns bonus hearts and XP. */
+function giveSaveBonus() {
+  if (!account.user || account.user.anon || P.saveBonus) return
+  P.saveBonus = true
+  addXp(SAVE_BONUS_XP)
+  if (!P.settings.relaxed) P.hearts = Math.max(P.hearts, MAX_HEARTS) + SAVE_BONUS_HEARTS
+  account.bonusJustGiven = true
 }
 
 async function push() {
@@ -151,7 +179,7 @@ const loadAndPull = () => void loadProfile().then((ok) => { if (ok) void pull() 
 
 function setSession(session: Session | null) {
   const u = session?.user
-  account.user = u ? { id: u.id, email: u.email ?? '' } : null
+  account.user = u ? { id: u.id, email: u.email ?? '', anon: !!u.is_anonymous } : null
   if (!u) account.profile = null
   markReady()
   if (u) setTimeout(loadAndPull, 0)
@@ -166,12 +194,26 @@ export function initAccount() {
   // Supabase may call back synchronously; defer work out of the callback.
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'TOKEN_REFRESHED') return
+    // A guest who confirmed their email (or linked Google) is now a saved account.
+    if (event === 'USER_UPDATED' && account.user?.anon && session?.user && !session.user.is_anonymous) setTimeout(loadAndPull, 0)
     if (event === 'PASSWORD_RECOVERY') account.recovering = true
     setTimeout(() => setSession(session), 0)
   })
   // After an email link (confirm sign-up, reset password) the URL carries ?code=…; drop it once the session is set.
   if (new URLSearchParams(location.search).has('code')) {
     void sb.auth.getSession().then(() => history.replaceState(null, '', location.pathname + location.hash))
+  }
+
+  // Phone apps: Google / Apple / Facebook come back to <appId>://auth?code=…; finish signing in here.
+  if (isNative) {
+    void NativeApp.addListener('appUrlOpen', ({ url }) => {
+      if (!url.startsWith(NATIVE_CALLBACK)) return
+      void Browser.close().catch(() => {})
+      const q = new URL(url.replace(/#/, '?')).searchParams
+      const code = q.get('code')
+      if (code) void sb!.auth.exchangeCodeForSession(code).then(({ error }) => { if (error) account.error = friendly(error.message) })
+      else if (q.get('error_description')) account.error = friendly(q.get('error_description')!)
+    })
   }
 
   watch(P, () => {
@@ -207,6 +249,47 @@ export async function signIn(email: string, password: string): Promise<string | 
   if (!sb) return t('Accounts are not available right now.')
   account.error = ''
   const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password })
+  return error ? friendly(error.message) : null
+}
+
+/** Start learning with just a name: an anonymous account that syncs, to be saved with an email or Google later. */
+export async function signInAsGuest(name: string): Promise<string | null> {
+  if (!sb) return t('Accounts are not available right now.')
+  account.error = ''
+  const { error } = await sb.auth.signInAnonymously({
+    options: { data: { name: name.trim().slice(0, 80), privacy_accepted: new Date().toISOString(), privacy_version: LEGAL_UPDATED } },
+  })
+  return error ? friendly(error.message) : null
+}
+
+/**
+ * Sign in with Google, Apple or Facebook (a name-only guest links it instead, keeping their progress).
+ * The website goes to the provider and comes back; the phone apps open it in the system browser.
+ */
+export async function signInWith(provider: Provider): Promise<string | null> {
+  if (!sb) return t('Accounts are not available right now.')
+  account.error = ''
+  const redirectTo = isNative ? NATIVE_CALLBACK : redirect()
+  const options = { redirectTo, skipBrowserRedirect: isNative }
+  const { data, error } = account.user?.anon
+    ? await sb.auth.linkIdentity({ provider, options })
+    : await sb.auth.signInWithOAuth({ provider, options })
+  if (error) return friendly(error.message)
+  if (isNative && data.url) await Browser.open({ url: data.url, presentationStyle: 'popover' })
+  return null
+}
+
+/** Sign in without a password: email a one-time link (also creates the account if there is none yet). */
+export async function sendSignInLink(email: string): Promise<string | null> {
+  if (!sb) return t('Accounts are not available right now.')
+  const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: redirect(), shouldCreateUser: true } })
+  return error ? friendly(error.message) : null
+}
+
+/** A name-only guest saves their progress with an email: Supabase emails a link, and the account is theirs once they open it. */
+export async function saveWithEmail(email: string): Promise<string | null> {
+  if (!sb) return t('Accounts are not available right now.')
+  const { error } = await sb.auth.updateUser({ email: email.trim() }, { emailRedirectTo: redirect() + '#/account' })
   return error ? friendly(error.message) : null
 }
 
@@ -248,9 +331,14 @@ export async function signOut() {
 /** Delete this account, its profile and its saved progress, then start this device clean. */
 export async function deleteMyAccount(): Promise<string | null> {
   if (!sb || !account.user) return t('You are not signed in.')
+  // No upload may follow the deletion (it would fail, or bring the account's progress back).
+  clearTimeout(pushTimer)
+  pushTimer = undefined
+  const user = account.user
+  account.user = null
   const { error } = await sb.rpc('delete_my_account')
-  if (error) return friendly(error.message)
-  await sb.auth.signOut()
+  if (error) { account.user = user; return friendly(error.message) }
+  await sb.auth.signOut({ scope: 'local' }) // the account is gone; there is no server session left to end
   writeOwner(null)
   apply({ ...freshProgress(), settings: { ...P.settings } })
   return null
@@ -321,6 +409,9 @@ function friendly(msg: string) {
   if (/password/i.test(msg) && /least|short|characters|weak/i.test(msg)) return t('Choose a longer password: at least 8 characters.')
   if (/rate limit|too many/i.test(msg)) return t('Too many emails were sent. Wait a few minutes and try again.')
   if (/invalid.*email|email.*invalid/i.test(msg)) return t('That email address does not look right. Check it and try again.')
+  if (/anonymous sign-ins are disabled/i.test(msg)) return t('Starting with just a name is not available right now. Use email instead.')
+  if (/identity.*already|already linked/i.test(msg)) return t('That account already has progress. Sign out, then sign in with it.')
+  if (/provider is not enabled|unsupported provider/i.test(msg)) return t('This sign-in option is not ready yet. Use email instead.')
   if (/fetch|network/i.test(msg)) return t('Could not reach the server. Check your connection and try again.')
   if (/not allowed/i.test(msg)) return t('Only the course owner can do this.')
   if (/too many reports/i.test(msg)) return t('That is a lot of reports for one day. Thank you! Try again tomorrow.')

@@ -21,6 +21,7 @@ export const router = createRouter({
     { path: '/persian-not-arabic', name: 'not-arabic', component: () => import('./views/NotArabicView.vue') },
     { path: '/did-you-know', name: 'facts', component: () => import('./views/FactsView.vue') },
     { path: '/idioms', name: 'idioms', component: () => import('./views/IdiomsView.vue') },
+    { path: '/music', name: 'music', component: () => import('./views/MusicView.vue') },
     { path: '/characters', name: 'cast', component: () => import('./views/CastView.vue') },
     { path: '/mistakes', name: 'mistakes', component: () => import('./views/CastCornerView.vue'), props: { which: 'mistakes' } },
     { path: '/diary', name: 'diary', component: () => import('./views/CastCornerView.vue'), props: { which: 'diary' } },

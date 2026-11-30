@@ -36,6 +36,7 @@ export const READING_PAIRS: Record<string, string> = {
   'بگذرد': 'begozarad "may it pass" / bogzarad in the fixed saying in niz bogzarad',
   'کند': 'konad "does" / kond "slow"',
   'سبک': 'sabk "style" / sabok "light (not heavy)"',
+  'آورد': 'âvard "brought" / âvarad "(may) bring", in classical poetry (Saadi)',
   'آوردم': 'âvardam "I brought" / âvordam, how it is said in everyday speech',
   'جدا': 'jodâ "apart" / jeddan "really" (جداً)',
   'فوریه': 'Fevriye "February" / fowri-e "it\'s urgent"',

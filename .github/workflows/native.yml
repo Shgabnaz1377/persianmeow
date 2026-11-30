@@ -27,6 +27,8 @@ jobs:
       APP: ${{ matrix.app.id }}
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # Sign-in buttons shown (repo variable AUTH_PROVIDERS, e.g. "google"); each must be switched on in Supabase.
+      VITE_AUTH_PROVIDERS: ${{ vars.AUTH_PROVIDERS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -64,6 +66,9 @@ jobs:
       APP: ${{ matrix.app.id }}
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # Sign in with Google / Apple / Facebook on iPhone: Apple requires its own button wherever Google is offered,
+      # so iOS has its own list (repo variable AUTH_PROVIDERS_IOS, e.g. "apple,google" once Apple is set up).
+      VITE_AUTH_PROVIDERS: ${{ vars.AUTH_PROVIDERS_IOS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

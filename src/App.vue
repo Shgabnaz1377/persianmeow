@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
-import { P, rollDay, streakActiveToday } from '@/lib/store.ts'
+import { P, freezeSavedToday, rollDay, streakActiveToday } from '@/lib/store.ts'
 import { account, initAccount } from '@/lib/account.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
-import { setLang, t } from '@/i18n/index.ts'
+import { setLang, t, tn } from '@/i18n/index.ts'
 import { applyCourseLang } from '@/content/localize.ts'
 import { APP } from '@/app.ts'
 import { welcomeOpen } from '@/lib/welcome.ts'
@@ -78,8 +78,9 @@ const nav = computed(() => [
         </RouterLink>
       </nav>
       <div class="stats" :aria-label="t('Your stats')">
-        <span class="stat streak" :class="{ off: !streakActiveToday() }" :title="streakActiveToday() ? t('Day streak') : t('Finish a lesson today to keep your streak')">
+        <span class="stat streak" :class="{ off: !streakActiveToday() }" :title="freezeSavedToday() ? t('A streak freeze saved your streak.') : streakActiveToday() ? t('Day streak') : t('Finish a lesson today to keep your streak')">
           <AppIcon name="flame" /><span>{{ P.streak }}</span><span class="sr-only"> {{ t('day streak') }}</span>
+          <span v-if="P.freezes" class="frz" :title="tn(P.freezes, '{n} streak freeze', '{n} streak freezes')"><AppIcon name="snow" /><span>{{ P.freezes }}</span><span class="sr-only"> {{ tn(P.freezes, '{n} streak freeze', '{n} streak freezes') }}</span></span>
         </span>
         <span class="stat xp" :title="t('Total XP')"><AppIcon name="star" /><span>{{ P.xp }}</span><span class="sr-only"> XP</span></span>
         <span class="stat hearts" :title="P.settings.relaxed ? t('Relaxed mode: no hearts') : t('Hearts left today')">
@@ -107,6 +108,8 @@ const nav = computed(() => [
 .stats { display: flex; gap: 6px; flex: none; margin-inline-start: auto }
 .stat { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: 0.9rem; font-variant-numeric: tabular-nums }
 .stat.streak .ico { color: var(--saffron) }
+.stat.streak .frz { display: inline-flex; align-items: center; gap: 2px; margin-inline-start: 2px; font-size: 0.8rem }
+.stat.streak .frz .ico { color: var(--accent) }
 .stat.xp .ico { color: var(--accent) }
 .stat.hearts .ico { color: var(--bad) }
 .stat.off { opacity: 0.55 }

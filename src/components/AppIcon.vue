@@ -22,6 +22,7 @@ const PATHS: Record<string, string> = {
   chev: '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 9.5l6 6 6-6"/>',
   bolt: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z"/>',
   trophy: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.6 4M16 6h3.5a3.5 3.5 0 0 1-3.6 4M12 13v4M8.5 20h7"/>',
+  snow: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
 }
 </script>
 

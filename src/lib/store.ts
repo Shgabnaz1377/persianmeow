@@ -49,7 +49,35 @@ export interface Progress {
   freezes: number
   /** Day number on which a freeze last saved the streak (0 = never), so the app can say so. */
   frozeOn: number
+  /** Today's daily-quest counters (see lib/quests.ts). Reset when the day changes; older saves get a blank one. */
+  quest: QuestState
   settings: Settings
+}
+
+/** What the daily quests count, for one day only. */
+export interface QuestState {
+  /** Day number these counters belong to. */
+  day: number
+  lessons: number
+  /** Review answers given (one per word practised in a review round). */
+  reviewed: number
+  spoke: number
+  facts: number
+  /** Ids of the quests whose reward was already taken. */
+  claimed: string[]
+}
+export type QuestCounter = 'lessons' | 'reviewed' | 'spoke' | 'facts'
+export const freshQuest = (day = 0): QuestState => ({ day, lessons: 0, reviewed: 0, spoke: 0, facts: 0, claimed: [] })
+
+const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0)
+/** A saved quest object made safe: anything malformed becomes a blank day. */
+export function cleanQuest(q: unknown): QuestState {
+  if (!q || typeof q !== 'object') return freshQuest()
+  const o = q as Record<string, unknown>
+  return {
+    day: count(o.day), lessons: count(o.lessons), reviewed: count(o.reviewed), spoke: count(o.spoke), facts: count(o.facts),
+    claimed: Array.isArray(o.claimed) ? [...new Set(o.claimed.filter((c): c is string => typeof c === 'string'))] : [],
+  }
 }
 
 export const MAX_HEARTS = 5
@@ -62,7 +90,7 @@ const STORE_KEY = `${APP.storage}:v1`
 export function freshProgress(): Progress {
   return {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
-    days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0,
+    days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(),
     settings: { mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto' },
   }
 }
@@ -80,6 +108,7 @@ export function parseProgress(raw: string | null): Progress {
     const p: Progress = { ...base, ...data, settings: { ...base.settings, ...(data.settings ?? {}) } }
     p.freezes = clampFreezes(p.freezes)
     p.frozeOn = Number.isFinite(p.frozeOn) ? p.frozeOn : 0
+    p.quest = cleanQuest(p.quest)
     return p
   } catch {
     return base
@@ -163,7 +192,9 @@ export const gainHeart = () => { P.hearts = Math.min(MAX_HEARTS, P.hearts + 1) }
  * Returns what it earned.
  */
 export function readFact(id: string): 'heart' | 'xp' | null {
-  return rewardOnce(P.facts, id)
+  const got = rewardOnce(P.facts, id)
+  if (got) bumpQuest('facts')
+  return got
 }
 
 /** Mark an idiom as learned: the first time it earns a heart (or 2 XP), like a fact. */
@@ -177,6 +208,17 @@ function rewardOnce(seen: Record<string, true>, id: string): 'heart' | 'xp' | nu
   if (!P.settings.relaxed && P.hearts < MAX_HEARTS) { gainHeart(); return 'heart' }
   addXp(2)
   return 'xp'
+}
+
+/** Today's quest counters, starting a blank day when the saved one is older. */
+export function questToday(): QuestState {
+  const t = today()
+  if (P.quest.day !== t) P.quest = freshQuest(t)
+  return P.quest
+}
+/** Count one more lesson, review answer, speaking round or fact towards today's quests. */
+export function bumpQuest(what: QuestCounter, n = 1) {
+  questToday()[what] += n
 }
 
 export function recordCard(key: string, correct: boolean) {

@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ALL_UNITS, ALL_WORDS, LEVELS } from '@/content/course.ts'
 import type { Phrase } from '@/content/types.ts'
-import { P, addXp } from '@/lib/store.ts'
+import { P, addXp, bumpQuest } from '@/lib/store.ts'
 import { shuffle } from '@/lib/random.ts'
 import { hasClip, speak, stopSpeech } from '@/lib/speech.ts'
 import { meow } from '@/lib/sfx.ts'
@@ -63,6 +63,7 @@ function next() {
 function finish() {
   phase.value = 'done'
   meow('happy')
+  bumpQuest('spoke')
   addXp(Math.max(2, Math.min(phrases.length, recorded.value)))
 }
 

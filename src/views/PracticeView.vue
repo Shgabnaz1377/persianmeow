@@ -103,7 +103,9 @@ const persian = APP.id === 'persianmeow'
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 .act { text-decoration: none; color: var(--ink); text-align: start }
 .act:hover { border-color: var(--muted) }
-.act b { font-family: var(--f-display); font-size: 1.02rem; line-height: 1.2; margin-top: 4px }
+.act { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-content: start; padding: 10px 12px }
+.act .a-ico { grid-row: span 2; width: 34px; height: 34px }
+.act b { font-family: var(--f-display); font-size: 1rem; line-height: 1.2; align-self: end }
 .act .small { line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .a-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; font-size: 1.2rem; font-weight: 700 }
 .a-ico .ico { width: 20px; height: 20px }

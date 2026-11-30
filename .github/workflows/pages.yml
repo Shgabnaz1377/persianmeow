@@ -21,6 +21,8 @@ jobs:
       # Public Supabase project URL and anon key (safe in the browser; data is protected by row level security).
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # Sign-in buttons shown (repo variable AUTH_PROVIDERS, e.g. "google"); each must be switched on in Supabase.
+      VITE_AUTH_PROVIDERS: ${{ vars.AUTH_PROVIDERS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

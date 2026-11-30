@@ -16,6 +16,7 @@ import {
 import { earnedBadges, newBadges } from '@/lib/badges.ts'
 import { hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
 import { chime } from '@/lib/sfx.ts'
+import { react } from '@/lib/castMood.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
 import RichText from '@/components/RichText.vue'
@@ -108,6 +109,9 @@ function next() {
   if (!ex) return finish()
   current.value = ex
   renderKey.value = ++exKey
+  // The cast waves hello on the first exercise, then shows a plain face until the next answer.
+  if (exKey === 1) react('wave', 1800)
+  else react('idle')
   window.scrollTo({ top: 0 })
 }
 
@@ -122,9 +126,11 @@ function check() {
   if (g.ok) {
     correct.value++
     chime(true)
+    react('happy')
   } else {
     mistakes.value++
     chime(false)
+    react(mistakes.value % 2 ? 'sad' : 'confused')
     if (usesHearts) loseHeart()
     if (mode !== 'test') queue.push(ex)
     const fa = 'reveal' in ex && ex.reveal && !ex.reveal.hideTr ? ex.reveal.fa : undefined
@@ -207,7 +213,7 @@ onMounted(() => {
   window.addEventListener('keydown', onKey)
   if (phase.value === 'run') next()
 })
-onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeech() })
+onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeech(); react('idle') })
 
 const praise = [t('Correct.'), t('Nice work.'), t('Exactly right.'), t('Well done.')]
 const praiseLine = computed(() => praise[renderKey.value % praise.length])

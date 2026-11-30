@@ -224,7 +224,7 @@ describe('accounts: guest limit', () => {
       expect(needsAccount()).toBe(false)
       for (let i = 0; i < GUEST_LESSONS; i++) P.done[`a1-greetings/l${i}`] = true
       expect(needsAccount()).toBe(true)
-      account.user = { id: 'x', email: 'x@example.com' }
+      account.user = { id: 'x', email: 'x@example.com', anon: false }
       expect(needsAccount()).toBe(false)
       account.user = null
       account.enabled = false

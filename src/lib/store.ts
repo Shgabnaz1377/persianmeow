@@ -51,6 +51,8 @@ export interface Progress {
   frozeOn: number
   /** Today's daily-quest counters (see lib/quests.ts). Reset when the day changes; older saves get a blank one. */
   quest: QuestState
+  /** The one-time bonus for saving progress to an account (email, Google…) was given. */
+  saveBonus: boolean
   settings: Settings
 }
 
@@ -90,7 +92,7 @@ const STORE_KEY = `${APP.storage}:v1`
 export function freshProgress(): Progress {
   return {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
-    days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(),
+    days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(), saveBonus: false,
     settings: { mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto' },
   }
 }
@@ -109,6 +111,7 @@ export function parseProgress(raw: string | null): Progress {
     p.freezes = clampFreezes(p.freezes)
     p.frozeOn = Number.isFinite(p.frozeOn) ? p.frozeOn : 0
     p.quest = cleanQuest(p.quest)
+    p.saveBonus = p.saveBonus === true
     return p
   } catch {
     return base
@@ -185,7 +188,8 @@ export function loseHeart() {
   if (!P.settings.relaxed) P.hearts = Math.max(0, P.hearts - 1)
 }
 export const outOfHearts = () => !P.settings.relaxed && P.hearts <= 0
-export const gainHeart = () => { P.hearts = Math.min(MAX_HEARTS, P.hearts + 1) }
+// Bonus hearts (saving an account) may lift hearts above the maximum for the day; a reward never takes them away.
+export const gainHeart = () => { if (P.hearts < MAX_HEARTS) P.hearts += 1 }
 
 /**
  * Mark a "Did you know?" fact as read. The first time, it earns a heart (or 2 XP when hearts are full).

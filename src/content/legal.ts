@@ -25,6 +25,8 @@ const en = (app: string): Record<LegalDoc, Text> => ({
       ] },
       { h: 'With an account', p: [
         'When you sign up we store your name, your email address and your password (encrypted; we never see it), the date you joined and the last time you used the app.',
+        'You can also start with just a name: we then store only that name, a random account number and when you joined, and your progress is saved under it on this device. If you sign out or clear the app before adding an email, that progress cannot be recovered.',
+        'If you continue with Google, Apple or Facebook, that company tells us your name and email address (Apple can hide your email behind a relay address) and confirms it is you; we never see your password there, and we do not receive your contacts, posts or anything else.',
         'Your progress is copied to your account so it follows you to other devices.',
         'If you press "sounds wrong?" on a word, we store your note, the word and when you sent it, so a native speaker can fix it.',
         'The weekly league is off unless you join it. If you join, we store the nickname you choose and the XP you earn each week, and other league members see your nickname and weekly XP on the board (never your name or email). When you leave the league (League → Leave the league), your nickname and weekly XP are erased and no longer shown to anyone.',
@@ -32,6 +34,7 @@ const en = (app: string): Record<LegalDoc, Text> => ({
       ] },
       { h: 'Who else handles it', p: [
         'Supabase (servers in the European Union) stores accounts and synced progress for us.',
+        'Google, Apple and Facebook (Meta) handle the sign-in only when you choose them, under their own privacy policies.',
         'GitHub Pages serves the app; like any web server it sees your IP address when you open the app. Fonts, pictures and recordings come from the app itself, not from Google or other sites.',
         'Tips are paid on Ko-fi, under Ko-fi’s own privacy policy; we see only the name and message you choose to leave there.',
         'Nobody else receives your data, and none of it is sold.',
@@ -96,6 +99,8 @@ const it = (app: string): Record<LegalDoc, Text> => ({
       ] },
       { h: 'Con un account', p: [
         "Quando ti registri conserviamo nome, indirizzo email e password (cifrata: non la vediamo mai), la data di iscrizione e l'ultima volta che hai usato l'app.",
+        "Puoi anche iniziare solo con un nome: allora conserviamo solo quel nome, un numero di account casuale e la data di inizio, e i progressi restano legati a quell'account su questo dispositivo. Se esci o cancelli l'app prima di aggiungere un'email, quei progressi non si possono recuperare.",
+        "Se continui con Google, Apple o Facebook, quella società ci comunica nome e indirizzo email (Apple può nascondere l'email dietro un indirizzo di inoltro) e conferma che sei tu; non vediamo mai la tua password lì e non riceviamo contatti, post o altro.",
         'I progressi vengono copiati nel tuo account, così ti seguono su altri dispositivi.',
         'Se premi "suona male?" su una parola, conserviamo la tua nota, la parola e la data, così un madrelingua può correggerla.',
         "La classifica settimanale è spenta finché non ti unisci. Se ti unisci, conserviamo il soprannome che scegli e i punti XP che guadagni ogni settimana, e gli altri partecipanti vedono in classifica il tuo soprannome e i tuoi XP della settimana (mai nome o email). Quando esci dalla classifica (Classifica → Esci dalla classifica), soprannome e XP settimanali vengono cancellati e nessuno li vede più.",
@@ -103,6 +108,7 @@ const it = (app: string): Record<LegalDoc, Text> => ({
       ] },
       { h: 'Chi altro li tratta', p: [
         "Supabase (server nell'Unione europea) conserva per noi account e progressi.",
+        "Google, Apple e Facebook (Meta) gestiscono l'accesso solo quando li scegli tu, secondo le loro informative.",
         "GitHub Pages serve l'app; come ogni server web vede il tuo indirizzo IP quando apri l'app. Caratteri, immagini e registrazioni arrivano dall'app stessa, non da Google o da altri siti.",
         'Le mance si pagano su Ko-fi, secondo la sua informativa; noi vediamo solo il nome e il messaggio che scegli di lasciare.',
         'Nessun altro riceve i tuoi dati e non vengono venduti.',

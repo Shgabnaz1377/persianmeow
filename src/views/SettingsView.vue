@@ -7,6 +7,9 @@ import { LANGS, t } from '@/i18n/index.ts'
 import InstallCard from '@/components/InstallCard.vue'
 import FoldSection from '@/components/FoldSection.vue'
 import { APP } from '@/app.ts'
+import { isNative } from '@/lib/platform.ts'
+import { reminder, reminderNote, setReminder } from '@/lib/reminders.ts'
+import { parseTime } from '@/lib/reminderTime.ts'
 
 const modes = computed(() => [['both', t('Persian script + Finglish')], ['latin', t('Finglish only')], ['script', t('Persian script only')]] as const)
 const vowelModes = computed(() => [['auto', t('By level')], ['always', t('Always')], ['never', t('Never')]] as const)
@@ -38,6 +41,16 @@ async function copyBackup() {
   } catch {
     backupMsg.value = t('Copy the text in the box below by hand.')
   }
+}
+async function toggleReminder(e: Event) {
+  const box = e.target as HTMLInputElement
+  await setReminder(box.checked)
+  box.checked = reminder.on // permission refused: show it off again
+}
+function setReminderTime(e: Event) {
+  const input = e.target as HTMLInputElement
+  if (parseTime(input.value)) reminder.time = input.value
+  else input.value = reminder.time
 }
 function restore() {
   backupMsg.value = importProgress(backup.value) ? t('Progress restored.') : t('That text is not a {app} backup. Copy it again from the other device.', { app: APP.fullName })
@@ -87,6 +100,12 @@ function restore() {
           <label :for="'goal-' + g">{{ g }} XP</label>
         </template>
       </div>
+      <div class="reminder">
+        <label class="check"><input id="reminder" type="checkbox" :checked="reminder.on" :disabled="!isNative" @change="toggleReminder" /> {{ t('Daily reminder') }}</label>
+        <input id="reminder-time" type="time" :value="reminder.time" :aria-label="t('Reminder time')" :disabled="!isNative || !reminder.on" @change="setReminderTime" />
+      </div>
+      <p class="muted small">{{ isNative ? t('A nudge from Pishi once a day, skipped on days you have already practised.') : t('Reminders work in the Android and iPhone app.') }}</p>
+      <p v-if="reminderNote" class="small" role="status">{{ reminderNote }}</p>
       <label class="check"><input id="relaxed" v-model="P.settings.relaxed" type="checkbox" /> {{ t('Relaxed mode: no hearts, mistakes cost nothing') }}</label>
       <label class="check"><input id="sfx" v-model="P.settings.sfx" type="checkbox" /> {{ t('Sound effects') }}</label>
       <label class="check"><input id="autoplay" v-model="P.settings.autoplay" type="checkbox" /> {{ t('Read Persian aloud automatically') }}</label>
@@ -161,6 +180,10 @@ h1 { font-size: 1.7rem; font-weight: 800 }
 .seg input:focus-visible + label { outline: 3px solid var(--lapis); outline-offset: 2px }
 .check { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; cursor: pointer }
 .check input { width: 18px; height: 18px; accent-color: var(--accent) }
+.check:has(input:disabled) { cursor: default; color: var(--muted) }
+.reminder { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.reminder input[type="time"] { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-size: 0.92rem }
+.reminder input[type="time"]:disabled { opacity: 0.55 }
 .key { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 0.92rem }
 .key dt { font-weight: 600 }
 .key dd { margin: 0; color: var(--muted) }

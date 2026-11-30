@@ -21,6 +21,7 @@ const en = (app: string): Record<LegalDoc, Text> => ({
         'Your progress (XP, streak, finished lessons, review history and settings) is saved only in your browser or on your phone. We cannot see it.',
         'There are no ads, no advertising trackers and no analytics cookies.',
         'If you use speaking practice, your microphone recordings stay on your device for you to play back and are never sent anywhere.',
+        'If you turn on the daily reminder in the Android or iPhone app, it is scheduled on your phone only: no server sends it, and your reminder time never leaves the device.',
       ] },
       { h: 'With an account', p: [
         'When you sign up we store your name, your email address and your password (encrypted; we never see it), the date you joined and the last time you used the app.',
@@ -91,6 +92,7 @@ const it = (app: string): Record<LegalDoc, Text> => ({
         'I tuoi progressi (XP, serie, lezioni finite, ripassi e impostazioni) restano solo nel browser o sul telefono. Noi non li vediamo.',
         'Non ci sono pubblicità, tracker pubblicitari né cookie di analisi.',
         "Se usi l'esercizio di pronuncia, le registrazioni del microfono restano sul tuo dispositivo per riascoltarle e non vengono mai inviate da nessuna parte.",
+        "Se attivi il promemoria giornaliero nell'app per Android o iPhone, viene programmato solo sul telefono: nessun server lo invia e l'ora scelta non lascia mai il dispositivo.",
       ] },
       { h: 'Con un account', p: [
         "Quando ti registri conserviamo nome, indirizzo email e password (cifrata: non la vediamo mai), la data di iscrizione e l'ultima volta che hai usato l'app.",

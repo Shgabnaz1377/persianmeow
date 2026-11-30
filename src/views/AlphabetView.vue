@@ -9,6 +9,7 @@ import StarNode from '@/components/StarNode.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
+import TraceLetter from '@/components/TraceLetter.vue'
 import { t } from '@/i18n/index.ts'
 
 const router = useRouter()
@@ -43,8 +44,11 @@ function onTabKey(e: KeyboardEvent, i: number) {
 const selIdx = ref(0)
 const sel = computed(() => LETTERS[selIdx.value])
 const sheetOpen = ref(false)
+/** The sheet shows the letter's shapes, or (after "Write it") a pad to practise writing it. */
+const writing = ref(false)
 function openLetter(i: number) {
   selIdx.value = i
+  writing.value = false
   sheetOpen.value = true
 }
 const near = (d: number) => (selIdx.value + d + LETTERS.length) % LETTERS.length
@@ -126,7 +130,7 @@ const near = (d: number) => (selIdx.value + d + LETTERS.length) % LETTERS.length
       <RouterLink class="more" :to="{ name: 'not-arabic' }">{{ t('Persian is not Arabic: why you already know some words') }} →</RouterLink>
     </section>
 
-    <BottomSheet :open="sheetOpen" labelledby="letter-title" @close="sheetOpen = false">
+    <BottomSheet :open="sheetOpen" labelledby="letter-title" @close="sheetOpen = false; writing = false">
       <div class="ls-head">
         <button type="button" class="hear-letter" :aria-label="t('Hear the letter {name}', { name: sel.name })" @click="speak(sel.fa)">
           <span class="big ls-big fa keep" lang="fa">{{ sel.fa }}</span>
@@ -138,21 +142,32 @@ const near = (d: number) => (selIdx.value + d + LETTERS.length) % LETTERS.length
           <span v-if="sel.persian" class="chip saffron">{{ t('Persian only') }}</span>
         </div>
       </div>
-      <span class="forms" aria-hidden="true">
-        <span v-for="f in letterForms(sel)" :key="f.label" class="form"><span class="fa keep" lang="fa">{{ f.text }}</span><small>{{ t(f.label) }}</small></span>
-      </span>
-      <button type="button" class="example ls-ex" :aria-label="t('{name}, sounds {sound}, as in {word}, {meaning}', { name: sel.name, sound: sel.sound, word: sel.example.tr, meaning: sel.example.en })" @click="speak(sel.example.fa)">
-        <AppIcon name="speaker" class="hear-ico small-ico" />
-        <span class="fa keep" lang="fa">{{ sel.example.fa }}</span> <span class="muted small">{{ sel.example.tr }}, {{ sel.example.en }}</span>
-      </button>
-      <div class="ls-nav">
-        <button type="button" class="btn ghost sm" :aria-label="t('Previous letter')" @click="selIdx = near(-1)">
-          <AppIcon name="arrow" class="to-prev" /> {{ LETTERS[near(-1)].name }}
+      <template v-if="writing">
+        <TraceLetter :letter="sel" />
+        <button type="button" class="btn ghost sm ls-back" @click="writing = false">
+          <AppIcon name="arrow" class="to-prev" /> {{ t('Back') }}
         </button>
-        <button type="button" class="btn ghost sm" :aria-label="t('Next letter')" @click="selIdx = near(1)">
-          {{ LETTERS[near(1)].name }} <AppIcon name="arrow" class="to-next" />
+      </template>
+      <template v-else>
+        <span class="forms" aria-hidden="true">
+          <span v-for="f in letterForms(sel)" :key="f.label" class="form"><span class="fa keep" lang="fa">{{ f.text }}</span><small>{{ t(f.label) }}</small></span>
+        </span>
+        <button type="button" class="example ls-ex" :aria-label="t('{name}, sounds {sound}, as in {word}, {meaning}', { name: sel.name, sound: sel.sound, word: sel.example.tr, meaning: sel.example.en })" @click="speak(sel.example.fa)">
+          <AppIcon name="speaker" class="hear-ico small-ico" />
+          <span class="fa keep" lang="fa">{{ sel.example.fa }}</span> <span class="muted small">{{ sel.example.tr }}, {{ sel.example.en }}</span>
         </button>
-      </div>
+        <button type="button" class="btn lapis sm ls-write" @click="writing = true">
+          <AppIcon name="pen" /> {{ t('Write it') }}
+        </button>
+        <div class="ls-nav">
+          <button type="button" class="btn ghost sm" :aria-label="t('Previous letter')" @click="selIdx = near(-1)">
+            <AppIcon name="arrow" class="to-prev" /> {{ LETTERS[near(-1)].name }}
+          </button>
+          <button type="button" class="btn ghost sm" :aria-label="t('Next letter')" @click="selIdx = near(1)">
+            {{ LETTERS[near(1)].name }} <AppIcon name="arrow" class="to-next" />
+          </button>
+        </div>
+      </template>
     </BottomSheet>
   </main>
 </template>
@@ -209,6 +224,7 @@ const near = (d: number) => (selIdx.value + d + LETTERS.length) % LETTERS.length
 .form .fa { font-size: 1.8rem; line-height: 1.5 }
 .form small { font-size: 0.7rem; color: var(--muted) }
 .ls-ex { align-self: center }
+.ls-write, .ls-back { align-self: center }
 .ls-nav { display: flex; justify-content: space-between; gap: 8px }
 /* The arrow icon points back; turn it for "next", and mirror both in a right-to-left interface. */
 .to-next { transform: scaleX(-1) }

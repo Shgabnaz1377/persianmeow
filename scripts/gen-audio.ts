@@ -163,11 +163,12 @@ if (!dry && todo.length) {
     let done = 0
     for (const item of todo) {
       const k = item.key
+      const t0 = Date.now()
       writeFileSync(`${OUT}/${k}.mp3`, await synth(sayable(item.text, item.tr), item.voice, key, region))
       have.add(k)
       manifest[k] = fingerprint(item)
       if (++done % 25 === 0 || done === todo.length) { console.log(`  ${done}/${todo.length}`); saveManifest() }
-      await sleep(3100) // free tier: 20 requests per minute
+      await sleep(Math.max(0, 3100 - (Date.now() - t0))) // free tier: 20 requests per minute, counted from each request's start
     }
   }
 }

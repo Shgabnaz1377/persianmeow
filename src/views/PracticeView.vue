@@ -22,6 +22,7 @@ const claimable = computed(() => rows.value.some((r) => r.done && !r.claimed))
 const allClaimed = computed(() => rows.value.every((r) => r.claimed))
 const nextQuest = computed(() => rows.value.find((r) => !r.done))
 const questsOpen = ref(false)
+const castOpen = ref(false)
 const reward = ref<{ id: string; got: 'heart' | 'xp' } | null>(null)
 function claim(id: string) {
   const got = claimQuest(id)
@@ -87,26 +88,11 @@ const persian = APP.id === 'persianmeow'
         <b>{{ t('Persian idioms') }}</b>
         <span class="muted small">{{ t('Pishi acts out sayings. Learn one, win a heart.') }}</span>
       </RouterLink>
-      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'mistakes' }">
-        <span class="a-ico saffron" aria-hidden="true">🙈</span>
-        <b>{{ t('Aria’s mistakes') }}</b>
-        <span class="muted small">{{ t('Common mistakes, and how to fix them.') }}</span>
-      </RouterLink>
-      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'diary' }">
-        <span class="a-ico accent" aria-hidden="true">📔</span>
-        <b>{{ t('Venus’ diary') }}</b>
-        <span class="muted small">{{ t('A learner’s wins and funny moments.') }}</span>
-      </RouterLink>
-      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'songs' }">
-        <span class="a-ico lapis-soft" aria-hidden="true">🎤</span>
-        <b>{{ t('Learn with songs') }}</b>
-        <span class="muted small">{{ t('Aseman’s Persian playlist.') }}</span>
-      </RouterLink>
-      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'cast' }">
+      <button v-if="persian" type="button" class="card tile act" @click="castOpen = true">
         <span class="a-ico lapis-soft" aria-hidden="true">👥</span>
-        <b>{{ t('Characters') }}</b>
-        <span class="muted small">{{ t('Meet everyone who speaks in the dialogues.') }}</span>
-      </RouterLink>
+        <b>{{ t('The cast') }}</b>
+        <span class="muted small">{{ t('Characters, Aria’s mistakes, Venus’ diary, songs.') }}</span>
+      </button>
       <RouterLink v-if="APP.alphabet" class="card tile act" :to="{ name: 'alphabet' }">
         <span class="a-ico accent fa-brand" lang="fa" aria-hidden="true">ب</span>
         <b>{{ t('Alphabet') }}</b>
@@ -120,6 +106,16 @@ const persian = APP.id === 'persianmeow'
     </nav>
 
     <InstallCard dismissible class="install" />
+
+    <BottomSheet :open="castOpen" labelledby="cast-title" @close="castOpen = false">
+      <h2 id="cast-title" class="q-title">{{ t('The cast') }}</h2>
+      <nav class="cast-links" :aria-label="t('The cast')">
+        <RouterLink class="card tile act" :to="{ name: 'cast' }"><b>👥 {{ t('Characters') }}</b><span class="muted small">{{ t('Meet everyone who speaks in the dialogues.') }}</span></RouterLink>
+        <RouterLink class="card tile act" :to="{ name: 'mistakes' }"><b>🙈 {{ t('Aria’s mistakes') }}</b><span class="muted small">{{ t('Common mistakes, and how to fix them.') }}</span></RouterLink>
+        <RouterLink class="card tile act" :to="{ name: 'diary' }"><b>📔 {{ t('Venus’ diary') }}</b><span class="muted small">{{ t('A learner’s wins and funny moments.') }}</span></RouterLink>
+        <RouterLink class="card tile act" :to="{ name: 'songs' }"><b>🎤 {{ t('Learn with songs') }}</b><span class="muted small">{{ t('Aseman’s Persian playlist.') }}</span></RouterLink>
+      </nav>
+    </BottomSheet>
 
     <BottomSheet :open="questsOpen" labelledby="quests-title" @close="closeQuests">
       <h2 id="quests-title" class="q-title">{{ t('Daily quests') }}</h2>
@@ -144,6 +140,8 @@ const persian = APP.id === 'persianmeow'
 </template>
 
 <style scoped>
+.cast-links { display: flex; flex-direction: column; gap: 8px }
+.cast-links .tile { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: inherit; padding: 12px 14px }
 .practice { gap: 12px; padding-top: 14px }
 .today { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 .tile { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0 }

@@ -41,15 +41,14 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
         <h1>{{ t('Progress') }}</h1>
         <RouterLink v-if="account.enabled" class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
       </div>
-      <MeowCat :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
+      <CoachCard v-if="APP.id === 'persianmeow'" mini />
+      <MeowCat v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
     </div>
     <div class="tiles">
       <div class="card tile"><span class="eyebrow">{{ t('Streak') }}</span><b>{{ P.streak }}</b><span class="muted small">{{ t('best {n}', { n: P.bestStreak }) }}</span><span class="muted small freeze" :title="t('Streak freezes: one is earned every 7 streak days (up to {max}) and covers one missed day.', { max: MAX_FREEZES })"><AppIcon name="snow" />{{ tn(P.freezes, '{n} freeze', '{n} freezes') }}</span></div>
       <div class="card tile"><span class="eyebrow">{{ t('Total XP') }}</span><b>{{ P.xp }}</b><span class="muted small">{{ tn(activeDays, '{n} active day', '{n} active days') }}</span></div>
       <div class="card tile"><span class="eyebrow">{{ t('Words learned') }}</span><b>{{ learnedCount() }}</b><span class="muted small">{{ t('{n} met of {total}', { n: seenCount(), total: ALL_WORDS.length }) }}</span></div>
     </div>
-
-    <CoachCard v-if="APP.id === 'persianmeow'" />
 
     <p v-if="freezeSavedToday()" class="card note small" role="status"><AppIcon name="snow" /> {{ t('A streak freeze saved your streak.') }}</p>
 

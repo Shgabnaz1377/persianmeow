@@ -291,6 +291,7 @@ watch(showGuide, () => nextTick(paintGuide))
 .memory input { width: 18px; height: 18px; accent-color: var(--accent) }
 .actions { display: flex; gap: 10px; justify-content: center }
 .result { min-height: 1.6em; text-align: center; border-radius: 12px; padding: 0 12px }
+.result .small { display: block; margin-top: 2px }
 .result.great { background: var(--good-bg); color: var(--good); padding: 8px 12px }
 .result.close { background: var(--saffron-soft); color: var(--saffron); padding: 8px 12px }
 .result.retry, .result.empty { background: var(--bad-bg); color: var(--bad); padding: 8px 12px }

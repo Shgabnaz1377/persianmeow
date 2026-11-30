@@ -45,20 +45,30 @@ export interface Progress {
   facts: Record<string, true>
   /** Idioms already learned (each earns a heart once). Older saves lack it and get {}. */
   idioms: Record<string, true>
+  /** Streak freezes held (0 to MAX_FREEZES): one is earned every 7 streak days and covers one missed day. */
+  freezes: number
+  /** Day number on which a freeze last saved the streak (0 = never), so the app can say so. */
+  frozeOn: number
   settings: Settings
 }
 
 export const MAX_HEARTS = 5
+export const MAX_FREEZES = 2
+/** A streak freeze is earned on every multiple of this many streak days. */
+export const FREEZE_EVERY = 7
 // One storage key per app (PersianMeow keeps its first name, so progress saved before the renames is not lost).
 const STORE_KEY = `${APP.storage}:v1`
 
 export function freshProgress(): Progress {
   return {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
-    days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {},
+    days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0,
     settings: { mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto' },
   }
 }
+
+export const clampFreezes = (n: unknown) =>
+  typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(MAX_FREEZES, Math.floor(n))) : 0
 
 /** Merge saved JSON onto a fresh progress object, ignoring anything malformed. */
 export function parseProgress(raw: string | null): Progress {
@@ -67,7 +77,10 @@ export function parseProgress(raw: string | null): Progress {
   try {
     const data = JSON.parse(raw)
     if (!data || typeof data !== 'object' || data.v !== 1) return base
-    return { ...base, ...data, settings: { ...base.settings, ...(data.settings ?? {}) } }
+    const p: Progress = { ...base, ...data, settings: { ...base.settings, ...(data.settings ?? {}) } }
+    p.freezes = clampFreezes(p.freezes)
+    p.frozeOn = Number.isFinite(p.frozeOn) ? p.frozeOn : 0
+    return p
   } catch {
     return base
   }
@@ -93,15 +106,34 @@ watch(P, () => {
 
 export const today = () => dayNumber()
 
-/** Refill hearts on a new day and break the streak if a day was missed. */
+/**
+ * Check the streak on day t. Exactly one missed day is covered by a streak freeze when one is held:
+ * the freeze is used up, the missed day counts as kept (no XP), and frozeOn records it for the UI.
+ * More missed days, or none held, break the streak.
+ */
+export function rollStreak(p: Progress, t: number) {
+  if (!p.lastDay || t - p.lastDay <= 1) return
+  if (t - p.lastDay === 2 && p.streak > 0 && p.freezes > 0) {
+    p.freezes -= 1
+    p.lastDay = t - 1
+    p.frozeOn = t
+    return
+  }
+  p.streak = 0
+}
+
+/** Refill hearts on a new day, and keep or break the streak if a day was missed. */
 export function rollDay() {
   const t = today()
   if (P.heartsDay !== t) {
     P.hearts = MAX_HEARTS
     P.heartsDay = t
   }
-  if (P.lastDay && t - P.lastDay > 1) P.streak = 0
+  rollStreak(P, t)
 }
+
+/** True on the day a streak freeze saved the streak. */
+export const freezeSavedToday = () => P.frozeOn === today()
 
 export const xpToday = () => P.days[today()] ?? 0
 export const streakActiveToday = () => P.lastDay === today()
@@ -114,6 +146,7 @@ export function addXp(n: number) {
     P.streak = P.lastDay === t - 1 ? P.streak + 1 : 1
     P.lastDay = t
     P.bestStreak = Math.max(P.bestStreak, P.streak)
+    if (P.streak % FREEZE_EVERY === 0) P.freezes = Math.min(MAX_FREEZES, P.freezes + 1)
     return true
   }
   return false

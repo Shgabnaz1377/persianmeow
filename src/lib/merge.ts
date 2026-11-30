@@ -13,6 +13,7 @@ function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
  * Combine two copies of a learner's progress (this device and the cloud) without losing work:
  * finished lessons and passed tests are united, each review card keeps its most-practised copy,
  * daily XP keeps the higher figure per day, and the streak comes from whichever copy was active last.
+ * Streak freezes keep the higher count, and the latest day a freeze saved the streak.
  * Settings and today's hearts stay as they are on this device, except the language: a device still
  * on the starting language takes the one saved with the account, so the learner's language follows
  * their login to every device.
@@ -36,6 +37,8 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
     streak: latest.streak,
     lastDay: latest.lastDay,
     bestStreak: Math.max(local.bestStreak, remote.bestStreak),
+    freezes: Math.max(local.freezes ?? 0, remote.freezes ?? 0),
+    frozeOn: Math.max(local.frozeOn ?? 0, remote.frozeOn ?? 0),
     days,
     done: { ...remote.done, ...local.done },
     passed: { ...remote.passed, ...local.passed },
@@ -45,6 +48,6 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
 
 /** True when two progress documents hold the same learning state (settings and hearts aside). */
 export function sameLearning(a: Progress, b: Progress): boolean {
-  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.days, p.done, p.passed, p.cards])
+  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, p.days, p.done, p.passed, p.cards])
   return pick(a) === pick(b)
 }

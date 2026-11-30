@@ -13,6 +13,7 @@ import {
 import {
   P, addXp, dueWords, gainHeart, hasSeen, loseHeart, outOfHearts, recordCard, rollDay, weakWords, MAX_HEARTS,
 } from '@/lib/store.ts'
+import { earnedBadges, newBadges } from '@/lib/badges.ts'
 import { hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
 import { chime } from '@/lib/sfx.ts'
 import AppIcon from '@/components/AppIcon.vue'
@@ -85,7 +86,7 @@ const startedAt = Date.now()
 const quitOpen = ref(false)
 const choiceRef = ref<InstanceType<typeof ChoiceEx> | null>(null)
 const primaryBtn = ref<HTMLButtonElement | null>(null)
-const summary = ref({ xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0 })
+const summary = ref({ xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0, freezeUp: false, badges: [] as string[] })
 let exKey = 0
 const renderKey = ref(0)
 
@@ -155,6 +156,8 @@ function finish() {
   let passed = false
   const score = Math.round((correct.value / Math.max(1, total)) * 100)
   let heartBack = false
+  const badgesBefore = earnedBadges(P)
+  const freezesBefore = P.freezes
   if (mode === 'test') {
     passed = correct.value / Math.max(1, total) >= TEST_PASS
     if (passed) P.passed[testLevel] = true
@@ -167,7 +170,9 @@ function finish() {
     if (doneKey) P.done[doneKey] = true
   }
   const streakUp = addXp(xp)
-  summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score }
+  const freezeUp = P.freezes > freezesBefore
+  const badges = newBadges(badgesBefore, P).map((b) => b.name())
+  summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges }
   phase.value = 'done'
   chime(true)
 }
@@ -309,9 +314,11 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <template v-else>
           <span v-if="summary.streakUp">{{ tn(P.streak, 'Streak: {n} day.', 'Streak: {n} days.') }} </span>
           <span v-if="summary.heartBack">{{ t('You won back a heart.') }} </span>
-          <span v-if="mode === 'lesson' && mistakes === 0">{{ t('No mistakes, so you earned 5 bonus XP.') }}</span>
+          <span v-if="mode === 'lesson' && mistakes === 0">{{ t('No mistakes, so you earned 5 bonus XP.') }} </span>
+          <span v-if="summary.freezeUp">{{ t('You earned a streak freeze: it covers one missed day.') }}</span>
         </template>
       </p>
+      <p v-for="b in summary.badges" :key="b" class="new-badge" role="status"><AppIcon name="trophy" /> {{ t('New badge: {name}!', { name: b }) }}</p>
       <button type="button" class="btn primary" @click="leave">{{ t('Continue') }}</button>
     </main>
 
@@ -381,6 +388,8 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 .big-fa.bad { color: var(--bad) }
 .end h1 { font-size: 2rem; font-weight: 800 }
 .msg { max-width: 46ch }
+.new-badge { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--saffron-soft); color: var(--ink); font-weight: 700 }
+.new-badge .ico { color: var(--saffron) }
 .tiles3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 460px }
 .t3 { border-radius: 16px; padding: 12px 8px; border: 2px solid; display: flex; flex-direction: column; gap: 2px }
 .t3 b { font-family: var(--f-display); font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums }

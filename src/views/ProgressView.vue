@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ALL_WORDS, LEVELS } from '@/content/course.ts'
-import { P, learnedCount, seenCount, today, unitDone, streakActiveToday } from '@/lib/store.ts'
+import { P, MAX_FREEZES, freezeSavedToday, learnedCount, seenCount, today, unitDone, streakActiveToday } from '@/lib/store.ts'
+import { BADGES, badgeStats } from '@/lib/badges.ts'
+import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import FoldSection from '@/components/FoldSection.vue'
 import { APP } from '@/app.ts'
@@ -22,6 +24,11 @@ const days = computed(() => {
 const activeDays = computed(() => Object.values(P.days).filter((x) => x > 0).length)
 const unitsAll = LEVELS.reduce((n, l) => n + l.units.length, 0)
 const unitsDone = computed(() => LEVELS.reduce((n, l) => n + l.units.filter(unitDone).length, 0))
+const badges = computed(() => {
+  const s = badgeStats(P)
+  return BADGES.map((b) => ({ id: b.id, icon: b.icon, name: b.name(), hint: b.hint(), earned: b.earned(s) }))
+})
+const badgesEarned = computed(() => badges.value.filter((b) => b.earned).length)
 const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefined, { timeZone: 'UTC', month: 'short', day: 'numeric' })
 </script>
 
@@ -32,17 +39,19 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
       <MeowCat :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
     </div>
     <div class="tiles">
-      <div class="card tile"><span class="eyebrow">{{ t('Streak') }}</span><b>{{ P.streak }}</b><span class="muted small">{{ t('best {n}', { n: P.bestStreak }) }}</span></div>
+      <div class="card tile"><span class="eyebrow">{{ t('Streak') }}</span><b>{{ P.streak }}</b><span class="muted small">{{ t('best {n}', { n: P.bestStreak }) }}</span><span class="muted small freeze" :title="t('Streak freezes: one is earned every 7 streak days (up to {max}) and covers one missed day.', { max: MAX_FREEZES })"><AppIcon name="snow" />{{ tn(P.freezes, '{n} freeze', '{n} freezes') }}</span></div>
       <div class="card tile"><span class="eyebrow">{{ t('Total XP') }}</span><b>{{ P.xp }}</b><span class="muted small">{{ tn(activeDays, '{n} active day', '{n} active days') }}</span></div>
       <div class="card tile"><span class="eyebrow">{{ t('Words learned') }}</span><b>{{ learnedCount() }}</b><span class="muted small">{{ t('{n} met of {total}', { n: seenCount(), total: ALL_WORDS.length }) }}</span></div>
     </div>
 
+    <p v-if="freezeSavedToday()" class="card note small" role="status"><AppIcon name="snow" /> {{ t('A streak freeze saved your streak.') }}</p>
+
     <FoldSection :title="t('Last {n} weeks', { n: WEEKS })" open>
-      <p class="muted small">{{ t('Each square is a day, Saturday to Friday down each column.') }}</p>
       <div class="cal-wrap">
         <div class="cal" role="img" :aria-label="t('Activity over the last {weeks} weeks: {n} active days', { weeks: WEEKS, n: activeDays })">
           <span v-for="x in days" :key="x.d" class="day" :class="['l' + x.level, { future: x.future }]" :title="`${dateOf(x.d)}: ${x.xp} XP`"></span>
         </div>
+        <p class="muted small cal-note">{{ t('Each square is a day, Saturday to Friday down each column.') }}</p>
       </div>
       <div class="legend small muted">{{ t('Less') }} <span class="day l0"></span><span class="day l1"></span><span class="day l2"></span><span class="day l3"></span> {{ t('More') }}</div>
     </FoldSection>
@@ -53,6 +62,16 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
           <span class="lv">{{ lv.level }}</span>
           <span class="meter accent"><i :style="{ width: Math.round((lv.units.filter(unitDone).length / lv.units.length) * 100) + '%' }"></i></span>
           <span class="small muted">{{ lv.units.filter(unitDone).length }}/{{ lv.units.length }} {{ t('units') }}<template v-if="P.passed[lv.level]"> · {{ t('test passed') }}</template></span>
+        </li>
+      </ul>
+    </FoldSection>
+
+    <FoldSection :title="t('Badges')" :badge="`${badgesEarned}/${badges.length}`">
+      <ul class="badges">
+        <li v-for="b in badges" :key="b.id" class="badge" :class="{ locked: !b.earned }">
+          <span class="badge-ico"><AppIcon :name="b.earned ? b.icon : 'lock'" /></span>
+          <b>{{ b.name }}</b>
+          <span class="small muted">{{ b.earned ? t('Earned') : b.hint }}</span>
         </li>
       </ul>
     </FoldSection>
@@ -68,7 +87,9 @@ h1 { font-size: 1.6rem; font-weight: 800 }
 .tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px }
 .tile b { font-family: var(--f-display); font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15 }
 .tile .small { font-size: 0.78rem; line-height: 1.25 }
-.cal-wrap { overflow-x: auto }
+.cal-wrap { display: flex; align-items: center; gap: 12px }
+.cal { flex: none }
+.cal-note { flex: 1; min-width: 0; margin: 0; font-size: 0.75rem; line-height: 1.3 }
 .cal { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 4px; width: max-content }
 .day { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--sunk) }
 .day.l1 { background: color-mix(in srgb, var(--accent) 35%, var(--sunk)) }
@@ -79,6 +100,17 @@ h1 { font-size: 1.6rem; font-weight: 800 }
 .levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
 .levels li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px }
 .lv { font-family: var(--f-display); font-weight: 800 }
+.freeze { display: inline-flex; align-items: center; gap: 3px }
+.freeze .ico { color: var(--accent) }
+.note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px }
+.note .ico { color: var(--accent) }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px }
+.badge { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 10px 8px; border-radius: 12px; background: var(--sunk) }
+.badge b { font-size: 0.9rem; line-height: 1.2 }
+.badge .small { font-size: 0.75rem; line-height: 1.25 }
+.badge-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--saffron-soft); color: var(--saffron); font-size: 1.3rem }
+.badge.locked b { color: var(--muted) }
+.badge.locked .badge-ico { background: var(--line); color: var(--muted) }
 @media (max-width: 520px) {
   .tile { padding: 9px 10px }
   .tile b { font-size: 1.4rem }

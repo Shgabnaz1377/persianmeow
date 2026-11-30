@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { acceptedForms, gradeTyped, lev, normEn } from '@/lib/grade.ts'
 import { INTERVALS, isDue, review } from '@/lib/srs.ts'
-import { freshProgress, parseProgress } from '@/lib/store.ts'
+import { MAX_FREEZES, freshProgress, parseProgress, rollStreak } from '@/lib/store.ts'
+import { earnedBadges, newBadges } from '@/lib/badges.ts'
 import { mergeProgress, sameLearning } from '@/lib/merge.ts'
 
 describe('typed answers', () => {
@@ -53,6 +54,60 @@ describe('saved progress', () => {
   })
 })
 
+describe('streak freezes', () => {
+  const at = (lastDay: number, streak: number, freezes: number) => ({ ...freshProgress(), lastDay, streak, bestStreak: streak, freezes })
+  it('leaves the streak alone when no day was missed', () => {
+    const p = at(100, 5, 1)
+    rollStreak(p, 100)
+    rollStreak(p, 101)
+    expect([p.streak, p.freezes, p.lastDay, p.frozeOn]).toEqual([5, 1, 100, 0])
+  })
+  it('uses one freeze to cover exactly one missed day', () => {
+    const p = at(100, 9, 2)
+    rollStreak(p, 102)
+    expect(p.streak).toBe(9)
+    expect(p.freezes).toBe(1)
+    expect(p.lastDay).toBe(101) // finishing a lesson today now continues the streak
+    expect(p.frozeOn).toBe(102)
+    rollStreak(p, 102) // a second check the same day changes nothing
+    expect([p.streak, p.freezes]).toEqual([9, 1])
+  })
+  it('breaks the streak when no freeze is held', () => {
+    const p = at(100, 9, 0)
+    rollStreak(p, 102)
+    expect([p.streak, p.freezes, p.frozeOn]).toEqual([0, 0, 0])
+  })
+  it('breaks the streak after two or more missed days, keeping the freezes', () => {
+    const p = at(100, 9, 2)
+    rollStreak(p, 103)
+    expect([p.streak, p.freezes, p.frozeOn]).toEqual([0, 2, 0])
+  })
+  it('does not spend a freeze on a streak that is already zero', () => {
+    const p = at(100, 0, 1)
+    rollStreak(p, 102)
+    expect(p.freezes).toBe(1)
+  })
+  it('gives old saves no freezes and clamps bad values', () => {
+    expect(parseProgress(JSON.stringify({ v: 1, xp: 3 })).freezes).toBe(0)
+    expect(parseProgress(JSON.stringify({ v: 1, freezes: 9 })).freezes).toBe(MAX_FREEZES)
+    expect(parseProgress(JSON.stringify({ v: 1, freezes: 'x' })).freezes).toBe(0)
+    expect(parseProgress(JSON.stringify({ v: 1, frozeOn: null })).frozeOn).toBe(0)
+  })
+})
+
+describe('badges', () => {
+  it('are worked out from progress alone', () => {
+    const p = freshProgress()
+    expect(earnedBadges(p)).toEqual([])
+    const before = earnedBadges(p)
+    p.done['a1-greetings/words-1'] = true
+    p.bestStreak = 7
+    p.xp = 120
+    expect(newBadges(before, p).map((b) => b.id)).toEqual(['first-lesson', 'streak-3', 'streak-7', 'xp-100'])
+    expect(newBadges(earnedBadges(p), p)).toEqual([])
+  })
+})
+
 describe('merging this device with the cloud', () => {
   const base = () => freshProgress()
   it('keeps work from both sides', () => {
@@ -81,6 +136,14 @@ describe('merging this device with the cloud', () => {
     expect(mergeProgress(local, remote, 'en').settings.lang).toBe('it')
     // A language picked on this device stays.
     expect(mergeProgress({ ...local, settings: { ...local.settings, lang: 'it' } }, { ...remote, settings: { ...remote.settings, lang: 'en' } }, 'en').settings.lang).toBe('it')
+  })
+  it('keeps the higher freeze count and the latest day a freeze was used', () => {
+    const local = { ...base(), freezes: 0, frozeOn: 120 }
+    const remote = { ...base(), freezes: 2, frozeOn: 90 }
+    const m = mergeProgress(local, remote)
+    expect(m.freezes).toBe(2)
+    expect(m.frozeOn).toBe(120)
+    expect(sameLearning(m, remote)).toBe(false)
   })
   it('detects when nothing needs uploading', () => {
     const a = base()

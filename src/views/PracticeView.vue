@@ -1,18 +1,35 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { ALL_WORDS } from '@/content/course.ts'
 import { mulberry32 } from '@/lib/random.ts'
 import { dayNumber } from '@/lib/srs.ts'
-import { P, alphabetDone, dueCount, seenCount, xpToday } from '@/lib/store.ts'
+import { alphabetDone, dueCount, seenCount } from '@/lib/store.ts'
+import { QUEST_XP, claimQuest, questRows } from '@/lib/quests.ts'
 import { APP } from '@/app.ts'
 import { t, tn } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
+import BottomSheet from '@/components/BottomSheet.vue'
 import FaText from '@/components/FaText.vue'
 import InstallCard from '@/components/InstallCard.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 /** Practice: everything besides the path, on one screen of tiles. */
-const goalPct = computed(() => Math.min(100, Math.round((xpToday() / P.settings.goal) * 100)))
+// Daily quests: a compact tile (in place of the old daily-goal tile; the XP quest is the daily goal) opening a sheet.
+const rows = computed(() => questRows())
+const questsDone = computed(() => rows.value.filter((r) => r.done).length)
+const claimable = computed(() => rows.value.some((r) => r.done && !r.claimed))
+const allClaimed = computed(() => rows.value.every((r) => r.claimed))
+const nextQuest = computed(() => rows.value.find((r) => !r.done))
+const questsOpen = ref(false)
+const reward = ref<{ id: string; got: 'heart' | 'xp' } | null>(null)
+function claim(id: string) {
+  const got = claimQuest(id)
+  if (got) reward.value = { id, got }
+}
+function closeQuests() {
+  questsOpen.value = false
+  reward.value = null
+}
 const due = computed(() => dueCount())
 const wotd = (() => {
   const r = mulberry32(dayNumber())
@@ -26,12 +43,12 @@ const persian = APP.id === 'persianmeow'
     <h1 class="sr-only">{{ t('Practice') }}</h1>
 
     <div class="today">
-      <section class="card tile goal" :aria-label="t('Daily goal')">
-        <p class="eyebrow">{{ t('Daily goal') }}</p>
-        <p class="goal-num">{{ xpToday() }}<small> / {{ P.settings.goal }} XP</small></p>
-        <div class="meter" role="progressbar" :aria-label="t('Daily goal')" :aria-valuenow="goalPct" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: goalPct + '%' }"></i></div>
-        <p class="small muted">{{ goalPct >= 100 ? t('Goal reached today.') : t('One lesson is 10 to 15 XP.') }}</p>
-      </section>
+      <button type="button" class="card tile goal" :aria-label="t('Daily quests') + ', ' + t('{n} of {total} done', { n: questsDone, total: rows.length })" @click="questsOpen = true">
+        <span class="eyebrow">{{ t('Daily quests') }}</span>
+        <span class="goal-num">{{ questsDone }}<small> / {{ rows.length }}</small></span>
+        <span class="meter" aria-hidden="true"><i :style="{ width: Math.round((questsDone / rows.length) * 100) + '%' }"></i></span>
+        <span class="small hint" :class="claimable ? 'claim-hint' : 'muted'">{{ claimable ? t('A reward is waiting.') : allClaimed ? t('All done. New quests tomorrow.') : nextQuest?.quest.label() }}</span>
+      </button>
       <section class="card tile wotd" :aria-label="t('Word of the day')">
         <p class="eyebrow">{{ t('Word of the day') }}</p>
         <div class="wotd-row">
@@ -86,6 +103,26 @@ const persian = APP.id === 'persianmeow'
     </nav>
 
     <InstallCard dismissible class="install" />
+
+    <BottomSheet :open="questsOpen" labelledby="quests-title" @close="closeQuests">
+      <h2 id="quests-title" class="q-title">{{ t('Daily quests') }}</h2>
+      <p class="muted small">{{ t('Three new quests every day. Each one wins a heart, or {n} XP when your hearts are full.', { n: QUEST_XP }) }}</p>
+      <ul class="quests">
+        <li v-for="r in rows" :key="r.quest.id" class="quest">
+          <span class="q-ico" aria-hidden="true">{{ r.quest.icon }}</span>
+          <div class="q-main">
+            <b>{{ r.quest.label() }}</b>
+            <div class="q-bar">
+              <span class="meter" role="progressbar" :aria-label="r.quest.label()" :aria-valuenow="r.have" aria-valuemin="0" :aria-valuemax="r.need"><i :style="{ width: Math.round((r.have / r.need) * 100) + '%' }"></i></span>
+              <span class="small muted q-num">{{ r.have }} / {{ r.need }}</span>
+            </div>
+          </div>
+          <button v-if="r.done && !r.claimed" type="button" class="btn primary q-claim" @click="claim(r.quest.id)">{{ t('Claim') }}</button>
+          <span v-else-if="r.claimed" class="q-got small">{{ reward?.id === r.quest.id ? (reward.got === 'heart' ? t('+1 heart') : t('+{n} XP', { n: QUEST_XP })) : t('Claimed') }}</span>
+        </li>
+      </ul>
+      <p v-if="allClaimed" class="q-party" role="status">🎉 {{ t('All three quests done. Pishi is proud of you!') }}</p>
+    </BottomSheet>
   </main>
 </template>
 
@@ -95,7 +132,23 @@ const persian = APP.id === 'persianmeow'
 .tile { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
 .goal-num { font-family: var(--f-display); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2 }
 .goal-num small { font-family: var(--f-body); font-size: 0.85rem; font-weight: 500; color: var(--muted) }
-.goal .meter { margin: 4px 0 2px }
+.goal { font: inherit; color: var(--ink); text-align: start; cursor: pointer }
+.goal:hover { border-color: var(--muted) }
+.goal .meter { margin: 4px 0 2px; display: block }
+.goal .hint { line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.claim-hint { color: var(--accent); font-weight: 700 }
+.q-title { font-family: var(--f-display); font-size: 1.3rem; padding-inline-end: 40px }
+.quests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
+.quest { display: flex; align-items: center; gap: 12px }
+.q-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; font-size: 1.2rem; background: var(--saffron-soft) }
+.q-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px }
+.q-main b { font-size: 0.95rem; line-height: 1.25 }
+.q-bar { display: flex; align-items: center; gap: 8px }
+.q-bar .meter { flex: 1; display: block }
+.q-num { font-variant-numeric: tabular-nums; flex: none }
+.q-claim { flex: none; padding: 8px 14px; min-height: 0 }
+.q-got { flex: none; color: var(--accent); font-weight: 700 }
+.q-party { font-weight: 700; text-align: center; color: var(--accent) }
 .wotd-row { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .wotd-row :deep(.fw) { align-items: flex-start; min-width: 0 }
 .wotd-row :deep(.spk) { width: 38px; height: 38px; flex: none }

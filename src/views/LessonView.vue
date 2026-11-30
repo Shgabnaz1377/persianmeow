@@ -11,7 +11,7 @@ import {
   alphabetLesson, grade, levelTest, reviewLesson, unitLesson, TEST_PASS, type Answer, type Ex, type Grade,
 } from '@/lib/exercises.ts'
 import {
-  P, addXp, dueWords, gainHeart, hasSeen, loseHeart, outOfHearts, recordCard, rollDay, weakWords, MAX_HEARTS,
+  P, addXp, bumpQuest, dueWords, gainHeart, hasSeen, loseHeart, outOfHearts, recordCard, rollDay, weakWords, MAX_HEARTS,
 } from '@/lib/store.ts'
 import { earnedBadges, newBadges } from '@/lib/badges.ts'
 import { hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
@@ -126,7 +126,10 @@ function check() {
   const g = grade(ex, answer.value)
   result.value = g
   answered.value++
-  if ('srs' in ex && ex.srs) recordCard(ex.srs, g.ok)
+  if ('srs' in ex && ex.srs) {
+    recordCard(ex.srs, g.ok)
+    if (mode === 'review') bumpQuest('reviewed')
+  }
   if (g.ok) {
     correct.value++
     run.value++
@@ -181,6 +184,7 @@ function finish() {
   } else {
     xp = 10 + (mistakes.value === 0 ? 5 : 0)
     if (doneKey) P.done[doneKey] = true
+    bumpQuest('lessons')
   }
   const perfect = mode !== 'test' && mistakes.value === 0 && correct.value >= 3
   const comboXp = mode === 'test' ? 0 : Math.min(5, Math.floor(bestRun.value / 5))

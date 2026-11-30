@@ -265,6 +265,31 @@ test('reading a new "Did you know?" fact earns a heart', async ({ page }) => {
   expect(ignoreFonts(problems)).toEqual([])
 })
 
+test('daily quests open from Practice and a finished one can be claimed', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.goto('/#/')
+  // Today's XP already meets the daily goal, with a heart to win back.
+  await page.evaluate(() => {
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)
+    localStorage.setItem('bale-farsi:v1', JSON.stringify({ v: 1, hearts: 2, heartsDay: day, days: { [day]: 40 }, xp: 40, lastDay: day, streak: 1 }))
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/practice')
+  await page.reload()
+  await expect(page.getByText('A reward is waiting.')).toBeVisible()
+  await page.getByRole('button', { name: /Daily quests, 1 of 3 done/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Daily quests' })
+  await expect(sheet.getByRole('listitem')).toHaveCount(3)
+  await expect(sheet.getByText('Earn 30 XP')).toBeVisible()
+  await sheet.getByRole('button', { name: 'Claim' }).click()
+  await expect(sheet.getByText('+1 heart')).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Claim' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await expect(page.getByText('A reward is waiting.')).toBeHidden()
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
 test('Pishi acts out an idiom and learning it earns a heart', async ({ page }) => {
   const problems = watchConsole(page)
   await page.goto('/#/')

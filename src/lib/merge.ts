@@ -1,5 +1,23 @@
 import type { Card } from './srs.ts'
-import type { Progress } from './store.ts'
+import { cleanQuest, type Progress, type QuestState } from './store.ts'
+
+/**
+ * Today's quest counters from two copies: on the same day each counter keeps the higher figure and
+ * claimed rewards are united (so one is never claimed twice); otherwise the later day wins.
+ */
+export function mergeQuest(a: QuestState | undefined, b: QuestState | undefined): QuestState {
+  const x = cleanQuest(a)
+  const y = cleanQuest(b)
+  if (x.day !== y.day) return x.day > y.day ? x : y
+  return {
+    day: x.day,
+    lessons: Math.max(x.lessons, y.lessons),
+    reviewed: Math.max(x.reviewed, y.reviewed),
+    spoke: Math.max(x.spoke, y.spoke),
+    facts: Math.max(x.facts, y.facts),
+    claimed: [...new Set([...x.claimed, ...y.claimed])],
+  }
+}
 
 /** The card that has seen more practice; on a tie, the one due later (the more advanced). */
 function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
@@ -14,6 +32,7 @@ function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
  * finished lessons and passed tests are united, each review card keeps its most-practised copy,
  * daily XP keeps the higher figure per day, and the streak comes from whichever copy was active last.
  * Streak freezes keep the higher count, and the latest day a freeze saved the streak.
+ * Daily-quest counters are merged by mergeQuest.
  * Settings and today's hearts stay as they are on this device, except the language: a device still
  * on the starting language takes the one saved with the account, so the learner's language follows
  * their login to every device.
@@ -39,6 +58,7 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
     bestStreak: Math.max(local.bestStreak, remote.bestStreak),
     freezes: Math.max(local.freezes ?? 0, remote.freezes ?? 0),
     frozeOn: Math.max(local.frozeOn ?? 0, remote.frozeOn ?? 0),
+    quest: mergeQuest(local.quest, remote.quest),
     days,
     done: { ...remote.done, ...local.done },
     passed: { ...remote.passed, ...local.passed },
@@ -48,6 +68,6 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
 
 /** True when two progress documents hold the same learning state (settings and hearts aside). */
 export function sameLearning(a: Progress, b: Progress): boolean {
-  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, p.days, p.done, p.passed, p.cards])
+  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, cleanQuest(p.quest), p.days, p.done, p.passed, p.cards])
   return pick(a) === pick(b)
 }

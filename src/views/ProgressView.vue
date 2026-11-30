@@ -7,6 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import FoldSection from '@/components/FoldSection.vue'
 import { APP } from '@/app.ts'
+import { account } from '@/lib/account.ts'
 import { t, tn } from '@/i18n/index.ts'
 
 const WEEKS = 12
@@ -35,7 +36,10 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
 <template>
   <main class="wrap page progress">
     <div class="title-row">
-      <h1>{{ t('Progress') }}</h1>
+      <div class="h-group">
+        <h1>{{ t('Progress') }}</h1>
+        <RouterLink v-if="account.enabled" class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
+      </div>
       <MeowCat :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
     </div>
     <div class="tiles">
@@ -83,6 +87,9 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
 .progress { gap: 10px; padding-top: 12px; padding-bottom: calc(var(--tab-h) + 16px) }
 h1 { font-size: 1.6rem; font-weight: 800 }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.h-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0 }
+.league-link { display: inline-flex; align-items: center; gap: 5px; text-decoration: none }
+.league-link .ico { color: var(--saffron) }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
 .tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px }
 .tile b { font-family: var(--f-display); font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15 }

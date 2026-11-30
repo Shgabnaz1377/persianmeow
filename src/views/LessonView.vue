@@ -80,6 +80,10 @@ const phase = ref<Phase>(!queue.length ? 'empty' : usesHearts && outOfHearts() ?
 const current = shallowRef<Ex | null>(null)
 const answer = ref<Answer>(null)
 const result = ref<Grade | null>(null)
+/** Right answers in a row (a combo), and the best run of the lesson: every 5 in a row is worth 1 bonus XP. */
+const run = ref(0)
+const bestRun = ref(0)
+const COMBO_AT = [3, 5, 10, 15, 20, 30]
 const correct = ref(0)
 const answered = ref(0)
 const mistakes = ref(0)
@@ -87,7 +91,7 @@ const startedAt = Date.now()
 const quitOpen = ref(false)
 const choiceRef = ref<InstanceType<typeof ChoiceEx> | null>(null)
 const primaryBtn = ref<HTMLButtonElement | null>(null)
-const summary = ref({ xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0, freezeUp: false, badges: [] as string[] })
+const summary = ref({ xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0, freezeUp: false, badges: [] as string[], perfect: false, combo: 0, comboXp: 0 })
 let exKey = 0
 const renderKey = ref(0)
 
@@ -125,10 +129,13 @@ function check() {
   if ('srs' in ex && ex.srs) recordCard(ex.srs, g.ok)
   if (g.ok) {
     correct.value++
+    run.value++
+    bestRun.value = Math.max(bestRun.value, run.value)
     chime(true)
     react('happy')
   } else {
     mistakes.value++
+    run.value = 0
     chime(false)
     react(mistakes.value % 2 ? 'sad' : 'confused')
     if (usesHearts) loseHeart()
@@ -175,10 +182,13 @@ function finish() {
     xp = 10 + (mistakes.value === 0 ? 5 : 0)
     if (doneKey) P.done[doneKey] = true
   }
+  const perfect = mode !== 'test' && mistakes.value === 0 && correct.value >= 3
+  const comboXp = mode === 'test' ? 0 : Math.min(5, Math.floor(bestRun.value / 5))
+  xp += comboXp
   const streakUp = addXp(xp)
   const freezeUp = P.freezes > freezesBefore
   const badges = newBadges(badgesBefore, P).map((b) => b.name())
-  summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges }
+  summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges, perfect, combo: bestRun.value, comboXp }
   phase.value = 'done'
   chime(true)
 }
@@ -282,6 +292,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <h2>
             <AppIcon :name="result.ok ? 'check' : 'x'" />
             {{ current.kind === 'match' ? t('All pairs matched.') : result.ok ? praiseLine : t('Not quite. The answer is:') }}
+            <span v-if="result.ok && COMBO_AT.includes(run)" :key="'combo' + run" class="combo" role="status">🔥 {{ t('{n} in a row!', { n: run }) }}</span>
           </h2>
           <div v-if="showAnswer && reveal" class="ans">
             <FaText v-if="reveal.fa" :fa="reveal.fa" :tr="reveal.tr" inline keep-tr keep-fa />
@@ -324,6 +335,8 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <span v-if="summary.freezeUp">{{ t('You earned a streak freeze: it covers one missed day.') }}</span>
         </template>
       </p>
+      <p v-if="summary.perfect" class="new-badge" role="status">✨ {{ t('Perfect lesson: no mistakes! +5 XP') }}</p>
+      <p v-if="summary.comboXp" class="new-badge" role="status">🔥 {{ t('Best run: {n} in a row (+{xp} XP)', { n: summary.combo, xp: summary.comboXp }) }}</p>
       <p v-for="b in summary.badges" :key="b" class="new-badge" role="status"><AppIcon name="trophy" /> {{ t('New badge: {name}!', { name: b }) }}</p>
       <button type="button" class="btn primary" @click="leave">{{ t('Continue') }}</button>
     </main>
@@ -408,4 +421,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; display: grid; place-items: end center; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
 .sheet { background: var(--surface); border-radius: 20px; padding: 22px; max-width: 440px; width: 100%; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow) }
 @media (max-width: 520px) { .go { width: 100%; margin-inline-start: 0 } .kicker { font-size: 1.22rem } .fb-cat { display: none } }
+.combo { display: inline-flex; align-items: center; margin-inline-start: 8px; padding: 2px 10px; border-radius: 999px; background: var(--saffron-soft); color: var(--ink); border: 1.5px solid var(--saffron); font-size: 0.85rem; font-weight: 800; white-space: nowrap; animation: combo-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) }
+@keyframes combo-pop { 0% { transform: scale(0.4); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .combo { animation: none } }
 </style>

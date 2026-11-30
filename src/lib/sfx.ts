@@ -72,4 +72,14 @@ export function meow(kind: Meow = 'happy') {
 }
 
 /** Right / wrong answer sound. */
-export const chime = (ok: boolean) => meow(ok ? 'happy' : 'sad')
+/** Right or wrong: a meow, and on phones a short buzz (a tap for right, a double buzz for wrong). */
+export function chime(ok: boolean) {
+  meow(ok ? 'happy' : 'sad')
+  buzz(ok ? 12 : [40, 60, 40])
+}
+
+/** Vibrate where the phone supports it (Android browsers and the app), when sound effects are on. */
+export function buzz(pattern: number | number[]) {
+  if (!P.settings.sfx || typeof navigator === 'undefined' || !('vibrate' in navigator)) return
+  try { navigator.vibrate(pattern) } catch { /* not allowed here: ignore */ }
+}

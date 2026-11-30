@@ -33,6 +33,7 @@ export const FA_BEGO: Record<string, string> = {
   "By continuing you accept:": "با ادامه دادن این‌ها را می‌پذیری:",
   "Check": "بررسی",
   "Check your inbox": "ایمیلت را ببین",
+  "Checking for a newer version of the app…": "در حال بررسی نسخهٔ تازه‌تر برنامه…",
   "Checking…": "در حال بررسی…",
   "Choose a new password instead": "به جایش رمز تازه انتخاب کن",
   "Claim": "دریافت",

@@ -33,6 +33,7 @@ export const IT: Record<string, string> = {
   "By continuing you accept:": "Continuando accetti:",
   "Check": "Verifica",
   "Check your inbox": "Controlla la posta",
+  "Checking for a newer version of the app…": "Cerco una versione più nuova dell'app…",
   "Checking…": "Verifica in corso…",
   "Choose a new password instead": "Scegli invece una nuova password",
   "Claim": "Riscuoti",

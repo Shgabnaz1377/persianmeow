@@ -28,8 +28,9 @@ export interface Song {
   /** The title as fans spell it in Latin letters, for the listen link. */
   q: string
   meaning: Txt
-  words: Word[]
-  tip: Txt
+  /** The words of the title, when it has more than one or a form worth explaining. */
+  words?: Word[]
+  tip?: Txt
 }
 
 export interface Poem {
@@ -42,7 +43,10 @@ export interface Poem {
   note: Txt
 }
 
-export const ARTISTS: Artist[] = [
+import { MORE_ARTISTS, MORE_SONGS } from './music-more.ts'
+import { MORE_POEMS } from './music-poems.ts'
+
+const FIRST_ARTISTS: Artist[] = [
   {
     id: 'hayedeh', name: 'Hayedeh', fa: 'هایده', emoji: '🎙️',
     about: { en: 'One of the great voices of Persian music (1942–1990), loved for her deep, powerful singing.', it: 'Una delle grandi voci della musica persiana (1942–1990), amata per il suo canto profondo e potente.' },
@@ -61,7 +65,7 @@ export const ARTISTS: Artist[] = [
   },
 ]
 
-export const SONGS: Song[] = [
+const FIRST_SONGS: Song[] = [
   // Hayedeh
   {
     id: 'soghati', artist: 'hayedeh', fa: 'سوغاتی', tr: 'soghâti', q: 'Soghati',
@@ -179,7 +183,7 @@ export const SONGS: Song[] = [
   },
 ]
 
-export const POEMS: Poem[] = [
+const FIRST_POEMS: Poem[] = [
   {
     id: 'rumi-ney', poet: { fa: 'مولوی', name: 'Rumi' },
     when: { en: '13th century', it: 'XIII secolo' },
@@ -241,6 +245,10 @@ export const POEMS: Poem[] = [
     note: { en: 'A dobeyti (two-couplet song) in the style of folk music; singers from villages to concert halls still sing Baba Taher.', it: 'Un dobeyti (canto di due distici) nello stile della musica popolare; da villaggi a sale da concerto, i cantanti cantano ancora Baba Taher.' },
   },
 ]
+
+export const ARTISTS: Artist[] = [...FIRST_ARTISTS, ...MORE_ARTISTS]
+export const SONGS: Song[] = [...FIRST_SONGS, ...MORE_SONGS]
+export const POEMS: Poem[] = [...FIRST_POEMS, ...MORE_POEMS]
 
 /** A link that searches for the song, so the learner can hear it where they like to listen. */
 export const listenUrl = (artist: Artist, song: Song) =>

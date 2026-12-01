@@ -9,6 +9,7 @@
 //                                        clips a person recorded, so keep those elsewhere and copy them back.
 //   node scripts/gen-audio.ts --seed     only write the manifest for the clips that exist (no recording)
 //   --no-vowels                          read the plain script, as before vowel marks were added
+//   --only=<place>                       only clips used in that part of the app, e.g. --only=Music
 //
 // The manifest (src/content/audio-manifest.json) remembers what each clip was recorded from: the voice and
 // the exact text handed to it, vowel marks included. When a reading changes (a Finglish fix, a better vowel
@@ -147,7 +148,10 @@ if (process.argv.includes('--compare')) {
 }
 // One entry per clip: the same words with the same voice in two lessons are one recording.
 const unique = [...new Map(items.map((i) => [i.key, i])).values()]
-const todo = unique.filter((i) => (redo ? manifest[i.key] !== PERSON : !upToDate(i)))
+// --only=Music: just the clips some item in that part of the app uses (the "where" each item is listed under).
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice('--only='.length)
+const onlyKeys = only ? new Set(items.filter((i) => i.where.startsWith(only)).map((i) => i.key)) : null
+const todo = unique.filter((i) => (redo ? manifest[i.key] !== PERSON : !upToDate(i)) && (!onlyKeys || onlyKeys.has(i.key)))
 const changed = todo.filter((i) => have.has(i.key)).length
 const chars = todo.reduce((n, i) => n + i.text.length, 0)
 console.log(`${unique.length} clips, ${todo.length} to generate: ${todo.length - changed} new, ${changed} whose reading changed (${chars} characters)`)

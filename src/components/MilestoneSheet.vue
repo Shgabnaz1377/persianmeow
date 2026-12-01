@@ -36,7 +36,7 @@ const close = () => { milestone.value = null }
       <p class="muted">{{ line }}</p>
       <p class="ms-fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for Pishi', { n: MILESTONE_FISH[n] ?? 0 }) }}</p>
       <div class="ms-acts">
-        <ShareButton :text="shareLine" />
+        <ShareButton card :text="shareLine" />
         <button type="button" class="btn primary" @click="close">{{ t('Continue') }}</button>
       </div>
     </div>

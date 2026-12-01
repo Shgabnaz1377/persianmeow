@@ -4,12 +4,14 @@ import { ARTISTS, POEMS, SONGS, listenUrl, poemListenUrl } from '@/content/music
 import { lang, t } from '@/i18n/index.ts'
 import { stopSpeech } from '@/lib/speech.ts'
 import AppIcon from '@/components/AppIcon.vue'
+import CastSays from '@/components/CastSays.vue'
 import FaText from '@/components/FaText.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 /**
- * Learn Persian with music. Songs: famous pop songs taught through the words of their titles (lyrics are
- * under copyright, so they are never shown), with a link to listen. Sung poems: classical verses, in full.
+ * Learn Persian with music, hosted by Aseman (she learned English with songs). Songs: famous pop songs taught
+ * through the words of their titles (lyrics are under copyright, so they are never shown), with a link to
+ * listen. Sung poems: classical verses, in full.
  */
 /**
  * The synthetic voice misreads classical poetry (old vowels and forms) even with vowel marks, so poem
@@ -36,7 +38,7 @@ onBeforeUnmount(stopSpeech)
     <RouterLink :to="{ name: 'practice' }" class="back"><AppIcon name="arrow" /> {{ t('Practice') }}</RouterLink>
     <header>
       <h1>🎵 {{ t('Learn with music') }}</h1>
-      <p class="muted">{{ t('Learn the words of famous Persian songs, then listen and spot them. Or read the old poems that singers still sing.') }}</p>
+      <CastSays :name="'Aseman'" size="sm"><p class="intro">{{ t('I learned English with songs, so now I teach Persian with songs! Start with the title: one word or two in each.') }}</p></CastSays>
     </header>
 
     <div class="tabs" role="tablist">
@@ -64,6 +66,7 @@ onBeforeUnmount(stopSpeech)
           <AppIcon name="arrow" class="chev" />
         </button>
         <div v-if="open === s.id" class="song-body">
+          <p class="say"><SpeakButton :text="s.fa" :voice="s.voice" /><FaText :fa="s.fa" :tr="s.tr" keep-tr inline /></p>
           <ul v-if="s.words?.length" class="words">
             <li v-for="w in s.words" :key="w.fa">
               <SpeakButton :text="w.fa" />
@@ -112,6 +115,8 @@ onBeforeUnmount(stopSpeech)
 .back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-weight: 500 }
 header { display: flex; flex-direction: column; gap: 6px }
 header h1 { font-size: 1.7rem; font-weight: 800 }
+.intro { margin: 0; font-size: 0.95rem }
+.say { display: flex; align-items: center; gap: 10px; margin: 0 }
 .tabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 12px; padding: 4px }
 .tabs button { flex: 1; font: inherit; font-weight: 700; border: 0; border-radius: 9px; padding: 9px; background: transparent; color: var(--muted); cursor: pointer }
 .tabs button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow) }

@@ -34,6 +34,9 @@ defineProps<{ prompt: Prompt }>()
       <SpeakButton :text="prompt.audio" :voice="prompt.voice" slow />
     </div>
   </div>
+  <div v-else-if="prompt.emoji" class="prompt">
+    <span class="pic">{{ prompt.emoji }}</span>
+  </div>
   <div v-else-if="prompt.digit" class="prompt">
     <span class="digit fa keep" lang="fa">{{ prompt.digit }}</span>
   </div>
@@ -58,6 +61,7 @@ defineProps<{ prompt: Prompt }>()
 .btns :deep(.spk + .spk) { height: 32px }
 .who { position: absolute; top: 10px; inset-inline-start: 12px }
 .listen { display: flex; align-items: center; gap: 14px }
+.pic { font-size: 4.5rem; line-height: 1 }
 .digit { font-size: 4.5rem; font-weight: 700; line-height: 1.2 }
 .passage-wrap { max-height: 38vh; overflow: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 14px 16px }
 </style>

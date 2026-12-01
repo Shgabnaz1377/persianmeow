@@ -116,11 +116,12 @@ describe.runIf(APP.id === 'persianmeow')('the cast', () => {
   })
 
   it('records women\'s sentences under the female key and men\'s under the narrator\'s', () => {
-    const items = allSpeech()
+    // Keys are unique (lib.test.ts), so a lookup by key finds the one item (a scan per sentence was too slow).
+    const byKey = new Map(allSpeech().map((i) => [i.key, i]))
     for (const u of [...ALL_UNITS, ...TRACK_UNITS]) {
       for (const s of u.sentences) {
         const v = sentenceVoice(s, u.id)
-        expect(items.some((i) => i.key === clipKey(s.fa.trim(), v) && i.voice === v), `${u.id}: ${s.fa}`).toBe(true)
+        expect(byKey.get(clipKey(s.fa.trim(), v))?.voice === v, `${u.id}: ${s.fa}`).toBe(true)
         if (v === 'm') expect(clipKey(s.fa, v)).toBe(audioKey(s.fa))
         else expect(clipKey(s.fa, v)).toBe(audioKey(`f|${s.fa}`))
       }

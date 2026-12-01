@@ -12,7 +12,7 @@ import { NARRATOR, clipKey } from './voices.ts'
 import { TRACKS } from './tracks/index.ts'
 import { sentenceSpeaker, sentenceVoice } from './sentenceSpeakers.ts'
 import { DICTIONARY } from './dictionary/index.ts'
-import { ARIA_MISTAKES, ASEMAN_SONGS, VENUS_DIARY } from './castCorners.ts'
+import { ARIA_MISTAKES, VENUS_DIARY } from './castCorners.ts'
 
 /**
  * Dictionary words and their examples (src/content/dictionary/) are recorded too. Turning this off
@@ -82,18 +82,17 @@ export function allSpeech(): SpeechItem[] {
     add(i.fa, 'Idioms', { tr: i.tr, en: i.meaning.en })
     add(i.example.fa, 'Idioms', { tr: i.example.tr, en: i.example.en })
   }
-  // Learn with music: song titles and their words, and every line of the sung poems.
+  // Learn with music: song titles (Aseman's picks in her voice) and their words, and every line of the sung poems.
   if (APP.alphabet) for (const sg of SONGS) {
-    add(sg.fa, 'Music · songs', { tr: sg.tr, en: sg.meaning.en })
+    add(sg.fa, 'Music · songs', { tr: sg.tr, en: sg.meaning.en, voice: sg.voice })
     for (const w of sg.words ?? []) if (!w.fa.startsWith('-')) add(w.fa, 'Music · songs', { tr: w.tr, en: w.en })
   }
   if (APP.alphabet) for (const pm of POEMS) for (const l of pm.lines) add(l.fa, `Music · ${pm.poet.name}`, { tr: l.tr, en: l.en })
   for (const p of PISHI_LINES) add(p.text, 'Pishi', { tr: p.tr, en: p.en })
-  // The cast's corners: Aria's fixes (male voice), Venus' diary words and Aseman's song titles (female voice).
+  // The cast's corners: Aria's fixes (male voice) and Venus' diary words (female voice).
   if (APP.id === 'persianmeow') {
     for (const m of ARIA_MISTAKES) add(m.right.fa, 'Aria’s mistakes', { tr: m.right.tr, en: m.right.meaning.en, voice: 'm' })
     for (const d of VENUS_DIARY) add(d.word.fa, 'Venus’ diary', { tr: d.word.tr, en: d.word.meaning.en, voice: 'f' })
-    for (const s of ASEMAN_SONGS) add(s.title.fa, 'Songs', { tr: s.title.tr, en: s.title.meaning.en, voice: 'f' })
   }
 
   const groups = [...LEVELS.map((lv) => ({ label: lv.level, units: lv.units })), ...TRACKS.map((t) => ({ label: t.name, units: t.units }))]

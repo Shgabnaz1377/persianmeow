@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ALL_WORDS } from '@/content/course.ts'
-import { mulberry32 } from '@/lib/random.ts'
-import { dayNumber } from '@/lib/srs.ts'
+import { wordOfTheDay } from '@/lib/shareCard.ts'
 import { P, alphabetDone, dueCount, seenCount, today } from '@/lib/store.ts'
 import { mistakeKeys } from '@/lib/mistakes.ts'
 import { mistakeItems } from '@/lib/exercises.ts'
@@ -52,10 +50,7 @@ const mistakeCount = computed(() => {
   return Math.min(words.length, 10) + Math.min(sentences.length, 5)
 })
 const reviewOpen = ref(false)
-const wotd = (() => {
-  const r = mulberry32(dayNumber())
-  return ALL_WORDS[Math.floor(r() * ALL_WORDS.length)]
-})()
+const wotd = wordOfTheDay()
 const persian = APP.id === 'persianmeow'
 </script>
 
@@ -145,7 +140,6 @@ const persian = APP.id === 'persianmeow'
         <RouterLink class="card tile act" :to="{ name: 'cast' }"><b>👥 {{ t('Characters') }}</b><span class="muted small">{{ t('Meet everyone who speaks in the dialogues.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'mistakes' }"><b>🙈 {{ t('Aria’s mistakes') }}</b><span class="muted small">{{ t('Common mistakes, and how to fix them.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'diary' }"><b>📔 {{ t('Venus’ diary') }}</b><span class="muted small">{{ t('A learner’s wins and funny moments.') }}</span></RouterLink>
-        <RouterLink class="card tile act" :to="{ name: 'songs' }"><b>🎤 {{ t('Learn with songs') }}</b><span class="muted small">{{ t('Aseman’s Persian playlist.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'music' }"><b>🎵 {{ t('Learn with music') }}</b><span class="muted small">{{ t('Song titles and sung poems.') }}</span></RouterLink>
       </nav>
     </BottomSheet>

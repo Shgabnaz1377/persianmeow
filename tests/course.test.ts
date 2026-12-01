@@ -30,7 +30,7 @@ function checkSolvable(ex: Ex, where: string) {
     expect(ex.options.length, where).toBeGreaterThanOrEqual(2)
     expect(ex.answer, `${where}: answer index`).toBeGreaterThanOrEqual(0)
     expect(ex.answer).toBeLessThan(ex.options.length)
-    const labels = ex.options.map((o) => o.en ?? o.fa)
+    const labels = ex.options.map((o) => o.en ?? o.fa ?? o.emoji)
     expect(new Set(labels).size, `${where}: duplicate options ${labels.join(' | ')}`).toBe(labels.length)
   }
   if (ex.kind === 'match') {

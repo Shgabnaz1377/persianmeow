@@ -25,7 +25,8 @@ export const router = createRouter({
     { path: '/characters', name: 'cast', component: () => import('./views/CastView.vue') },
     { path: '/mistakes', name: 'mistakes', component: () => import('./views/CastCornerView.vue'), props: { which: 'mistakes' } },
     { path: '/diary', name: 'diary', component: () => import('./views/CastCornerView.vue'), props: { which: 'diary' } },
-    { path: '/songs', name: 'songs', component: () => import('./views/CastCornerView.vue'), props: { which: 'songs' } },
+    // Aseman's songs moved into Learn with music, which she hosts.
+    { path: '/songs', redirect: '/music' },
     { path: '/quick', name: 'quick', component: () => import('./views/QuickQuizView.vue') },
     { path: '/speak', name: 'speak', component: () => import('./views/SpeakView.vue') },
     { path: '/privacy', name: 'privacy', component: () => import('./views/LegalView.vue'), props: { doc: 'privacy' } },

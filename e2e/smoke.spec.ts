@@ -112,6 +112,19 @@ for (const path of ['/practice', '/music', '/alphabet', '/words', '/progress', '
   })
 }
 
+test('/songs opens Learn with music, hosted by Aseman', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.goto('/#/songs')
+  await expect(page).toHaveURL(/#\/music$/)
+  await expect(page.getByRole('heading', { name: /Learn with music/ })).toBeVisible()
+  await expect(page.getByText('I learned English with songs')).toBeVisible()
+  await expect(page.locator('.says .name', { hasText: 'Aseman' })).toBeVisible()
+  // Her picks are on the page, with the other singers.
+  await page.getByRole('radio', { name: /Kourosh Yaghmaei/ }).click()
+  await expect(page.getByText('Ice flower')).toBeVisible()
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
 test('alphabet lists all 32 letters', async ({ page }) => {
   await page.goto('/#/alphabet')
   await expect(page.getByRole('list', { name: 'All letters' }).getByRole('listitem')).toHaveCount(32)

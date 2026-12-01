@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ARIA_MISTAKES, ASEMAN_SONGS, VENUS_DIARY, songSearchUrl, type Local } from '@/content/castCorners.ts'
+import { ARIA_MISTAKES, VENUS_DIARY, type Local } from '@/content/castCorners.ts'
 import { lang, t } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import CastSays from '@/components/CastSays.vue'
@@ -8,16 +8,15 @@ import FaText from '@/components/FaText.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 /**
- * The cast's corners (src/content/castCorners.ts): Aria's common mistakes, Venus' diary and Aseman's songs.
- * Persian is read by the host in their own voice (Aria: male, Venus and Aseman: female).
+ * The cast's corners (src/content/castCorners.ts): Aria's common mistakes and Venus' diary.
+ * Persian is read by the host in their own voice (Aria: male, Venus: female). Aseman hosts Learn with music.
  */
-const props = defineProps<{ which: 'mistakes' | 'diary' | 'songs' }>()
+const props = defineProps<{ which: 'mistakes' | 'diary' }>()
 const loc = (l: Local) => (lang() === 'it' ? l.it : l.en)
 
 const host = computed(() => ({
   mistakes: { name: 'Aria', voice: 'm' as const, title: t('Aria’s mistakes'), intro: t('I make all the mistakes first, so you don’t have to. Here is what I said, and what I should have said.') },
   diary: { name: 'Venus', voice: 'f' as const, title: t('Venus’ diary'), intro: t('I’m learning Persian just like you. My mistakes, my wins, and all the funny moments. If I can do it, you can too!') },
-  songs: { name: 'Aseman', voice: 'f' as const, title: t('Learn with songs'), intro: t('I learned English with songs, so now I teach Persian with songs! Start with the title: one word or two in each.') },
 })[props.which])
 </script>
 
@@ -43,7 +42,7 @@ const host = computed(() => ({
       </li>
     </ol>
 
-    <ol v-else-if="which === 'diary'" class="items">
+    <ol v-else class="items">
       <li v-for="(d, i) in VENUS_DIARY" :key="d.id" class="card item diary">
         <p class="eyebrow">{{ t('Page {n}', { n: i + 1 }) }}</p>
         <h2>{{ loc(d.title) }}</h2>
@@ -52,18 +51,6 @@ const host = computed(() => ({
           <SpeakButton :text="d.word.fa" :voice="host.voice" />
           <span class="col"><FaText :fa="d.word.fa" :tr="d.word.tr" inline keep-tr size="sm" /><span class="muted small">{{ loc(d.word.meaning) }}</span></span>
         </p>
-      </li>
-    </ol>
-
-    <ol v-else class="items">
-      <li v-for="s in ASEMAN_SONGS" :key="s.id" class="card item">
-        <p class="eyebrow">{{ s.artist }}</p>
-        <p class="right">
-          <SpeakButton :text="s.title.fa" :voice="host.voice" />
-          <span class="col"><FaText :fa="s.title.fa" :tr="s.title.tr" inline keep-tr /><span class="muted small">{{ loc(s.title.meaning) }}</span></span>
-        </p>
-        <p class="why small">{{ loc(s.note) }}</p>
-        <a class="chip-btn listen" :href="songSearchUrl(s)" target="_blank" rel="noopener noreferrer">{{ t('Find it on YouTube') }}</a>
       </li>
     </ol>
   </main>
@@ -86,5 +73,4 @@ const host = computed(() => ({
 .right :deep(.spk) { width: 36px; height: 36px; border-radius: 10px }
 .why { color: var(--muted) }
 .diary .text { font-style: italic }
-.listen { align-self: flex-start; text-decoration: none }
 </style>

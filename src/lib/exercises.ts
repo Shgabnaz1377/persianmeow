@@ -11,6 +11,7 @@ import { t } from '@/i18n/index.ts'
 import { dialogueVoices, type VoiceId } from '@/content/speakers.ts'
 import { castMember } from '@/content/cast.ts'
 import { sentenceSpeaker } from '@/content/sentenceSpeakers.ts'
+import { pictureFor } from '@/content/pictures.ts'
 
 /** Something shown on screen: Persian with transliteration, English, or both. */
 export interface Shown {
@@ -23,6 +24,8 @@ export interface Shown {
   voice?: VoiceId
   /** The cast member who says it (shown as a talking bust), if any. */
   speaker?: string
+  /** A picture (emoji) of the thing: picture exercises show it as a card or as the prompt. */
+  emoji?: string
 }
 
 /** Who says a lesson sentence, and in which voice (src/content/sentenceSpeakers.ts). */
@@ -236,6 +239,60 @@ export function matchEx(items: readonly Phrase[], opts: { hideTr?: boolean } = {
   return { kind: 'match', title: t('Tap the matching pairs'), pairs: pairs.map(show) as MatchEx['pairs'], ...opts }
 }
 
+/* ---------- Picture exercises (src/content/pictures.ts) ---------- */
+
+/** Units whose words may be pictured: A1–A2 of the course (in tracks and later levels a mapped word can mean
+ * something abstract, like چشم "certainly"). */
+const PICTURE_UNITS = new Set(LEVELS.filter((l) => l.level === 'A1' || l.level === 'A2').flatMap((l) => l.units.map((u) => u.id)))
+
+/** The picture of a word in a unit, if the unit is pictured and the word has one. */
+export const pictureOf = (w: Word, unitId: string) => (PICTURE_UNITS.has(unitId) ? pictureFor(w.fa, APP.target) : undefined)
+
+/** The word and up to 3 other pictured words with different pictures and meanings, shuffled; null under 3. */
+function pictureOptions(w: Word, pool: readonly Word[], unitId: string): { word: Word; emoji: string }[] | null {
+  const own = pictureOf(w, unitId)
+  if (!own) return null
+  const out = [{ word: w, emoji: own }]
+  for (const c of shuffle(pool)) {
+    if (out.length >= 4) break
+    const e = pictureOf(c, unitId)
+    if (e && !out.some((o) => o.emoji === e || o.word.fa === c.fa || o.word.en === c.en)) out.push({ word: c, emoji: e })
+  }
+  return out.length >= 3 ? shuffle(out) : null
+}
+
+/** "Which one is …?": the word (read aloud), and 3–4 pictures to pick from. */
+export function pickPictureEx(w: Word, pool: readonly Word[], unitId: string, opts: { srs?: string } = {}): ChoiceEx | null {
+  const options = pictureOptions(w, pool, unitId)
+  if (!options) return null
+  return {
+    kind: 'choice', title: t('Which one is it?'), prompt: { fa: w.fa, tr: w.tr, audio: w.fa },
+    options: options.map((o) => ({ emoji: o.emoji })), answer: options.findIndex((o) => o.word === w), faOptions: true,
+    reveal: { ...show(w), emoji: options.find((o) => o.word === w)!.emoji }, glosses: options.map((o) => ({ ...show(o.word), emoji: o.emoji })), ...opts,
+  }
+}
+
+/** "What is this?": a picture, and 3–4 words to pick from. */
+export function namePictureEx(w: Word, pool: readonly Word[], unitId: string, opts: { srs?: string } = {}): ChoiceEx | null {
+  const options = pictureOptions(w, pool, unitId)
+  if (!options) return null
+  const emoji = options.find((o) => o.word === w)!.emoji
+  return {
+    kind: 'choice', title: t('What is this?'), prompt: { emoji },
+    options: options.map((o) => ({ fa: o.word.fa, tr: o.word.tr })), answer: options.findIndex((o) => o.word === w), faOptions: true,
+    reveal: { ...show(w), emoji }, glosses: options.map((o) => show(o.word)), ...opts,
+  }
+}
+
+/** Picture exercises for a words lesson with at least 3 pictured words: one of each kind, on different words. */
+export function pictureExercises(u: Unit, words: readonly Word[]): ChoiceEx[] {
+  const pictured = shuffle(words.filter((w) => pictureOf(w, u.id)))
+  if (pictured.length < 3) return []
+  const [a, b] = pictured
+  return [pickPictureEx(a, pictured, u.id, { srs: srsKey(u, a) }), namePictureEx(b, pictured, u.id, { srs: srsKey(u, b) })]
+    .filter((e): e is ChoiceEx => !!e)
+}
+
 /* ---------- Sentence exercises ---------- */
 
 // Words of a meaning sentence (English, Italian or Persian; ZWNJ keeps Persian words like می‌خواهم whole).
@@ -402,6 +459,7 @@ function wordsLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
   if (dw) rest.push(dictationEx(dw, { srs: srsKey(u, dw) }))
   const sw = shuffle(words).find((w) => w !== dw && canSayIt(o, w.fa))
   if (sw) rest.push(speakEx(sw, { srs: srsKey(u, sw) }))
+  rest.push(...pictureExercises(u, words))
   return [...intro, ...shuffle(rest)]
 }
 

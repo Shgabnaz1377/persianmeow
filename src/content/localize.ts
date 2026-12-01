@@ -36,6 +36,7 @@ const FA_LESSON_NAMES: Record<string, string> = {
   sentences: 'جمله‌ها',
   dialogue: 'گفت‌وگو',
   reading: 'خواندن',
+  calls: 'پرسش و پاسخ',
   roleplay: 'نقش‌آفرینی',
 }
 
@@ -60,6 +61,14 @@ function restore(u: Unit, o: Unit) {
   copyPhrases(u.grammar.examples, o.grammar.examples)
   u.grammar.checks.forEach((c, i) => { c.q = o.grammar.checks[i].q; c.why = o.grammar.checks[i].why })
   if (u.dialogue && o.dialogue) u.dialogue.forEach((d, i) => { d.en = o.dialogue![i].en })
+  u.grammar.transforms?.forEach((x, i) => { x.from.en = o.grammar.transforms![i].from.en; x.to.en = o.grammar.transforms![i].to.en })
+  u.calls?.forEach((c, i) => {
+    const oc = o.calls![i]
+    c.call.en = oc.call.en
+    c.reply.en = oc.reply.en
+    c.wrong.forEach((w, j) => { w.en = oc.wrong[j].en })
+    c.note = oc.note
+  })
   if (u.reading && o.reading) {
     u.reading.title = o.reading.title
     u.reading.paragraphs.forEach((p, i) => { p.en = o.reading!.paragraphs[i].en })
@@ -90,6 +99,15 @@ function translate(u: Unit, tr: CourseTr[string] | undefined) {
   overlay(u.grammar.examples, tr.grammar.examples)
   u.grammar.checks.forEach((c, i) => { if (tr.grammar.checks[i]) { c.q = tr.grammar.checks[i].q; c.why = tr.grammar.checks[i].why } })
   if (u.dialogue && tr.dialogue) u.dialogue.forEach((d, i) => { if (tr.dialogue![i]?.fa === d.fa) d.en = tr.dialogue![i].it })
+  u.grammar.transforms?.forEach((x, i) => { const t = tr.grammar.transforms?.[i]; if (t) { x.from.en = t.from; x.to.en = t.to } })
+  u.calls?.forEach((c, i) => {
+    const t = tr.calls?.[i]
+    if (!t || t.wrong.length !== c.wrong.length) return
+    c.call.en = t.call
+    c.reply.en = t.reply
+    c.wrong.forEach((w, j) => { w.en = t.wrong[j] })
+    c.note = t.note
+  })
   if (u.reading && tr.reading) {
     u.reading.title = tr.reading.title
     u.reading.paragraphs.forEach((p, i) => { if (tr.reading!.paragraphs[i]) p.en = tr.reading!.paragraphs[i].it })

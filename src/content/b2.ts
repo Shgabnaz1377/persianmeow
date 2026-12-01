@@ -103,6 +103,14 @@ export const B2: Unit[] = [
           why: "ghat' kardan → ghat' shodan; present perfect: shode-and.",
         },
       ],
+      transforms: [
+        { kind: 'passive', from: { fa: 'کارگرها این خانه را صد سال پیش ساختند.', tr: 'kârgarhâ in khâne râ sad sâl pish sâkhtand.', en: 'The workers built this house a hundred years ago.' }, to: { fa: 'این خانه صد سال پیش ساخته شد.', tr: 'in khâne sad sâl pish sâkhte shod.', en: 'This house was built a hundred years ago.' } },
+        { kind: 'passive', from: { fa: 'شهرداری زباله‌ها را هر هفته جمع‌آوری می‌کند.', tr: "shahrdâri zobâlehâ râ har hafte jam'âvari mikonad.", en: 'The city council collects the rubbish every week.' }, to: { fa: 'زباله‌ها هر هفته جمع‌آوری می‌شوند.', tr: "zobâlehâ har hafte jam'âvari mishavand.", en: 'The rubbish is collected every week.' } },
+        { kind: 'passive', from: { fa: 'ما نامه‌ها را فرستادیم.', tr: 'mâ nâmehâ râ ferestâdim.', en: 'We sent the letters.' }, to: { fa: 'نامه‌ها فرستاده شدند.', tr: 'nâmehâ ferestâde shodand.', en: 'The letters were sent.' } },
+        { kind: 'passive', from: { fa: 'باید این شیشه‌ها را بازیافت کنیم.', tr: 'bâyad in shishehâ râ bâzyâft konim.', en: 'We have to recycle these bottles.' }, to: { fa: 'این شیشه‌ها باید بازیافت شوند.', tr: 'in shishehâ bâyad bâzyâft shavand.', en: 'These bottles have to be recycled.' } },
+        { kind: 'passive', from: { fa: 'هر سال درخت‌های جنگل را قطع می‌کنند.', tr: "har sâl derakhthâ-ye jangal râ ghat' mikonand.", en: 'Every year they cut down the trees of the forest.' }, to: { fa: 'هر سال درخت‌های جنگل قطع می‌شوند.', tr: "har sâl derakhthâ-ye jangal ghat' mishavand.", en: 'Every year the trees of the forest are cut down.' } },
+        { kind: 'passive', from: { fa: 'کارخانه آب رودخانه را آلوده کرد.', tr: 'kârkhâne âb-e rudkhâne râ âlude kard.', en: 'The factory polluted the river water.' }, to: { fa: 'آب رودخانه آلوده شد.', tr: 'âb-e rudkhâne âlude shod.', en: 'The river water was polluted.' } },
+      ],
     },
     dialogue: [
       { who: 'Fara', fa: 'ساسان، دیدی شهرداری سطل\u200cهای بازیافت گذاشته؟', tr: 'Sâsân, didi shahrdâri satlhâ-ye bâzyâft gozâshte?', en: "Sasan, have you seen the council's put out recycling bins?" },
@@ -269,6 +277,14 @@ export const B2: Unit[] = [
           answer: 1,
           why: 'rav → r and -and → -an: miran. mire is "he/she goes".',
         },
+      ],
+      transforms: [
+        { kind: 'written', from: { fa: 'علی می‌ره خونه.', tr: 'Ali mire khune.', en: 'Ali is going home. (spoken)' }, to: { fa: 'علی به خانه می‌رود.', tr: 'Ali be khâne miravad.', en: 'Ali is going home.' } },
+        { kind: 'written', from: { fa: 'این نونه.', tr: 'in nune.', en: 'This is bread. (spoken)' }, to: { fa: 'این نان است.', tr: 'in nân ast.', en: 'This is bread.' } },
+        { kind: 'written', from: { fa: 'کتابا رو آوردم.', tr: 'ketâbâ ro âvordam.', en: 'I brought the books. (spoken)' }, to: { fa: 'کتاب‌ها را آوردم.', tr: 'ketâbhâ râ âvardam.', en: 'I brought the books.' } },
+        { kind: 'written', from: { fa: 'اونا می‌گن که نمیان.', tr: 'unâ migan ke nemiân.', en: "They say they aren't coming. (spoken)" }, to: { fa: 'آن‌ها می‌گویند که نمی‌آیند.', tr: 'ânhâ miguyand ke nemiâyand.', en: "They say they aren't coming." } },
+        { kind: 'written', from: { fa: 'می‌خواد بره دانشگاه.', tr: 'mikhâd bere dâneshgâh.', en: 'She wants to go to university. (spoken)' }, to: { fa: 'می‌خواهد به دانشگاه برود.', tr: 'mikhâhad be dâneshgâh beravad.', en: 'She wants to go to university.' } },
+        { kind: 'written', from: { fa: 'نمی‌تونم بیام.', tr: 'nemitunam biyâm.', en: "I can't come. (spoken)" }, to: { fa: 'نمی‌توانم بیایم.', tr: 'nemitavânam biyâyam.', en: "I can't come." } },
       ],
     },
     dialogue: [
@@ -2084,6 +2100,14 @@ export const B2: Unit[] = [
           answer: 2,
           why: 'A negative question with fekr nemikonid ke… lets the other person keep face.',
         },
+      ],
+      transforms: [
+        { kind: 'polite', from: { fa: 'گفتم که من فردا نیستم.', tr: 'goftam ke man fardâ nistam.', en: "I said I won't be here tomorrow." }, to: { fa: 'عرض کردم که من فردا نیستم.', tr: 'arz kardam ke man fardâ nistam.', en: "I mentioned that I won't be here tomorrow." } },
+        { kind: 'polite', from: { fa: 'همان‌طور که گفتید، باید زودتر شروع کنیم.', tr: "hamân-tor ke goftid, bâyad zudtar shoru' konim.", en: 'As you said, we should start sooner.' }, to: { fa: 'همان‌طور که فرمودید، باید زودتر شروع کنیم.', tr: "hamân-tor ke farmudid, bâyad zudtar shoru' konim.", en: 'As you said, we should start sooner.' } },
+        { kind: 'polite', from: { fa: 'چه گفتید؟', tr: 'che goftid?', en: 'What did you say?' }, to: { fa: 'چه فرمودید؟', tr: 'che farmudid?', en: 'What did you say? (polite)' }, alt: [{ fa: 'چی فرمودید؟', tr: 'chi farmudid?' }] },
+        { kind: 'polite', from: { fa: 'من فقط یک چیز می‌گویم.', tr: 'man faghat yek chiz miguyam.', en: "I'll just say one thing." }, to: { fa: 'من فقط یک چیز عرض می‌کنم.', tr: 'man faghat yek chiz arz mikonam.', en: 'May I just say one thing.' }, alt: [{ fa: 'فقط یک چیز عرض می‌کنم.', tr: 'faghat yek chiz arz mikonam.' }] },
+        { kind: 'polite', from: { fa: 'شما گفتید جلسه ساعت ده است.', tr: "shomâ goftid jalase sâ'at-e dah ast.", en: 'You said the meeting is at ten.' }, to: { fa: 'شما فرمودید جلسه ساعت ده است.', tr: "shomâ farmudid jalase sâ'at-e dah ast.", en: 'You said the meeting is at ten. (polite)' }, alt: [{ fa: 'فرمودید جلسه ساعت ده است.', tr: "farmudid jalase sâ'at-e dah ast." }] },
+        { kind: 'polite', from: { fa: 'کی آمدید؟', tr: 'key âmadid?', en: 'When did you arrive?' }, to: { fa: 'کی تشریف آوردید؟', tr: 'key tashrif âvardid?', en: 'When did you arrive? (polite)' } },
       ],
     },
     dialogue: [

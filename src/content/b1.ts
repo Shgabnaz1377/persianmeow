@@ -2427,6 +2427,14 @@ export const B1: Unit[] = [
           why: 'Miguyand shortens to migan: the stem becomes g- and -and becomes -an.',
         },
       ],
+      transforms: [
+        { kind: 'spoken', from: { fa: 'این کتاب را می‌خواهم.', tr: 'in ketâb râ mikhâham.', en: 'I want this book.' }, to: { fa: 'این کتابو می‌خوام.', tr: 'in ketâbo mikhâm.', en: 'I want this book. (spoken)' }, alt: [{ fa: 'این کتاب رو می‌خوام.', tr: 'in ketâb ro mikhâm.' }] },
+        { kind: 'spoken', from: { fa: 'خانه‌ی آن‌ها خیلی بزرگ است.', tr: 'khâne-ye ânhâ kheyli bozorg ast.', en: 'Their house is very big.' }, to: { fa: 'خونه‌شون خیلی بزرگه.', tr: 'khune-shun kheyli bozorge.', en: 'Their house is really big. (spoken)' }, alt: [{ fa: 'خونه‌ی اونا خیلی بزرگه.', tr: 'khune-ye unâ kheyli bozorge.' }] },
+        { kind: 'spoken', from: { fa: 'آن آقا چه می‌گوید؟', tr: 'ân âghâ che miguyad?', en: 'What is that man saying?' }, to: { fa: 'اون آقا چی می‌گه؟', tr: 'un âghâ chi mige?', en: 'What is that man saying? (spoken)' } },
+        { kind: 'written', from: { fa: 'فردا می‌ریم بازار.', tr: 'fardâ mirim bâzâr.', en: "Tomorrow we're going to the market. (spoken)" }, to: { fa: 'فردا به بازار می‌رویم.', tr: 'fardâ be bâzâr miravim.', en: "Tomorrow we're going to the market." } },
+        { kind: 'written', from: { fa: 'نون نداریم.', tr: 'nun nadârim.', en: "We don't have bread. (spoken)" }, to: { fa: 'نان نداریم.', tr: 'nân nadârim.', en: "We don't have bread." } },
+        { kind: 'written', from: { fa: 'اونا نمی‌دونن.', tr: 'unâ nemidunan.', en: "They don't know. (spoken)" }, to: { fa: 'آن‌ها نمی‌دانند.', tr: 'ânhâ nemidânand.', en: "They don't know." } },
+      ],
     },
     dialogue: [
       { who: 'Artemis', fa: 'سلام، کجایی؟', tr: 'salâm, kojâyi?', en: 'Hi, where are you?' },

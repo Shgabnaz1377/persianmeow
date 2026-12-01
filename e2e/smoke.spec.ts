@@ -514,3 +514,21 @@ test('"Can\'t listen now" can be switched on in Settings for an hour', async ({ 
   await expect(page.getByText(/Listening exercises come back at/)).toBeHidden()
   expect(ignoreFonts(problems)).toEqual([])
 })
+
+test('the talking lessons open: an A1 dialogue, and ta’ârof call and response at phone size', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  // Every A1 unit now ends with a conversation.
+  await page.goto('/#/unit/a1-food')
+  await expect(page.getByText('Dialogue', { exact: true }).first()).toBeAttached()
+  await page.goto('/#/lesson?u=a1-food&k=dialogue')
+  await expect(page.getByText('Read the conversation')).toBeVisible()
+  // Ta'ârof: a card with the offers and their answers, then the learner answers.
+  await page.goto('/#/lesson?u=culture-taarof&k=calls')
+  await expect(page.getByText('Ta’ârof: every polite phrase has its answer')).toBeVisible()
+  await expect(page.getByText('بفرمایید چای.').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.locator('.choice').first().or(page.locator('textarea#type-answer'))).toBeVisible()
+  expect(await page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')).toBe(true)
+  expect(ignoreFonts(problems)).toEqual([])
+})

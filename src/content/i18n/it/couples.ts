@@ -99,6 +99,14 @@ export const IT_COUPLES: CourseTr = {
         { q: 'Quale va bene con to?', why: 'to prende -i: miri. mirid va con shomâ, e miram vuol dire "vado".' },
         { q: 'La sorella della mamma del tuo partner: come la chiami?', why: 'khâle è la sorella della madre; amme è la sorella del padre e amu il fratello del padre.' },
       ],
+      transforms: [
+        { from: 'Stai bene?', to: 'Lei sta bene?' },
+        { from: 'Come stai?', to: 'Come sta?' },
+        { from: 'Vuoi un tè?', to: 'Vuole un tè?' },
+        { from: 'Quando parti?', to: 'Lei quando parte?' },
+        { from: 'Entra!', to: 'Prego, entri!' },
+        { from: 'Come ti chiami?', to: 'Come si chiama?' },
+      ],
     },
     dialogue: [
       { fa: 'ونوس جان، چای می\u200cخوای؟', it: 'Venus cara, vuoi un tè?' },

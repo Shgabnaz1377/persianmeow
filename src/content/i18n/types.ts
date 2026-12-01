@@ -32,9 +32,13 @@ export interface UnitTr {
     examples: PhraseTr[]
     /** Same order as grammar.checks: question and explanation only (options are Persian and stay). */
     checks: { q: string; why: string }[]
+    /** Same order as grammar.transforms: the meaning of the given and of the changed sentence. */
+    transforms?: { from: string; to: string }[]
   }
   /** Same order as the unit's dialogue lines (speaker names stay). */
   dialogue?: PhraseTr[]
+  /** Same order as the unit's ta'ârof calls: meanings of the call, the reply and the wrong replies, and the note. */
+  calls?: { call: string; reply: string; wrong: string[]; note: string }[]
   reading?: {
     title: string
     /** Same order as the reading's paragraphs. */

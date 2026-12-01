@@ -253,3 +253,7 @@ export const POEMS: Poem[] = [...FIRST_POEMS, ...MORE_POEMS]
 /** A link that searches for the song, so the learner can hear it where they like to listen. */
 export const listenUrl = (artist: Artist, song: Song) =>
   `https://www.youtube.com/results?search_query=${encodeURIComponent(`${artist.name} ${song.q}`)}`
+
+/** A YouTube search for real readings of a poem (by poet and first line, in Persian). */
+export const poemListenUrl = (poem: Poem) =>
+  `https://www.youtube.com/results?search_query=${encodeURIComponent(`${poem.poet.fa} ${poem.lines[0].fa}`)}`

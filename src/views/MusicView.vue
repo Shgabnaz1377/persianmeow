@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { ARTISTS, POEMS, SONGS, listenUrl } from '@/content/music.ts'
+import { ARTISTS, POEMS, SONGS, listenUrl, poemListenUrl } from '@/content/music.ts'
 import { lang, t } from '@/i18n/index.ts'
 import { stopSpeech } from '@/lib/speech.ts'
 import AppIcon from '@/components/AppIcon.vue'
@@ -95,6 +95,9 @@ onBeforeUnmount(stopSpeech)
           </li>
         </ol>
         <p class="tip small">💡 {{ L(poem.note) }}</p>
+        <a class="btn ghost sm listen" :href="poemListenUrl(poem)" target="_blank" rel="noopener noreferrer">
+          ▶ {{ t('Listen on YouTube') }}
+        </a>
       </article>
       <div class="nav">
         <button type="button" class="btn ghost" :aria-label="t('Previous poem')" @click="nextPoem(-1)"><AppIcon name="arrow" /></button>

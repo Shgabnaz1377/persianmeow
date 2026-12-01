@@ -7,7 +7,12 @@
  *
  * Sung poems: classical verses (Rumi, Saadi, Khayyam, Hafez, Baba Taher), centuries old and free to use,
  * that Iranian singers still perform. These are given in full, line by line.
+ *
+ * Aseman (one of the cast) hosts the page. A few songs came from her old playlist page; their titles are read in
+ * her voice (`voice: 'f'`), the recording she already made, and their words only where a recording exists.
  */
+import type { VoiceId } from './speakers.ts'
+
 type Txt = { en: string; it: string }
 export interface Word { fa: string; tr: string; en: string; it: string }
 
@@ -28,6 +33,8 @@ export interface Song {
   /** The title as fans spell it in Latin letters, for the listen link. */
   q: string
   meaning: Txt
+  /** Who reads the title aloud: Aseman ('f') for her picks; the narrator otherwise. */
+  voice?: VoiceId
   /** The words of the title, when it has more than one or a form worth explaining. */
   words?: Word[]
   tip?: Txt
@@ -62,6 +69,58 @@ const FIRST_ARTISTS: Artist[] = [
   {
     id: 'arash', name: 'Arash', fa: 'آرش', emoji: '🕺',
     about: { en: 'Iranian-Swedish pop star who mixes Persian and English; “Boro Boro” was a hit across Europe.', it: 'Popstar irano-svedese che mescola persiano e inglese; “Boro Boro” è stato un successo in tutta Europa.' },
+  },
+]
+
+/** Singers from Aseman's playlist who were not on the page yet. */
+const ASEMAN_ARTISTS: Artist[] = [
+  {
+    id: 'golnaraghi', name: 'Hassan Golnaraghi', fa: 'حسن گلنراقی', emoji: '📻',
+    about: { en: 'Sang “Marâ Bebus” in 1957, one of the best-known Persian love songs ever since.', it: 'Ha cantato “Marâ Bebus” nel 1957, da allora una delle canzoni d’amore persiane più conosciute.' },
+  },
+  {
+    id: 'yaghmaei', name: 'Kourosh Yaghmaei', fa: 'کوروش یغمایی', emoji: '🎸',
+    about: { en: 'A pioneer of Persian rock in the 1970s.', it: 'Un pioniere del rock persiano negli anni ’70.' },
+  },
+  {
+    id: 'namjoo', name: 'Mohsen Namjoo', fa: 'محسن نامجو', emoji: '🪕',
+    about: { en: 'Singer-songwriter who mixes classical Persian poetry with rock and blues.', it: 'Cantautore che mescola la poesia classica persiana con il rock e il blues.' },
+  },
+]
+
+/** Aseman's picks: titles read in her voice. */
+const ASEMAN_SONGS: Song[] = [
+  {
+    id: 'mara-bebus', artist: 'golnaraghi', fa: 'مرا ببوس', tr: 'marâ bebus', q: 'Mara Bebus', voice: 'f',
+    meaning: { en: 'Kiss me', it: 'Baciami' },
+    words: [
+      { fa: 'مرا', tr: 'marâ', en: 'me (as object; spoken mano)', it: 'mi, me (complemento; parlato mano)' },
+      { fa: 'بوسیدن', tr: 'busidan', en: 'to kiss', it: 'baciare' },
+    ],
+    tip: { en: 'An old love song. Bebus is “kiss!”, with the be- that commands take: busidan → bebus.', it: 'Una vecchia canzone d’amore. Bebus è “bacia!”, con il be- dell’imperativo: busidan → bebus.' },
+  },
+  {
+    id: 'gol-e-yakh', artist: 'yaghmaei', fa: 'گل یخ', tr: 'gol-e yakh', q: 'Gole Yakh', voice: 'f',
+    meaning: { en: 'Ice flower (a flower that blooms in winter)', it: 'Fiore di ghiaccio (un fiore che sboccia d’inverno)' },
+    words: [
+      { fa: 'گل', tr: 'gol', en: 'flower', it: 'fiore' },
+      { fa: 'یخ', tr: 'yakh', en: 'ice', it: 'ghiaccio' },
+    ],
+    tip: { en: 'Persian rock from long ago. Gol (flower) + -e + yakh (ice): the ezâfe links them.', it: 'Rock persiano di tanti anni fa. Gol (fiore) + -e + yakh (ghiaccio): l’ezâfe li unisce.' },
+  },
+  {
+    id: 'chera-rafti', artist: 'homayoun', fa: 'چرا رفتی', tr: 'cherâ rafti', q: 'Chera Rafti', voice: 'f',
+    meaning: { en: 'Why did you leave?', it: 'Perché te ne sei andato?' },
+    words: [
+      { fa: 'چرا', tr: 'cherâ', en: 'why', it: 'perché' },
+      { fa: 'رفتن', tr: 'raftan', en: 'to go, to leave', it: 'andare, andarsene' },
+    ],
+    tip: { en: 'rafti is raft (went) + -i (you): you went. A question you can use every day, hopefully not for sad reasons.', it: 'rafti è raft (andato) + -i (tu): sei andato. Una domanda da tutti i giorni, speriamo non per motivi tristi.' },
+  },
+  {
+    id: 'toranj', artist: 'namjoo', fa: 'ترنج', tr: 'toranj', q: 'Toranj', voice: 'f',
+    meaning: { en: 'Citron (also the medallion of a Persian carpet)', it: 'Cedro (anche il medaglione del tappeto persiano)' },
+    tip: { en: 'Namjoo mixes old poems with rock. Toranj is a fruit and the medallion in the middle of a Persian carpet.', it: 'Namjoo mescola poesie antiche e rock. Toranj è un frutto e il medaglione al centro del tappeto persiano.' },
   },
 ]
 
@@ -246,8 +305,8 @@ const FIRST_POEMS: Poem[] = [
   },
 ]
 
-export const ARTISTS: Artist[] = [...FIRST_ARTISTS, ...MORE_ARTISTS]
-export const SONGS: Song[] = [...FIRST_SONGS, ...MORE_SONGS]
+export const ARTISTS: Artist[] = [...FIRST_ARTISTS, ...MORE_ARTISTS, ...ASEMAN_ARTISTS]
+export const SONGS: Song[] = [...FIRST_SONGS, ...MORE_SONGS, ...ASEMAN_SONGS]
 export const POEMS: Poem[] = [...FIRST_POEMS, ...MORE_POEMS]
 
 /** A link that searches for the song, so the learner can hear it where they like to listen. */

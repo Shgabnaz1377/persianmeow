@@ -494,7 +494,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <button type="button" class="btn primary" @click="takeNextTest">{{ t('Keep going: test out of {level}', { level: nextTest }) }}</button>
       </div>
       <div v-else class="actions">
-        <ShareButton :text="shareLine" />
+        <ShareButton card :text="shareLine" />
         <button type="button" class="btn primary" @click="leave">{{ t('Continue') }}</button>
       </div>
     </main>

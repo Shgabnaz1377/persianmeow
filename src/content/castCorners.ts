@@ -2,9 +2,8 @@
  * The cast's corners, promised in their Instagram intros (see the character bible):
  * - Aria makes the common mistakes first, so you don't have to (ARIA_MISTAKES).
  * - Venus keeps a learner's diary: mistakes, wins and funny moments (VENUS_DIARY).
- * - Aseman teaches Persian with songs (ASEMAN_SONGS): a short list of well-known songs and the word in each title.
+ * - Aseman teaches Persian with songs: she hosts Learn with music (src/content/music.ts, MusicView).
  * Only the right forms are recorded and played: a wrong form is shown crossed out, never said aloud.
- * Songs are listed by artist and title only (no lyrics); the link searches YouTube for them.
  */
 export interface Words { fa: string; tr: string }
 export interface Local { en: string; it: string }
@@ -101,7 +100,7 @@ export const ARIA_MISTAKES: Mistake[] = [
     id: 'bookish',
     title: { en: 'Talking like a book', it: 'Parlare come un libro' },
     wrong: { fa: 'من یک نان می‌خواهم.', tr: 'man yek nân mikhâham.' },
-    right: { fa: 'یه نون می‌خوام.', tr: 'ye nun mikhâm.', meaning: { en: 'I’d like a bread.', it: 'Vorrei un pane.' } },
+    right: { fa: 'یه نون می‌خوام.', tr: 'ye nun mikhâm.', meaning: { en: 'I’d like a loaf of bread.', it: 'Vorrei un pane.' } },
     why: { en: 'That is correct written Persian, but at the bakery it sounds like a newsreader. People say ye, nun, mikhâm.', it: 'È persiano scritto corretto, ma dal fornaio sembri un giornalista del telegiornale. Si dice ye, nun, mikhâm.' },
   },
 ]
@@ -175,73 +174,3 @@ export const VENUS_DIARY: DiaryEntry[] = [
     word: { fa: 'قربونت برم', tr: 'ghorbunet beram', meaning: { en: 'love you, dear', it: 'ti voglio bene, caro' } },
   },
 ]
-
-export interface Song {
-  id: string
-  artist: string
-  /** The song title in Persian, and the word or words in it to learn. */
-  title: Words & { meaning: Local }
-  note: Local
-}
-
-export const ASEMAN_SONGS: Song[] = [
-  {
-    id: 'pol', artist: 'Googoosh',
-    title: { fa: 'پل', tr: 'pol', meaning: { en: 'bridge', it: 'ponte' } },
-    note: { en: 'Googoosh is the queen of Persian pop. A one-word title to start with.', it: 'Googoosh è la regina del pop persiano. Un titolo di una parola per cominciare.' },
-  },
-  {
-    id: 'do-panjere', artist: 'Googoosh',
-    title: { fa: 'دو پنجره', tr: 'do panjare', meaning: { en: 'two windows', it: 'due finestre' } },
-    note: { en: 'Do (two) + panjare (window). Remember: no plural after a number!', it: 'Do (due) + panjare (finestra). Ricorda: niente plurale dopo un numero!' },
-  },
-  {
-    id: 'morgh-e-sahar', artist: 'Mohammad-Reza Shajarian',
-    title: { fa: 'مرغ سحر', tr: 'morgh-e sahar', meaning: { en: 'bird of dawn', it: 'uccello dell’alba' } },
-    note: { en: 'A classic of Persian traditional singing. Listen for the ezâfe: morgh-e sahar.', it: 'Un classico del canto tradizionale persiano. Ascolta l’ezâfe: morgh-e sahar.' },
-  },
-  {
-    id: 'khalij-e-fars', artist: 'Ebi',
-    title: { fa: 'خلیج فارس', tr: 'khalij-e fârs', meaning: { en: 'the Persian Gulf', it: 'il Golfo Persico' } },
-    note: { en: 'Fara’s favourite: it is about her sea in the south.', it: 'La preferita di Fara: parla del suo mare, al sud.' },
-  },
-  {
-    id: 'mara-bebus', artist: 'Viguen',
-    title: { fa: 'مرا ببوس', tr: 'marâ bebus', meaning: { en: 'kiss me', it: 'baciami' } },
-    note: { en: 'An old love song. Bebus is “kiss!”, with the be- that commands take.', it: 'Una vecchia canzone d’amore. Bebus è “bacia!”, con il be- dell’imperativo.' },
-  },
-  {
-    id: 'gol-e-yakh', artist: 'Kourosh Yaghmaei',
-    title: { fa: 'گل یخ', tr: 'gol-e yakh', meaning: { en: 'ice flower (a winter flower)', it: 'fiore di ghiaccio (un fiore d’inverno)' } },
-    note: { en: 'Persian rock from long ago. Gol (flower) + yakh (ice).', it: 'Rock persiano di tanti anni fa. Gol (fiore) + yakh (ghiaccio).' },
-  },
-  {
-    id: 'soghati', artist: 'Hayedeh',
-    title: { fa: 'سوغاتی', tr: 'soghâti', meaning: { en: 'a gift you bring back from a trip', it: 'un regalo portato da un viaggio' } },
-    note: { en: 'Hayedeh had one of the most powerful voices in Persian music. Soghâti has no one-word English translation.', it: 'Hayedeh aveva una delle voci più potenti della musica persiana. Soghâti non ha una traduzione di una parola.' },
-  },
-  {
-    id: 'chera-rafti', artist: 'Homayoun Shajarian',
-    title: { fa: 'چرا رفتی', tr: 'cherâ rafti', meaning: { en: 'why did you leave?', it: 'perché te ne sei andato?' } },
-    note: { en: 'Cherâ (why) + rafti (you went). A question you can use every day, hopefully not for sad reasons.', it: 'Cherâ (perché) + rafti (sei andato). Una domanda da tutti i giorni, speriamo non per motivi tristi.' },
-  },
-  {
-    id: 'behet-ghol-midam', artist: 'Mohsen Yeganeh',
-    title: { fa: 'بهت قول میدم', tr: 'behet ghowl midam', meaning: { en: 'I promise you', it: 'te lo prometto' } },
-    note: { en: 'Modern pop and pure spoken Persian: behet (to you) + ghowl (promise) + midam (I give).', it: 'Pop moderno e persiano parlato puro: behet (a te) + ghowl (promessa) + midam (do).' },
-  },
-  {
-    id: 'saat-e-9', artist: 'Sirvan Khosravi',
-    title: { fa: 'ساعت ۹', tr: "sâ'at-e noh", meaning: { en: 'nine o’clock', it: 'le nove' } },
-    note: { en: 'Great for practising time: sâ’at-e + a number.', it: 'Perfetta per ripassare l’ora: sâ’at-e + un numero.' },
-  },
-  {
-    id: 'toranj', artist: 'Mohsen Namjoo',
-    title: { fa: 'ترنج', tr: 'toranj', meaning: { en: 'citron (also a carpet pattern)', it: 'cedro (anche un motivo dei tappeti)' } },
-    note: { en: 'Namjoo mixes old poems with rock. Toranj is a fruit and the medallion in the middle of a Persian carpet.', it: 'Namjoo mescola poesie antiche e rock. Toranj è un frutto e il medaglione al centro del tappeto persiano.' },
-  },
-]
-
-/** YouTube search for a song (no tracking, nothing personal in the query). */
-export const songSearchUrl = (s: Song) =>
-  `https://www.youtube.com/results?search_query=${encodeURIComponent(`${s.artist} ${s.title.fa}`)}`

@@ -10,6 +10,7 @@ import {
 import { blocked, buy } from '@/lib/shop.ts'
 import { bonusTaken, claimQuest, questRows } from '@/lib/quests.ts'
 import { shareText } from '@/lib/share.ts'
+import { cardData, cardLines, shareCard, wordOfTheDay } from '@/lib/shareCard.ts'
 import { APP } from '@/app.ts'
 
 /** Put the shared progress object back to a fresh state between tests. */
@@ -275,5 +276,36 @@ describe('sharing', () => {
   })
   it('links to the app', () => {
     if (APP.id === 'persianmeow') expect(APP.webUrl).toBe('https://shgabnaz1377.github.io/persianmeow/')
+  })
+})
+
+describe('share card', () => {
+  const png = async () => new Blob(['png'], { type: 'image/png' })
+
+  it('shows the app, streak, XP and the word of the day (the same all day)', () => {
+    const d = cardData(12, 340, 20000)
+    expect(d.word.fa).toBe(wordOfTheDay(20000).word.fa)
+    expect(cardData(1, 1, 20000).word).toEqual(d.word)
+    const l = cardLines(d)
+    expect(l.title).toBe(APP.fullName)
+    expect(l.stats.map(([, v]) => v)).toEqual(['🔥 12', '⚡ 340'])
+    expect(l.footer).not.toMatch(/^https?:/)
+  })
+  it('shares the picture with the text and link where files can be shared', async () => {
+    const sent: { files?: File[]; text?: string }[] = []
+    const nav = { share: async (d: { files?: File[]; text?: string }) => { sent.push(d) }, canShare: () => true }
+    expect(await shareCard('Hi', png, nav)).toBe('shared')
+    expect(sent[0].files?.[0].type).toBe('image/png')
+    expect(sent[0].text).toBe(`Hi ${APP.webUrl}`)
+  })
+  it('falls back to the text share without file sharing or without a picture', async () => {
+    const sent: unknown[] = []
+    const share = async (d: unknown) => { sent.push(d) }
+    expect(await shareCard('Hi', png, { share, canShare: () => false })).toBe('shared')
+    expect(await shareCard('Hi', async () => null, { share, canShare: () => true })).toBe('shared')
+    expect(await shareCard('Hi', png, { share })).toBe('shared')
+    expect(sent).toEqual([0, 1, 2].map(() => ({ title: APP.fullName, text: 'Hi', url: APP.webUrl })))
+    const abort = async () => { throw Object.assign(new Error('x'), { name: 'AbortError' }) }
+    expect(await shareCard('Hi', png, { share: abort, canShare: () => true })).toBe('cancelled')
   })
 })

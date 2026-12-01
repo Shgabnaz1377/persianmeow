@@ -38,7 +38,8 @@ defineExpose({ choose })
       @click="choose(i)"
     >
       <span class="kbd" aria-hidden="true">{{ i + 1 }}</span>
-      <FaText v-if="o.fa" :fa="o.fa" :tr="o.tr" :hide-tr="o.hideTr" :keep-fa="o.hideTr" :size="o.fa.length > 14 ? 'sm' : 'md'" />
+      <span v-if="o.emoji" class="pic">{{ o.emoji }}</span>
+      <FaText v-else-if="o.fa" :fa="o.fa" :tr="o.tr" :hide-tr="o.hideTr" :keep-fa="o.hideTr" :size="o.fa.length > 14 ? 'sm' : 'md'" />
       <span v-else class="en">{{ o.en }}</span>
     </button>
   </div>
@@ -52,6 +53,7 @@ defineExpose({ choose })
 .fa-opts .choice .kbd { position: absolute; top: 8px; inset-inline-start: 8px }
 .choice:hover:not(:disabled) { border-color: var(--muted) }
 .kbd { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 0.75rem; color: var(--muted); font-weight: 600 }
+.pic { font-size: 2.6rem; line-height: 1 }
 .en { font-weight: 500; min-width: 0; overflow-wrap: anywhere }
 .choice.sel { border-color: var(--lapis); background: var(--lapis-soft) }
 .choice.right { border-color: var(--good); background: var(--good-bg) }

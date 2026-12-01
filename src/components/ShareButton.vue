@@ -1,19 +1,26 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { shareText } from '@/lib/share.ts'
+import { cardData, drawCard, shareCard } from '@/lib/shareCard.ts'
+import { P } from '@/lib/store.ts'
 import { t } from '@/i18n/index.ts'
 
 /**
  * Share a line about the learner's progress with a link to the app: the phone's share sheet, or a copy to the
- * clipboard where there is none. `small` makes it a plain text link (where space is tight); `url` links somewhere
- * other than the app's home (an invite link).
+ * clipboard where there is none. `small` makes it a plain text link (where space is tight). With `card`, a
+ * picture of the progress (streak, XP, the word of the day) goes with it where the phone can share files.
+ * `url` links somewhere other than the app's home (an invite link).
  */
-const props = defineProps<{ text: string; small?: boolean; label?: string; url?: string }>()
+const props = defineProps<{ text: string; small?: boolean; label?: string; card?: boolean; url?: string }>()
 const note = ref('')
 let timer = 0
+// Drawn ahead, so the share sheet opens straight from the tap (browsers want it close to the gesture).
+let picture: Promise<Blob | null> | null = null
+const draw = () => drawCard(cardData(P.streak, P.xp)).catch(() => null)
+onMounted(() => { if (props.card) picture = draw() })
 
 async function go() {
-  const r = await shareText(props.text, undefined, props.url)
+  const r = props.card ? await shareCard(props.text, () => (picture ??= draw())) : await shareText(props.text, undefined, props.url)
   note.value = r === 'copied' ? t('Copied. Paste it anywhere to share.') : r === 'failed' ? t('Sharing is not available here.') : ''
   window.clearTimeout(timer)
   if (note.value) timer = window.setTimeout(() => { note.value = '' }, 3500)

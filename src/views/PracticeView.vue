@@ -24,6 +24,7 @@ const allClaimed = computed(() => rows.value.every((r) => r.claimed))
 const nextQuest = computed(() => rows.value.find((r) => !r.done))
 const questsOpen = ref(false)
 const castOpen = ref(false)
+const speakOpen = ref(false)
 const reward = ref<{ id: string; got: 'heart' | 'xp' } | null>(null)
 /** The all-quests bonus (fish and a free double-XP boost) was just given in this sheet. */
 const bonusNow = ref(false)
@@ -92,7 +93,13 @@ const persian = APP.id === 'persianmeow'
         <b>{{ t('Quick play') }}</b>
         <span class="muted small">{{ t('3-second challenge, or listen & repeat.') }}</span>
       </RouterLink>
-      <RouterLink class="card tile act" :to="{ name: 'speak' }">
+      <!-- PersianMeow: Speaking opens a sheet with "Talk about yourself" too, so Practice stays one screen. -->
+      <button v-if="persian" type="button" class="card tile act" @click="speakOpen = true">
+        <span class="a-ico accent"><AppIcon name="mic" /></span>
+        <b>{{ t('Speaking') }}</b>
+        <span class="muted small">{{ t('Record and compare, or talk about yourself.') }}</span>
+      </button>
+      <RouterLink v-else class="card tile act" :to="{ name: 'speak' }">
         <span class="a-ico accent"><AppIcon name="mic" /></span>
         <b>{{ t('Speaking') }}</b>
         <span class="muted small">{{ t('Listen, record yourself, compare.') }}</span>
@@ -131,6 +138,14 @@ const persian = APP.id === 'persianmeow'
       <nav class="cast-links" :aria-label="t('Review')">
         <RouterLink class="card tile act" :to="{ name: 'lesson', query: { review: '1' } }"><b>🔁 {{ due > 0 ? t('Review') : t('Practice') }}</b><span class="muted small">{{ due > 0 ? tn(due, '{n} word due today', '{n} words due today') : t('Nothing due. Practise your weakest words.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'lesson', query: { mistakes: '1' } }"><b>🎯 {{ t('Your mistakes') }}</b><span class="muted small">{{ tn(mistakeCount, 'Practise the {n} item you missed lately.', 'Practise the {n} items you missed lately.') }}</span></RouterLink>
+      </nav>
+    </BottomSheet>
+
+    <BottomSheet :open="speakOpen" labelledby="speak-title" @close="speakOpen = false">
+      <h2 id="speak-title" class="q-title">{{ t('Speaking') }}</h2>
+      <nav class="cast-links" :aria-label="t('Speaking')">
+        <RouterLink class="card tile act" :to="{ name: 'me' }"><b>🙋 {{ t('Talk about yourself') }}</b><span class="muted small">{{ t('Your own paragraph in Persian: who you are, your family, what you like. Then say it.') }}</span></RouterLink>
+        <RouterLink class="card tile act" :to="{ name: 'speak' }"><b>🎙️ {{ t('Speaking practice') }}</b><span class="muted small">{{ t('Listen, record yourself, compare.') }}</span></RouterLink>
       </nav>
     </BottomSheet>
 

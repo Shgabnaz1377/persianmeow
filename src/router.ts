@@ -1,6 +1,8 @@
+import { watch } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import HomeView from './views/HomeView.vue'
 import { account, accountReady, needsAccount } from './lib/account.ts'
+import { takeReturn } from './lib/returnTo.ts'
 
 export const router = createRouter({
   // Hash history so deep links work on any static host without rewrites.
@@ -30,6 +32,7 @@ export const router = createRouter({
     { path: '/songs', redirect: '/music' },
     { path: '/quick', name: 'quick', component: () => import('./views/QuickQuizView.vue') },
     { path: '/speak', name: 'speak', component: () => import('./views/SpeakView.vue') },
+    { path: '/me-in-persian', name: 'me', component: () => import('./views/AboutMeView.vue') },
     { path: '/shadow/:id', name: 'shadow', component: () => import('./views/ShadowView.vue'), props: true },
     { path: '/privacy', name: 'privacy', component: () => import('./views/LegalView.vue'), props: { doc: 'privacy' } },
     { path: '/terms', name: 'terms', component: () => import('./views/LegalView.vue'), props: { doc: 'terms' } },
@@ -45,4 +48,12 @@ router.beforeEach(async (to) => {
   if (to.name === 'lesson' && needsAccount()) return { name: 'account', query: { gate: '1', next: to.fullPath } }
   if ((to.name === 'admin' || to.name === 'review') && account.enabled && !account.user) return { name: 'account', query: { next: to.fullPath } }
   return true
+})
+
+// Back from Google / Apple / Facebook or an emailed sign-in link: open the page that asked for the sign-in
+// (lib/returnTo.ts), for example the Friends tab of the league.
+watch(() => account.user?.id, (id) => {
+  if (!id || account.recovering) return
+  const next = takeReturn()
+  if (next && router.currentRoute.value.fullPath !== next) void router.replace(next)
 })

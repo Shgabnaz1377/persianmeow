@@ -15,6 +15,8 @@ import { trackOf } from '@/content/tracks/index.ts'
 import { MILESTONE_FISH, boostLeft, cleanCount, cleanReason, isMilestone, monthKey, type Reason } from './motivation.ts'
 export type { Reason } from './motivation.ts'
 import { cleanMistakes, type Mistakes } from './mistakes.ts'
+import { cleanAboutMe, freshAboutMe, type AboutMe } from './aboutMe.ts'
+import { cleanCanSelf, type CanSelf } from './canDo.ts'
 
 export interface Settings {
   mode: ScriptMode
@@ -80,6 +82,10 @@ export interface Progress {
   gold: Record<string, true>
   /** Recent mistakes for the "Your mistakes" round (lib/mistakes.ts). Older saves get {}. */
   mistakes: Mistakes
+  /** "Talk about yourself": the learner's own choices (lib/aboutMe.ts). Older saves get a blank one. */
+  me: AboutMe
+  /** Can-do statements the learner ticked ("I can do this") themselves (lib/canDo.ts). Older saves get {}. */
+  canSelf: CanSelf
   settings: Settings
 }
 
@@ -121,7 +127,7 @@ export function freshProgress(): Progress {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
     days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(), saveBonus: false,
     fishGot: 0, fishSpent: 0, boostUntil: 0, lostStreak: 0, lostDay: 0, monthQuests: {},
-    gold: {}, mistakes: {},
+    gold: {}, mistakes: {}, me: freshAboutMe(), canSelf: {},
     settings: {
       mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto', wordVoice: 'm',
       noListenUntil: 0, noSpeakUntil: 0, motivation: true, reason: '',
@@ -171,6 +177,8 @@ export function parseProgress(raw: string | null): Progress {
     p.settings.reason = cleanReason(p.settings.reason)
     p.gold = cleanFlags(p.gold)
     p.mistakes = cleanMistakes(p.mistakes)
+    p.me = cleanAboutMe(p.me)
+    p.canSelf = cleanCanSelf(p.canSelf)
     p.settings.noListenUntil = until(p.settings.noListenUntil)
     p.settings.noSpeakUntil = until(p.settings.noSpeakUntil)
     return p

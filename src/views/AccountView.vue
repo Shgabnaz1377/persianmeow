@@ -14,6 +14,7 @@ import { APP } from '@/app.ts'
 import { LANGS, t } from '@/i18n/index.ts'
 import { P } from '@/lib/store.ts'
 import { friends, loadMyCode, setVisible } from '@/lib/friends.ts'
+import { rememberReturn } from '@/lib/returnTo.ts'
 
 const route = useRoute()
 
@@ -60,6 +61,8 @@ async function startAsGuest() {
 
 async function social(p: Provider) {
   error.value = ''
+  // Google & co. come back to the start page: remember where to go on from there.
+  if (back.value) rememberReturn(back.value)
   busy.value = true
   const r = await signInWith(p)
   busy.value = false
@@ -104,6 +107,7 @@ async function submit() {
     const r = await signIn(email.value, password.value)
     if (r) error.value = r
   } else if (mode.value === 'link') {
+    if (back.value) rememberReturn(back.value)
     const r = await sendSignInLink(email.value)
     if (r) error.value = r
     else notice.value = t('We sent a sign-in link to {email}. Open it on this device and you are in. Check spam too.', { email: email.value.trim() })
@@ -204,7 +208,10 @@ const statusText = computed(() => {
         <p class="eyebrow">{{ t('Signed in') }}</p>
         <div class="who-row">
           <p class="who">{{ account.profile?.name || account.user.email || t('Guest') }}</p>
-          <RouterLink class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
+          <span class="who-links">
+            <RouterLink class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
+            <RouterLink class="chip-btn league-link friends-link" :to="{ name: 'league', query: { tab: 'friends' } }"><AppIcon name="user" />{{ t('Friends') }}</RouterLink>
+          </span>
         </div>
         <p v-if="account.user.anon" class="muted small">{{ t('Guest on this device: not saved to an email yet') }}</p>
         <p v-else-if="account.profile?.name && account.user.email" class="muted small">{{ account.user.email }}</p>
@@ -360,6 +367,8 @@ h1 { font-size: 1.7rem; font-weight: 800 }
 .who-row { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 .league-link { flex: none; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; padding-block: 3px }
 .league-link .ico { color: var(--saffron) }
+.who-links { flex: none; display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end }
+.friends-link .ico { color: var(--lapis) }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
 .gate { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-weight: 600 }
 .tabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 12px; padding: 4px }

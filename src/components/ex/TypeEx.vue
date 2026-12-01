@@ -9,6 +9,8 @@ import { t } from '@/i18n/index.ts'
 const props = defineProps<{ ex: TypeEx; locked: boolean }>()
 const answer = defineModel<string | null>({ default: null })
 const input = ref<HTMLTextAreaElement | null>(null)
+/** The answer is Persian (a dictation, a "Change it" drill or a reply), typed in script or Finglish. */
+const persian = !!(props.ex.dictation || props.ex.answers)
 
 onMounted(() => {
   input.value?.focus()
@@ -19,14 +21,14 @@ onMounted(() => {
 
 <template>
   <PromptBox :prompt="ex.prompt" />
-  <label class="sr-only" for="type-answer">{{ ex.dictation ? t('What you heard, in Persian script or Finglish') : t('Your answer in English') }}</label>
+  <label class="sr-only" for="type-answer">{{ ex.dictation ? t('What you heard, in Persian script or Finglish') : persian ? t('Your answer, in Persian script or Finglish') : t('Your answer in English') }}</label>
   <textarea
     id="type-answer"
     ref="input"
     class="type-in"
     rows="2"
-    :dir="ex.dictation ? 'auto' : undefined"
-    :placeholder="ex.dictation ? t('Type it in Persian or Finglish') : t('Type in English')"
+    :dir="persian ? 'auto' : undefined"
+    :placeholder="persian ? t('Type it in Persian or Finglish') : t('Type in English')"
     autocomplete="off"
     autocapitalize="off"
     spellcheck="false"

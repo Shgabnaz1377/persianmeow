@@ -42,6 +42,14 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "va bene, è buono"?', why: 'Nel parlato -e vuol dire "è" per lui, lei o una cosa (scritto: khub ast).' },
       ],
     },
+    dialogue: [
+      { fa: 'سلام آرش، صبح بخیر!', it: 'Ciao Arash, buongiorno!' },
+      { fa: 'سلام سارا! خوبی؟', it: 'Ciao Sara! Come stai?' },
+      { fa: 'مرسی، خوبم. تو چطوری؟', it: 'Grazie, sto bene. E tu come stai?' },
+      { fa: 'خوبم، خیلی ممنون.', it: 'Sto bene, grazie mille.' },
+      { fa: 'خیلی خوب. خداحافظ!', it: 'Benissimo. Ciao!' },
+      { fa: 'خداحافظ سارا!', it: 'Ciao, Sara!' },
+    ],
   },
 
   // ───────────────────────────── 2. Io e te ─────────────────────────────
@@ -84,7 +92,25 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "Lei è americano?" (forma di cortesia)', why: 'Shomâ vuole sempre -id, anche per una sola persona.' },
         { q: 'Quale vuol dire "loro sono inglesi"?', why: 'Ânhâ, "loro", vuole hastand.' },
       ],
+      transforms: [
+        { from: 'Sei iraniano?', to: 'Lei è iraniano?' },
+        { from: 'Di dove sei?', to: "Di dov'è?" },
+        { from: 'Come ti chiami?', to: 'Come si chiama?' },
+        { from: 'Sei americano?', to: 'Lei è americano?' },
+        { from: 'Sei inglese?', to: 'Lei è inglese?' },
+        { from: 'Stai bene?', to: 'Sta bene?' },
+      ],
     },
+    dialogue: [
+      { fa: 'سلام! اسم من آرتمیسه. اسم شما چیه؟', it: 'Ciao! Mi chiamo Artemis. Lei come si chiama?' },
+      { fa: 'سلام. من آریا هستم.', it: 'Ciao. Io sono Aria.' },
+      { fa: 'شما اهل کجا هستید؟', it: "Di dov'è?" },
+      { fa: 'من انگلیسی هستم. شما ایرانی هستید؟', it: 'Sono inglese. Lei è iraniana?' },
+      { fa: 'بله، من ایرانی هستم.', it: 'Sì, sono iraniana.' },
+      { fa: 'اون آمریکاییه؟', it: 'Lei è americana?' },
+      { fa: 'نه، اون انگلیسیه.', it: 'No, è inglese.' },
+      { fa: 'ما انگلیسی هستیم!', it: 'Siamo inglesi!' },
+    ],
   },
 
   // ───────────────────────────── 3. Numeri ─────────────────────────────
@@ -132,6 +158,16 @@ export const IT_A1: CourseTr = {
         { q: 'Come si dice "ho dieci anni"?', why: 'Gli anni si "hanno" (dâram), come in italiano, e sâl resta al singolare.' },
       ],
     },
+    dialogue: [
+      { fa: 'آرشیا، چند سالته؟', it: 'Arshia, quanti anni hai?' },
+      { fa: 'بیست سال دارم. تو چند سالته؟', it: "Ho vent'anni. E tu quanti anni hai?" },
+      { fa: 'من بیست و سه سال دارم.', it: 'Io ho ventitré anni.' },
+      { fa: 'تو چند تا کتاب داری؟', it: 'Quanti libri hai?' },
+      { fa: 'من صد تا کتاب دارم!', it: 'Ho cento libri!' },
+      { fa: 'صد تا؟ من ده تا کتاب دارم.', it: 'Cento? Io ho dieci libri.' },
+      { fa: 'ببخشید، دو تا چای، لطفاً.', it: 'Scusi, due tè, per favore.' },
+      { fa: 'دو تا چای. خیلی خوب.', it: 'Due tè. Benissimo.' },
+    ],
   },
 
   // ───────────────────────────── 4. Famiglia ─────────────────────────────
@@ -175,6 +211,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "la mia famiglia"?', why: 'Prima la cosa, poi il possessore, uniti da -ye; usa man oppure -am, non tutti e due.' },
       ],
     },
+    dialogue: [
+      { fa: 'خانواده‌ی تو بزرگه؟', it: 'La tua famiglia è grande?' },
+      { fa: 'بله، خیلی بزرگه! دو تا برادر و یک خواهر دارم.', it: 'Sì, grandissima! Ho due fratelli e una sorella.' },
+      { fa: 'اسم خواهرت چیه؟', it: 'Come si chiama tua sorella?' },
+      { fa: 'اسمش ساحله.', it: 'Si chiama Sahel.' },
+      { fa: 'پدر و مادرت کجان؟', it: 'Dove sono tuo padre e tua madre?' },
+      { fa: 'پدر و مادرم در رشت هستند.', it: 'Mio padre e mia madre sono a Rasht.' },
+      { fa: 'تو بچه داری؟', it: 'Hai figli?' },
+      { fa: 'نه. برادرم دو تا بچه داره.', it: 'No. Mio fratello ha due figli.' },
+    ],
   },
 
   // ───────────────────────────── 5. Cibo ─────────────────────────────
@@ -217,7 +263,25 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "non voglio"?', why: 'Na- va prima di mi- e diventa ne-, tutto in una parola.' },
         { q: 'Quale vuol dire "Ha del succo?" (forma di cortesia)', why: 'Shomâ, il "Lei" di cortesia, vuole -id.' },
       ],
+      transforms: [
+        { from: 'Voglio il tè.', to: 'Non voglio il tè.' },
+        { from: 'Abbiamo il caffè.', to: 'Non abbiamo il caffè.' },
+        { from: "Ho dell'acqua.", to: 'Non ho acqua.' },
+        { from: 'Vuoi lo zucchero?', to: 'Non vuoi lo zucchero?' },
+        { from: 'Abbiamo il pane.', to: 'Non abbiamo il pane.' },
+        { from: 'Voglio il kebab.', to: 'Non voglio il kebab.' },
+      ],
     },
+    dialogue: [
+      { fa: 'سلام! چی می‌خواین؟', it: 'Buongiorno! Cosa desidera?' },
+      { fa: 'قهوه دارید؟', it: 'Avete del caffè?' },
+      { fa: 'نه، قهوه نداریم. چای داریم.', it: "No, il caffè non ce l'abbiamo. Abbiamo il tè." },
+      { fa: 'یک چای می‌خوام، لطفاً.', it: 'Vorrei un tè, per favore.' },
+      { fa: 'شکر می‌خواین؟', it: 'Vuole lo zucchero?' },
+      { fa: 'نه، مرسی. شکر نمی‌خوام.', it: 'No, grazie. Niente zucchero.' },
+      { fa: 'غذا می‌خواین؟ کباب داریم.', it: 'Vuole mangiare? Abbiamo il kebab.' },
+      { fa: 'بله، گرسنه‌ام! کباب و سالاد، لطفاً.', it: 'Sì, ho fame! Kebab e insalata, per favore.' },
+    ],
   },
 
   // ───────────────────────────── 6. Vita quotidiana ─────────────────────────────
@@ -261,6 +325,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "non vado"?', why: 'La negazione va davanti: nemi- + ram.' },
       ],
     },
+    dialogue: [
+      { fa: 'سارا، جمعه کجا می‌ری؟', it: 'Sara, dove vai venerdì?' },
+      { fa: 'جمعه؟ می‌رم خونه‌ی مادرم.', it: 'Venerdì? Vado da mia madre.' },
+      { fa: 'شنبه کار می‌کنی؟', it: 'Sabato lavori?' },
+      { fa: 'آره، شنبه صبح کار می‌کنم.', it: 'Sì, sabato mattina lavoro.' },
+      { fa: 'صبح چی می‌خوری؟', it: 'Cosa mangi la mattina?' },
+      { fa: 'صبح چای می‌خورم. قهوه نمی‌خورم.', it: 'La mattina bevo il tè. Il caffè non lo bevo.' },
+      { fa: 'شب ساعت چند می‌خوابی؟', it: 'A che ora vai a dormire la sera?' },
+      { fa: 'ساعت ده می‌خوابم.', it: 'Vado a dormire alle dieci.' },
+    ],
   },
 
   // ───────────────────────────── Questo e quello ─────────────────────────────
@@ -304,6 +378,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "questi"?', why: 'In + -hâ = questi; ân + -hâ = quelli.' },
       ],
     },
+    dialogue: [
+      { fa: 'آرشیا، این چیه؟', it: "Arshia, cos'è questo?" },
+      { fa: 'این گوشیه.', it: 'È un telefono.' },
+      { fa: 'گوشی تو؟', it: 'Il tuo telefono?' },
+      { fa: 'نه، گوشی من نیست. گوشی آرشه.', it: 'No, non è il mio telefono. È il telefono di Arash.' },
+      { fa: 'اون چیه؟ کلیده؟', it: "E quello cos'è? Una chiave?" },
+      { fa: 'بله، کلید منه.', it: 'Sì, è la mia chiave.' },
+      { fa: 'این کیف منه؟', it: 'Questa è la mia borsa?' },
+      { fa: 'نه، اون کیف شماست.', it: 'No, la sua borsa è quella.' },
+    ],
   },
 
   // ───────────────────────────── Più di uno: il plurale ─────────────────────────────
@@ -346,7 +430,23 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "quattro amici"?', why: 'Dopo un numero il nome resta al singolare.' },
         { q: 'Come dice ketâbhâ la maggior parte delle persone nel parlato?', why: 'Nel parlato -hâ di solito perde la h: ketâbâ, dustâ.' },
       ],
+      transforms: [
+        { from: "Quest'albero è altissimo.", to: 'Questi alberi sono altissimi.' },
+        { from: 'Il fiore è bellissimo.', to: 'I fiori sono bellissimi.' },
+        { from: "Dov'è il bambino?", to: 'Dove sono i bambini?' },
+        { from: 'Questa casa è grande.', to: 'Queste case sono grandi.' },
+        { from: 'Il mio amico è iraniano.', to: 'I miei amici sono iraniani.' },
+        { from: "Quest'uomo è inglese.", to: 'Questi uomini sono inglesi.' },
+      ],
     },
+    dialogue: [
+      { fa: 'این‌ها دوستان تو هستند؟', it: 'Questi sono i tuoi amici?' },
+      { fa: 'بله، دوستانم هستند.', it: 'Sì, sono i miei amici.' },
+      { fa: 'چند تا دوست داری؟', it: 'Quanti amici hai?' },
+      { fa: 'پنج تا. سه تا ایرانی و دو تا انگلیسی.', it: 'Cinque. Tre iraniani e due inglesi.' },
+      { fa: 'این درخت‌ها خیلی بلند هستند!', it: 'Questi alberi sono altissimi!' },
+      { fa: 'بله، و گل‌ها خیلی قشنگ هستند.', it: 'Sì, e i fiori sono bellissimi.' },
+    ],
   },
 
   // ───────────────────────────── Mio, tuo, loro: le desinenze possessive ─────────────────────────────
@@ -390,6 +490,16 @@ export const IT_A1: CourseTr = {
         { q: 'Come dici "è mio"?', why: 'Mâl-e + il proprietario + -e "è". Mâl-e une = è suo, mâl-e mâst = è nostro.' },
       ],
     },
+    dialogue: [
+      { fa: 'این اتاقته؟', it: 'Questa è la tua stanza?' },
+      { fa: 'آره، اتاقمه.', it: 'Sì, è la mia stanza.' },
+      { fa: 'این دوچرخه مال توئه؟', it: 'Questa bici è tua?' },
+      { fa: 'نه، مال برادرمه.', it: 'No, è di mio fratello.' },
+      { fa: 'پولت کجاست؟', it: 'Dove sono i tuoi soldi?' },
+      { fa: 'پولم توی کیفمه.', it: 'I miei soldi sono nella borsa.' },
+      { fa: 'کیفت کجاست؟', it: "Dov'è la tua borsa?" },
+      { fa: 'توی ماشینمه!', it: 'È nella mia macchina!' },
+    ],
   },
 
   // ───────────────────────────── I colori ─────────────────────────────
@@ -433,6 +543,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "la mia casa bianca"?', why: 'Nome, -ye, colore e la desinenza -am "mio" proprio alla fine.' },
       ],
     },
+    dialogue: [
+      { fa: 'چه رنگی دوست داری؟', it: 'Che colore ti piace?' },
+      { fa: 'من آبی و سبز دوست دارم. تو چی؟', it: 'Mi piacciono il blu e il verde. E a te?' },
+      { fa: 'من صورتی دوست دارم!', it: 'A me piace il rosa!' },
+      { fa: 'کیفت صورتیه!', it: 'La tua borsa è rosa!' },
+      { fa: 'آره! و گوشیم قرمزه.', it: 'Sì! E il mio telefono è rosso.' },
+      { fa: 'کیف سبزم کجاست؟', it: "Dov'è la mia borsa verde?" },
+      { fa: 'این کیف سیاه مال توئه؟', it: 'Questa borsa nera è tua?' },
+      { fa: 'نه، کیف من سبزه!', it: 'No, la mia borsa è verde!' },
+    ],
   },
 
   // ───────────────────────────── Descrivere le persone ─────────────────────────────
@@ -476,6 +596,16 @@ export const IT_A1: CourseTr = {
         { q: 'Qual è la forma parlata di "Nedâ zibâ ast" (Neda è bella)?', why: 'Dopo una vocale ast diventa -st.' },
       ],
     },
+    dialogue: [
+      { fa: 'دوستت چه شکلیه؟', it: "Com'è la tua amica?" },
+      { fa: 'قدبلند و لاغره. موهای بلند داره.', it: 'È alta e magra. Ha i capelli lunghi.' },
+      { fa: 'مهربونه؟', it: 'È gentile?' },
+      { fa: 'آره، خیلی مهربون و باهوشه.', it: 'Sì, gentilissima e intelligente.' },
+      { fa: 'اسمش چیه؟', it: 'Come si chiama?' },
+      { fa: 'اسمش نیکاست.', it: 'Si chiama Nika.' },
+      { fa: 'نیکا؟ جوونه؟', it: 'Nika? È giovane?' },
+      { fa: 'آره، بیست سالشه.', it: "Sì, ha vent'anni." },
+    ],
   },
 
   // ───────────────────────────── Gli animali ─────────────────────────────
@@ -519,6 +649,16 @@ export const IT_A1: CourseTr = {
         { q: 'Come chiedi "c\'è un gatto?"', why: 'Hast con la voce che sale fa la domanda; hasti? vuol dire "sei?".' },
       ],
     },
+    dialogue: [
+      { fa: 'آریا، حیوان دوست داری؟', it: 'Aria, ti piacciono gli animali?' },
+      { fa: 'آره، خیلی! توی خونه‌ی ما یه گربه هست.', it: "Sì, tantissimo! A casa nostra c'è un gatto." },
+      { fa: 'اسمش چیه؟', it: 'Come si chiama?' },
+      { fa: 'اسمش پیشیه!', it: 'Si chiama Pishi!' },
+      { fa: 'پیشی؟ گربه‌ی ایرانیه؟', it: 'Pishi? È un gatto persiano?' },
+      { fa: 'آره! شما سگ دارید؟', it: 'Sì! Lei ha un cane?' },
+      { fa: 'نه، سگ نداریم. توی خونه‌ی ما ماهی هست.', it: 'No, non abbiamo un cane. A casa nostra ci sono dei pesci.' },
+      { fa: 'ماهی؟ پیشی ماهی دوست داره!', it: 'Pesci? A Pishi piace il pesce!' },
+    ],
   },
 
   // ───────────────────────────── A scuola ─────────────────────────────
@@ -562,6 +702,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "Babak non ha il quaderno"?', why: 'Na- va direttamente su dâre: nadâre.' },
       ],
     },
+    dialogue: [
+      { fa: 'ببخشید، خودکار داری؟', it: 'Scusa, hai una penna?' },
+      { fa: 'نه، خودکار ندارم. یه مداد دارم.', it: "No, la penna non ce l'ho. Ho una matita." },
+      { fa: 'مرسی! پاک‌کن داری؟', it: 'Grazie! Hai una gomma?' },
+      { fa: 'ببخشید، پاک‌کن ندارم.', it: "Scusa, la gomma non ce l'ho." },
+      { fa: 'امروز چه کلاسی داریم؟', it: 'Che lezione abbiamo oggi?' },
+      { fa: 'امروز ریاضی و تاریخ داریم.', it: 'Oggi abbiamo matematica e storia.' },
+      { fa: 'فردا علوم داریم؟', it: 'Domani abbiamo scienze?' },
+      { fa: 'نه، فردا کلاس نداریم!', it: 'No, domani non abbiamo lezione!' },
+    ],
   },
 
   // ───────────────────────────── Sei verbi chiave al presente ─────────────────────────────
@@ -604,7 +754,25 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "andiamo" (scritto)?', why: 'Mi- + rav + -im. Miraftim usa la radice del passato, e miram è "vado" nel parlato.' },
         { q: 'Qual è la forma parlata di miâyam (vengo)?', why: 'Nel parlato miâyam diventa miâm; miâd è "viene".' },
       ],
+      transforms: [
+        { from: 'Dove vai?', to: 'Dove vai? (parlato)' },
+        { from: 'Quando vieni?', to: 'Quando vieni? (parlato)' },
+        { from: 'Cosa dici?', to: 'Cosa dici? (parlato)' },
+        { from: 'Lei viene domani.', to: 'Lei viene domani. (parlato)' },
+        { from: 'Mangiano il kebab.', to: 'Mangiano il kebab. (parlato)' },
+        { from: 'Non dico niente.', to: 'Non dico niente. (parlato)' },
+      ],
     },
+    dialogue: [
+      { fa: 'کی میای؟', it: 'Quando vieni?' },
+      { fa: 'جمعه میام.', it: 'Vengo venerdì.' },
+      { fa: 'شب‌ها چی کار می‌کنی؟', it: 'Cosa fai la sera?' },
+      { fa: 'فیلم می‌بینم. تو چی؟', it: 'Guardo film. E tu?' },
+      { fa: 'من شب‌ها کار می‌کنم.', it: 'Io la sera lavoro.' },
+      { fa: 'چی می‌گی؟ شب‌ها؟', it: 'Ma dai? La sera?' },
+      { fa: 'آره! صبح می‌خوابم.', it: 'Sì! La mattina dormo.' },
+      { fa: 'جمعه ظهر میام!', it: 'Vengo venerdì a mezzogiorno!' },
+    ],
   },
 
   // ───────────────────────────── Persiano parlato e scritto ─────────────────────────────
@@ -647,7 +815,25 @@ export const IT_A1: CourseTr = {
         { q: 'Come si dice di solito "ketâb râ" (il libro, come oggetto) nel parlato?', why: 'Dopo una consonante râ diventa -o. Ketâbâ vuol dire "libri", ketâbe "è un libro".' },
         { q: 'Qual è la forma parlata di "ânhâ dar khâne hastand" (sono a casa)?', why: 'Ânhâ → unâ, khâne → khune, hastand → -an; dar "in" cade.' },
       ],
+      transforms: [
+        { from: 'Voglio il tè.', to: 'Voglio il tè. (parlato)' },
+        { from: 'Sono a casa.', to: 'Sono a casa. (parlato)' },
+        { from: 'Voglio il libro.', to: 'Voglio il libro. (parlato)' },
+        { from: 'Voglio il pane. (parlato)', to: 'Voglio il pane.' },
+        { from: 'Vado a casa. (parlato)', to: 'Vado a casa.' },
+        { from: 'Voglio quel libro. (parlato)', to: 'Voglio quel libro.' },
+      ],
     },
+    dialogue: [
+      { fa: 'ونوس، کجا می‌ری؟', it: 'Venus, dove vai?' },
+      { fa: 'می‌رم خونه.', it: 'Vado a casa.' },
+      { fa: 'اون کتابو می‌خوای؟', it: 'Lo vuoi quel libro?' },
+      { fa: 'آره، اون کتابو می‌خوام!', it: 'Sì, lo voglio quel libro!' },
+      { fa: 'آرش و آرتمیس کجان؟', it: 'Dove sono Arash e Artemis?' },
+      { fa: 'اونا خونه‌ان.', it: 'Sono a casa.' },
+      { fa: 'فردا می‌ری دانشگاه؟', it: "Domani vai all'università?" },
+      { fa: 'آره، فردا می‌رم دانشگاه.', it: "Sì, domani vado all'università." },
+    ],
   },
 
   // ───────────────────────────── Fare domande ─────────────────────────────
@@ -690,7 +876,25 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "dov\'è Leila?"', why: 'La parola interrogativa sta dove va la risposta, subito prima del verbo.' },
         { q: 'Quale parola può aprire una domanda sì/no scritta?', why: 'Âyâ trasforma una frase scritta in una domanda sì/no.' },
       ],
+      transforms: [
+        { from: 'Mi chiamo Sara.', to: 'Come ti chiami?' },
+        { from: "Ho vent'anni.", to: 'Quanti anni hai?' },
+        { from: "Sono dell'Iran.", to: 'Di dove sei?' },
+        { from: 'Mia sorella è qui.', to: "Dov'è tua sorella?" },
+        { from: 'Questo è un libro.', to: "Cos'è questo?" },
+        { from: 'Quel signore è mio padre.', to: 'Chi è quel signore?' },
+      ],
     },
+    dialogue: [
+      { fa: 'اون آقا کیه؟', it: 'Chi è quel signore?' },
+      { fa: 'اون معلم منه.', it: 'È il mio insegnante.' },
+      { fa: 'معلم چی؟', it: 'Insegnante di cosa?' },
+      { fa: 'معلم انگلیسی.', it: 'Di inglese.' },
+      { fa: 'چرا انگلیسی یاد می‌گیری؟', it: "Perché impari l'inglese?" },
+      { fa: 'چون دوستم انگلیسیه.', it: 'Perché la mia amica è inglese.' },
+      { fa: 'کلاست کجاست؟', it: "Dov'è la tua lezione?" },
+      { fa: 'توی مدرسه‌ی ما.', it: 'Nella nostra scuola.' },
+    ],
   },
 
   // ───────────────────────────── Paesi e lingue ─────────────────────────────
@@ -734,6 +938,15 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "parli persiano?"', why: 'Lingua + harf zadan, "parlare".' },
       ],
     },
+    dialogue: [
+      { fa: 'ببخشید، شما اهل کجایید؟', it: "Scusi, lei di dov'è?" },
+      { fa: 'من از ایتالیا هستم.', it: "Sono dell'Italia." },
+      { fa: 'ایتالیایی هستید؟ فارسی بلدید؟', it: 'È italiana? Sa il persiano?' },
+      { fa: 'یه کم فارسی بلدم.', it: "So un po' di persiano." },
+      { fa: 'انگلیسی حرف می‌زنید؟', it: 'Parla inglese?' },
+      { fa: 'بله، انگلیسی و یه کم فرانسوی. شما آلمانی بلدید؟', it: "Sì, inglese e un po' di francese. Lei sa il tedesco?" },
+      { fa: 'نه! من فارسی و انگلیسی حرف می‌زنم.', it: 'No! Io parlo persiano e inglese.' },
+    ],
   },
 
   // ───────────────────────────── I mestieri ─────────────────────────────
@@ -777,6 +990,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale coppia vuol dire "sia … sia"?', why: 'Yâ … yâ è "o … o", na … na "né … né".' },
       ],
     },
+    dialogue: [
+      { fa: 'شغل شما چیه؟', it: 'Lei che lavoro fa?' },
+      { fa: 'من دکترم. شما چی؟', it: 'Sono medico. E lei?' },
+      { fa: 'من دانشجو هستم.', it: 'Sono uno studente universitario.' },
+      { fa: 'کار هم می‌کنید؟', it: 'Lavora anche?' },
+      { fa: 'بله، من هم دانشجو هستم هم آشپز.', it: 'Sì, sono sia studente sia cuoco.' },
+      { fa: 'آشپز؟ چه خوب!', it: 'Cuoco? Che bello!' },
+      { fa: 'شوهرتون هم دکتره؟', it: 'Anche suo marito è medico?' },
+      { fa: 'نه، شوهرم مهندسه.', it: 'No, mio marito è ingegnere.' },
+    ],
   },
 
   // ───────────────────────────── Dire l'ora ─────────────────────────────
@@ -820,6 +1043,16 @@ export const IT_A1: CourseTr = {
         { q: 'Come chiedi "che ore sono?"', why: 'Sâ\'at chande? Chand sâlete? chiede l\'età; sâ\'at kojâst? è "dov\'è l\'orologio?".' },
       ],
     },
+    dialogue: [
+      { fa: 'ببخشید، ساعت چنده؟', it: 'Scusa, che ore sono?' },
+      { fa: 'ساعت هفت و نیمه.', it: 'Sono le sette e mezza.' },
+      { fa: 'هفت و نیم؟ کلاس ساعت هشت شروع می‌شه!', it: 'Le sette e mezza? La lezione comincia alle otto!' },
+      { fa: 'نه، کلاس ساعت هشت و ربع شروع می‌شه.', it: 'No, la lezione comincia alle otto e un quarto.' },
+      { fa: 'الان می‌رم!', it: 'Vado subito!' },
+      { fa: 'آرش! دیر کردی!', it: 'Arash! Sei in ritardo!' },
+      { fa: 'ببخشید! الان ساعت چنده؟', it: 'Scusa! Che ore sono adesso?' },
+      { fa: 'ساعت هشت و نیمه!', it: 'Sono le otto e mezza!' },
+    ],
   },
 
   // ───────────────────────────── Mesi, date e compleanni ─────────────────────────────
@@ -863,6 +1096,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "secondo"?', why: 'Do "due" diventa dovvom "secondo".' },
       ],
     },
+    dialogue: [
+      { fa: 'رویا، تولدت کیه؟', it: 'Roya, quando è il tuo compleanno?' },
+      { fa: 'تولد من دهم مهره.', it: 'Il mio compleanno è il dieci di Mehr.' },
+      { fa: 'دهم مهر؟ امروز چندمه؟', it: 'Il dieci di Mehr? Quanti ne abbiamo oggi?' },
+      { fa: 'امروز نهم مهره!', it: 'Oggi è il nove di Mehr!' },
+      { fa: 'فردا تولدته!', it: 'Domani è il tuo compleanno!' },
+      { fa: 'آره! تولد تو کیه؟', it: "Sì! Il tuo quand'è?" },
+      { fa: 'تولد من اول فروردینه، روز نوروز!', it: 'Il mio compleanno è il primo di Farvardin, il giorno di Nowruz!' },
+      { fa: 'چه خوب!', it: 'Che bello!' },
+    ],
   },
 
   // ───────────────────────────── Il corpo ─────────────────────────────
@@ -907,6 +1150,16 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "le fa male il dente"?', why: '-esh è "suo"; il soggetto è il dente, quindi il verbo è mikone.' },
       ],
     },
+    dialogue: [
+      { fa: 'سلام. کجاتون درد می‌کنه؟', it: 'Buongiorno. Dove le fa male?' },
+      { fa: 'سلام خانم دکتر. سرم درد می‌کنه.', it: 'Buongiorno, dottoressa. Mi fa male la testa.' },
+      { fa: 'گلوتون هم درد می‌کنه؟', it: 'Le fa male anche la gola?' },
+      { fa: 'بله، گلوم خیلی درد می‌کنه.', it: 'Sì, la gola mi fa molto male.' },
+      { fa: 'شکمتون چی؟', it: 'E la pancia?' },
+      { fa: 'نه، شکمم درد نمی‌کنه.', it: 'No, la pancia non mi fa male.' },
+      { fa: 'کمرتون؟', it: 'E la schiena?' },
+      { fa: 'نه. دندونم درد می‌کنه!', it: 'No. Mi fa male un dente!' },
+    ],
   },
 
   // ───────────────────────────── I vestiti ─────────────────────────────
@@ -950,6 +1203,16 @@ export const IT_A1: CourseTr = {
         { q: 'Come dici "ho addosso una camicia bianca" (adesso, nel parlato)?', why: '"Ho messo" descrive quello che indossi adesso.' },
       ],
     },
+    dialogue: [
+      { fa: 'امشب چی می‌پوشی؟', it: 'Cosa ti metti stasera?' },
+      { fa: 'یه دامن سیاه و یه ژاکت قرمز. تو چی؟', it: 'Una gonna nera e un cardigan rosso. E tu?' },
+      { fa: 'من یه پیرهن آبی می‌پوشم.', it: 'Io mi metto un vestito blu.' },
+      { fa: 'کفشای سفیدت کجان؟', it: 'Dove sono le tue scarpe bianche?' },
+      { fa: 'کفشام؟ اینجان!', it: 'Le mie scarpe? Sono qui!' },
+      { fa: 'روسری سبزت خیلی قشنگه!', it: 'Il tuo foulard verde è bellissimo!' },
+      { fa: 'مرسی! عینکم کجاست؟', it: 'Grazie! Dove sono i miei occhiali?' },
+      { fa: 'عینکت توی کیفته!', it: 'I tuoi occhiali sono nella tua borsa!' },
+    ],
   },
 
   // ───────────────────────────── Giochi e passatempi ─────────────────────────────
@@ -993,5 +1256,15 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "Sara non nuota"?', why: 'La negazione va sulla parte verbale: nemikone.' },
       ],
     },
+    dialogue: [
+      { fa: 'سرگرمی تو چیه؟', it: 'Qual è il tuo hobby?' },
+      { fa: 'من گیتار می‌زنم. موسیقی خیلی دوست دارم.', it: 'Suono la chitarra. Mi piace tanto la musica.' },
+      { fa: 'فوتبال هم بازی می‌کنی؟', it: 'Giochi anche a calcio?' },
+      { fa: 'نه، فوتبال دوست ندارم. تو چی؟', it: 'No, il calcio non mi piace. E tu?' },
+      { fa: 'من نقاشی می‌کنم و شنا می‌کنم.', it: 'Io dipingo e nuoto.' },
+      { fa: 'تخته‌نرد بازی کردن بلدی؟', it: 'Sai giocare a backgammon?' },
+      { fa: 'آره! جمعه‌ها با پدربزرگم تخته‌نرد بازی می‌کنم.', it: 'Sì! Il venerdì gioco a backgammon con mio nonno.' },
+      { fa: 'من هم بلدم! جمعه بازی می‌کنیم؟', it: "Anch'io lo so fare! Giochiamo venerdì?" },
+    ],
   },
 }

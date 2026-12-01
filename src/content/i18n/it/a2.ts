@@ -637,6 +637,14 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "Non abbiamo mangiato"?', why: 'Il passato negativo è na- + radice del passato + desinenza: nakhordim. nemikhorim è presente.' },
         { q: 'Quale vuol dire "hanno visto"?', why: 'did + -and = didand. didim è "abbiamo visto", did è "ha visto".' },
       ],
+      transforms: [
+        { from: 'Vado al parco.', to: 'Sono andato al parco.' },
+        { from: 'Lei guarda il film.', to: 'Lei ha visto il film.' },
+        { from: 'Mangiamo il kebab.', to: 'Abbiamo mangiato il kebab.' },
+        { from: 'Sono a casa.', to: 'Ero a casa.' },
+        { from: 'Comprano il pane.', to: 'Hanno comprato il pane.' },
+        { from: 'Quando vieni?', to: 'Quando sei arrivato?' },
+      ],
     },
     dialogue: [
       { fa: 'سلام صبا! آخر هفته چی کار کردی؟', it: 'Ciao Saba! Che cosa hai fatto nel fine settimana?' },
@@ -689,6 +697,14 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "Dov\'eri?"', why: 'budi è "eri". hasti è il presente e budam vuol dire "ero".' },
         { q: 'Quale vuol dire "Non ho dimenticato"?', why: 'Nei verbi composti na- va sulla parte verbale: farâmush nakardam. nemikonam è presente.' },
         { q: 'Quale vuol dire "Quando sono arrivati?"', why: 'resid + -and = residand. miresand è presente e residid è "siete arrivati".' },
+      ],
+      transforms: [
+        { from: 'Ieri ero a casa.', to: 'Ieri non ero a casa.' },
+        { from: 'Ho visto il film.', to: 'Non ho visto il film.' },
+        { from: 'Ho spedito la lettera.', to: 'Non ho spedito la lettera.' },
+        { from: 'Ho perso la chiave.', to: 'Non ho perso la chiave.' },
+        { from: 'Abbiamo pranzato.', to: 'Non abbiamo pranzato.' },
+        { from: 'Nel fine settimana sono andato al lavoro.', to: 'Nel fine settimana non sono andato al lavoro.' },
       ],
     },
     dialogue: [

@@ -1379,6 +1379,14 @@ export const A2: Unit[] = [
           why: 'did + -and = didand. didim is "we saw", did is "he/she saw".',
         },
       ],
+      transforms: [
+        { kind: 'past', from: { fa: 'به پارک می‌روم.', tr: 'be pârk miravam.', en: "I'm going to the park." }, to: { fa: 'به پارک رفتم.', tr: 'be pârk raftam.', en: 'I went to the park.' }, alt: [{ fa: 'من به پارک رفتم.', tr: 'man be pârk raftam.' }] },
+        { kind: 'past', from: { fa: 'او فیلم را می‌بیند.', tr: 'u film râ mibinad.', en: 'She is watching the film.' }, to: { fa: 'او فیلم را دید.', tr: 'u film râ did.', en: 'She watched the film.' } },
+        { kind: 'past', from: { fa: 'ما کباب می‌خوریم.', tr: 'mâ kabâb mikhorim.', en: 'We eat kebab.' }, to: { fa: 'ما کباب خوردیم.', tr: 'mâ kabâb khordim.', en: 'We ate kebab.' }, alt: [{ fa: 'کباب خوردیم.', tr: 'kabâb khordim.' }] },
+        { kind: 'past', from: { fa: 'من خانه هستم.', tr: 'man khâne hastam.', en: "I'm at home." }, to: { fa: 'من خانه بودم.', tr: 'man khâne budam.', en: 'I was at home.' }, alt: [{ fa: 'خانه بودم.', tr: 'khâne budam.' }] },
+        { kind: 'past', from: { fa: 'آن‌ها نان می‌خرند.', tr: 'ânhâ nân mikharand.', en: 'They buy bread.' }, to: { fa: 'آن‌ها نان خریدند.', tr: 'ânhâ nân kharidand.', en: 'They bought bread.' } },
+        { kind: 'past', from: { fa: 'تو کی می‌آیی؟', tr: 'to key miâyi?', en: 'When are you coming?' }, to: { fa: 'تو کی آمدی؟', tr: 'to key âmadi?', en: 'When did you come?' }, alt: [{ fa: 'کی آمدی؟', tr: 'key âmadi?' }] },
+      ],
     },
     dialogue: [
       { who: 'Ali', fa: 'سلام صبا! آخر هفته چی کار کردی؟', tr: 'salâm Sabâ! âkhar-e hafte chi kâr kardi?', en: 'Hi Saba! What did you do at the weekend?' },
@@ -1493,6 +1501,14 @@ export const A2: Unit[] = [
           answer: 0,
           why: 'resid + -and = residand. miresand is present, and residid is "you (plural) arrived".',
         },
+      ],
+      transforms: [
+        { kind: 'negative', from: { fa: 'دیروز خانه بودم.', tr: 'diruz khâne budam.', en: 'I was at home yesterday.' }, to: { fa: 'دیروز خانه نبودم.', tr: 'diruz khâne nabudam.', en: "I wasn't at home yesterday." } },
+        { kind: 'negative', from: { fa: 'فیلم را دیدم.', tr: 'film râ didam.', en: 'I saw the film.' }, to: { fa: 'فیلم را ندیدم.', tr: 'film râ nadidam.', en: "I didn't see the film." } },
+        { kind: 'negative', from: { fa: 'نامه را فرستادم.', tr: 'nâme râ ferestâdam.', en: 'I sent the letter.' }, to: { fa: 'نامه را نفرستادم.', tr: 'nâme râ naferestâdam.', en: "I didn't send the letter." } },
+        { kind: 'negative', from: { fa: 'کلیدم را گم کردم.', tr: 'kelidam râ gom kardam.', en: 'I lost my key.' }, to: { fa: 'کلیدم را گم نکردم.', tr: 'kelidam râ gom nakardam.', en: "I didn't lose my key." } },
+        { kind: 'negative', from: { fa: 'ناهار خوردیم.', tr: 'nâhâr khordim.', en: 'We had lunch.' }, to: { fa: 'ناهار نخوردیم.', tr: 'nâhâr nakhordim.', en: "We didn't have lunch." } },
+        { kind: 'negative', from: { fa: 'آخر هفته سر کار رفتم.', tr: 'âkhar-e hafte sar-e kâr raftam.', en: 'I went to work at the weekend.' }, to: { fa: 'آخر هفته سر کار نرفتم.', tr: 'âkhar-e hafte sar-e kâr naraftam.', en: "I didn't go to work at the weekend." } },
       ],
     },
     dialogue: [

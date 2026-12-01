@@ -55,6 +55,37 @@ export interface GrammarPoint {
   examples: Phrase[]
   /** 3 quick checks: pick the right Persian form. */
   checks: GrammarCheck[]
+  /**
+   * "Change it" drills (src/lib/drills.ts): about 6 sentences the learner knows, each with the same sentence
+   * changed one way (to the past, negative, polite…). The learner types the changed sentence in script or Finglish.
+   */
+  transforms?: Transform[]
+}
+
+/** What a "Change it" drill asks for. */
+export type TransformKind = 'past' | 'negative' | 'question' | 'spoken' | 'written' | 'polite' | 'plural' | 'passive'
+
+export interface Transform {
+  kind: TransformKind
+  /** The sentence as given. For 'question' it is the answer, and `to` is the question it answers. */
+  from: Phrase
+  /** The changed sentence: the model answer, recorded and played back. */
+  to: Phrase
+  /** Other right answers (script and Finglish), e.g. without the pronoun or in the everyday form. */
+  alt?: { fa: string; tr: string }[]
+}
+
+/**
+ * Call and response (ta'ârof): someone says something, the learner gives the polite answer.
+ * Every line is said by a cast member in their own voice.
+ */
+export interface CallResponse {
+  call: DialogueLine
+  reply: DialogueLine
+  /** 2 replies that are real Persian but wrong here (too blunt, a real "no", the answer to something else). */
+  wrong: Phrase[]
+  /** Why the reply is the right one, shown after answering. */
+  note: string
 }
 
 export interface GrammarCheck {
@@ -106,8 +137,10 @@ export interface Unit {
   /** 5 sentences that use the unit's words and grammar. */
   sentences: Sentence[]
   grammar: GrammarPoint
-  /** A2 and up: a short dialogue of 6–10 lines. */
+  /** A short dialogue of 6–10 lines: every unit from A2 on, and PersianMeow's A1 units. */
   dialogue?: DialogueLine[]
+  /** Ta'ârof call and response: the unit gets a "Call and response" lesson (src/lib/drills.ts). */
+  calls?: CallResponse[]
   /** B1 and up: a reading passage. */
   reading?: Reading
 }

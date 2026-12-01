@@ -225,6 +225,14 @@ export const COUPLES: Unit[] = [
           why: "khâle is the mother's sister; amme is the father's sister and amu the father's brother.",
         },
       ],
+      transforms: [
+        { kind: 'polite', from: { fa: 'تو خوبی؟', tr: 'to khubi?', en: 'Are you OK?' }, to: { fa: 'شما خوبید؟', tr: 'shomâ khubid?', en: 'Are you well?' }, alt: [{ fa: 'شما خوبین؟', tr: 'shomâ khubin?' }, { fa: 'خوبید؟', tr: 'khubid?' }] },
+        { kind: 'polite', from: { fa: 'حالت چطوره؟', tr: 'hâlet chetore?', en: 'How are you?' }, to: { fa: 'حالتون چطوره؟', tr: 'hâletun chetore?', en: 'How are you?' }, alt: [{ fa: 'حال شما چطوره؟', tr: 'hâl-e shomâ chetore?' }] },
+        { kind: 'polite', from: { fa: 'چای می‌خوای؟', tr: 'chây mikhây?', en: 'Do you want some tea?' }, to: { fa: 'چای می‌خواید؟', tr: 'chây mikhâid?', en: 'Would you like some tea?' }, alt: [{ fa: 'چای می‌خواین؟', tr: 'chây mikhâin?' }] },
+        { kind: 'polite', from: { fa: 'تو کی می‌ری؟', tr: 'to key miri?', en: 'When are you leaving?' }, to: { fa: 'شما کی می‌رید؟', tr: 'shomâ key mirid?', en: 'When are you leaving?' }, alt: [{ fa: 'شما کی می‌رین؟', tr: 'shomâ key mirin?' }, { fa: 'کی می‌رید؟', tr: 'key mirid?' }] },
+        { kind: 'polite', from: { fa: 'بیا تو!', tr: 'biyâ tu!', en: 'Come in!' }, to: { fa: 'بفرمایید تو!', tr: 'befarmâyid tu!', en: 'Please come in!' }, alt: [{ fa: 'بیایید تو!', tr: 'biyâyid tu!' }] },
+        { kind: 'polite', from: { fa: 'اسمت چیه؟', tr: 'esmet chiye?', en: "What's your name?" }, to: { fa: 'اسمتون چیه؟', tr: 'esmetun chiye?', en: "What's your name?" }, alt: [{ fa: 'اسم شما چیه؟', tr: 'esm-e shomâ chiye?' }] },
+      ],
     },
     dialogue: [
       { who: 'Leila', fa: 'ونوس جان، چای می‌خوای؟', tr: 'Venus jân, chây mikhây?', en: 'Venus dear, would you like some tea?' },

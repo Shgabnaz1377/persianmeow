@@ -12,6 +12,7 @@ import { dialogueVoices, type VoiceId } from '@/content/speakers.ts'
 import { castMember } from '@/content/cast.ts'
 import { sentenceSpeaker } from '@/content/sentenceSpeakers.ts'
 import { pictureFor } from '@/content/pictures.ts'
+import { callsLesson, gradeAnyPersian, transformExercises } from './drills.ts'
 
 /** Something shown on screen: Persian with transliteration, English, or both. */
 export interface Shown {
@@ -107,6 +108,10 @@ export interface TypeEx {
   srs?: string
   /** Listen and type: the answer is the Persian itself, typed in script or Finglish. */
   dictation?: { fa: string; tr: string }
+  /** "Change it" and call and response: the answer is Persian (script or Finglish), any one of these. */
+  answers?: { fa: string; tr: string }[]
+  /** "Change it": the sentence as given, so typing it back unchanged never passes as a typo. */
+  unchanged?: { fa: string; tr: string }
   item?: string
 }
 
@@ -153,7 +158,8 @@ export function grade(ex: Ex, answer: Answer): Grade {
       return { ok: answer === 'done' || (typeof answer === 'string' && gradeSpoken(answer, ex.accepted)) }
     case 'type': {
       const typed = typeof answer === 'string' ? answer : ''
-      const r = ex.dictation ? gradeDictation(typed, ex.dictation.fa, ex.dictation.tr) : gradeTyped(typed, ex.accepted)
+      const r = ex.dictation ? gradeDictation(typed, ex.dictation.fa, ex.dictation.tr)
+        : ex.answers ? gradeAnyPersian(typed, ex.answers, ex.unchanged) : gradeTyped(typed, ex.accepted)
       return r.typo ? { ok: true, note: t('Watch the spelling: “{w}”.', { w: r.typo }) } : { ok: r.ok }
     }
     case 'build': {
@@ -437,6 +443,8 @@ export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
       return dialogueLesson(u, o)
     case 'reading':
       return readingLesson(u)
+    case 'calls':
+      return callsLesson(u)
   }
 }
 
@@ -471,7 +479,7 @@ function grammarLesson(u: Unit): Ex[] {
   }))
   const pool: Phrase[] = [...g.examples, ...u.sentences]
   const examples = g.examples.map((e) => sentenceMeaning(e, pool, undefined, u.id))
-  return [{ kind: 'card', title: g.title, html: g.body, examples: g.examples, unitId: u.id }, ...shuffle([...checks, ...examples])]
+  return [{ kind: 'card', title: g.title, html: g.body, examples: g.examples, unitId: u.id }, ...shuffle<Ex>([...checks, ...examples, ...transformExercises(u)])]
 }
 
 function sentencesLesson(u: Unit, o: LessonOptions): Ex[] {

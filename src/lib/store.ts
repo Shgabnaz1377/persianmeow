@@ -356,9 +356,10 @@ export function setPaused(what: Pause, on: boolean, now = Date.now()) {
 
 /* ---------- Unlocking ---------- */
 
-export const unitDone = (u: Unit) => lessonsOf(u).every((l) => P.done[l.key])
+// Extra lessons (added after a unit was published) are not needed to finish it: saved progress stays valid.
+export const unitDone = (u: Unit) => lessonsOf(u).every((l) => l.extra || P.done[l.key])
 export const unitProgress = (u: Unit) => {
-  const ls = lessonsOf(u)
+  const ls = lessonsOf(u).filter((l) => !l.extra || P.done[l.key])
   return ls.filter((l) => P.done[l.key]).length / ls.length
 }
 
@@ -388,9 +389,14 @@ export function lessonUnlocked(u: Unit, key: string): boolean {
 
 /** The next lesson to do: first unlocked, unfinished lesson in course order. */
 export function nextLesson(): { unit: Unit; key: string; name: string } | null {
-  for (const lv of LEVELS) for (const u of lv.units) {
+  const path = LEVELS.flatMap((lv) => lv.units)
+  for (const [i, u] of path.entries()) {
     if (!unitUnlocked(u)) continue
-    for (const l of lessonsOf(u)) if (!P.done[l.key] && lessonUnlocked(u, l.key)) return { unit: u, key: l.key, name: l.name }
+    // An extra lesson is suggested only to someone who has not yet moved on past its unit.
+    const movedOn = () => path.slice(i + 1).some((x) => lessonsOf(x).some((l) => P.done[l.key]))
+    for (const l of lessonsOf(u)) {
+      if (!P.done[l.key] && lessonUnlocked(u, l.key) && !(l.extra && movedOn())) return { unit: u, key: l.key, name: l.name }
+    }
   }
   return null
 }

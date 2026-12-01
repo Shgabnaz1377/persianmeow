@@ -471,6 +471,86 @@ export const CULTURE: Unit[] = [
       { who: 'Artemis', fa: 'چایی می\u200cخوری؟ تعارف نکنیا!', tr: "châyi mikhori? ta'ârof nakoniyâ!", en: "Will you have some tea? And don't be shy!" },
       { who: 'Venus', fa: 'آره، مرسی! سه بار نپرسیدی، ولی می\u200cخورم!', tr: 'âre, mersi! se bâr naporsidi, vali mikhoram!', en: "Yes, thanks! You didn't ask three times, but I'll have some!" },
     ],
+    calls: [
+      {
+        call: { who: 'Leila', fa: 'بفرمایید چای.', tr: 'befarmâyid chây.', en: 'Have some tea, please.' },
+        reply: { who: 'Aria', fa: 'ممنون، زحمت نکشید.', tr: 'mamnun, zahmat nakeshid.', en: "Thank you, please don't go to any trouble." },
+        wrong: [{ fa: 'آره، بده!', tr: 'âre, bede!', en: 'Yeah, give it here!' }, { fa: 'نه، چای دوست ندارم.', tr: 'na, chây dust nadâram.', en: "No, I don't like tea." }],
+        note: 'The first offer gets a polite refusal. "Give it here!" sounds greedy, and "I don\'t like tea" is a real no.',
+      },
+      {
+        call: { who: 'Leila', fa: 'تعارف نکنید، تازه دم کردم.', tr: "ta'ârof nakonid, tâze dam kardam.", en: "Don't be shy, I've just made it." },
+        reply: { who: 'Aria', fa: 'چشم، دستتون درد نکنه.', tr: 'cheshm, dastetun dard nakone.', en: 'All right, thank you so much.' },
+        wrong: [{ fa: 'نه، گفتم که نمی‌خوام!', tr: 'na, goftam ke nemikhâm!', en: "No, I said I don't want any!" }, { fa: 'خسته نباشید.', tr: 'khaste nabâshid.', en: 'Thanks for your hard work.' }],
+        note: 'When the host insists, accept with thanks: cheshm "gladly", dastetun dard nakone "thank you for the trouble".',
+      },
+      {
+        call: { who: 'Aria', fa: 'دستتون درد نکنه.', tr: 'dastetun dard nakone.', en: 'Thank you so much.' },
+        reply: { who: 'Leila', fa: 'سرتون درد نکنه.', tr: 'saretun dard nakone.', en: "You're welcome." },
+        wrong: [{ fa: 'عافیت باشه.', tr: 'âfiyat bâshe.', en: 'Hope you enjoyed your bath.' }, { fa: 'عیدتون مبارک!', tr: 'eydetun mobârak!', en: 'Happy Nowruz!' }],
+        note: '"May your hand not hurt" is answered "may your head not hurt": saretun dard nakone. To a friend: saret dard nakone.',
+      },
+      {
+        call: { who: 'Aria', fa: 'خسته نباشید.', tr: 'khaste nabâshid.', en: 'Thanks for your hard work.' },
+        reply: { who: 'Sasan', fa: 'سلامت باشید.', tr: 'salâmat bâshid.', en: 'Thank you, be well.' },
+        wrong: [{ fa: 'نوش جان.', tr: 'nush-e jân.', en: 'Enjoy your meal.' }, { fa: 'نه، خسته نیستم.', tr: 'na, khaste nistam.', en: "No, I'm not tired." }],
+        note: 'khaste nabâshid "may you not be tired" thanks someone for their work. The answer is salâmat bâshid "may you be healthy", not a report on how tired you are.',
+      },
+      {
+        call: { who: 'Sasan', fa: 'قابلی نداره.', tr: 'ghâbeli nadâre.', en: "It's nothing, be my guest." },
+        reply: { who: 'Aria', fa: 'صاحبش قابل داره. بفرمایید.', tr: 'sâhebesh ghâbel dâre. befarmâyid.', en: "You're too kind. Here you are." },
+        wrong: [{ fa: 'مرسی! پس خداحافظ.', tr: 'mersi! pas khodâhâfez.', en: 'Thanks! Bye, then.' }, { fa: 'چرا؟ گرونه؟', tr: 'cherâ? gerune?', en: 'Why? Is it expensive?' }],
+        note: 'A driver\'s ghâbeli nadâre is ta\'ârof. Answer sâhebesh ghâbel dâre "its owner is worthy", and pay. Walking off without paying is the classic mistake.',
+      },
+      {
+        call: { who: 'Leila', fa: 'بفرمایید تو.', tr: 'befarmâyid tu.', en: 'Please come in.' },
+        reply: { who: 'Aria', fa: 'خواهش می‌کنم، اول شما.', tr: 'khâhesh mikonam, avval shomâ.', en: 'Please, after you.' },
+        wrong: [{ fa: 'نه، نمیام.', tr: 'na, nemiâm.', en: "No, I'm not coming." }, { fa: 'سرتون درد نکنه.', tr: 'saretun dard nakone.', en: "You're welcome." }],
+        note: 'At a door everyone says avval shomâ "you first". After a round or two the guest goes in.',
+      },
+      {
+        call: { who: 'Aria', fa: 'ببخشید، پشتم به شماست.', tr: 'bebakhshid, poshtam be shomâst.', en: 'Sorry, my back is to you.' },
+        reply: { who: 'Leila', fa: 'خواهش می‌کنم، گل پشت و رو نداره.', tr: 'khâhesh mikonam, gol posht-o ru nadâre.', en: 'Not at all, a flower has no back or front.' },
+        wrong: [{ fa: 'آره، برگرد!', tr: 'âre, bargard!', en: 'Yes, turn around!' }, { fa: 'نوش جان.', tr: 'nush-e jân.', en: 'Enjoy your meal.' }],
+        note: 'Sitting with your back to someone needs a "sorry". The kind answer, gol posht-o ru nadâre, says you are lovely from every side.',
+      },
+      {
+        call: { who: 'Leila', fa: 'قابل شما رو نداره.', tr: 'ghâbel-e shomâ ro nadâre.', en: "It's not worthy of you." },
+        reply: { who: 'Aria', fa: 'اختیار دارید، خیلی قشنگه! دستتون درد نکنه.', tr: 'ekhtiyâr dârid, kheyli ghashange! dastetun dard nakone.', en: "Don't say that, it's lovely! Thank you so much." },
+        wrong: [{ fa: 'آره، ارزونه.', tr: 'âre, arzune.', en: "Yes, it's cheap." }, { fa: 'نه، نمی‌خوام.', tr: 'na, nemikhâm.', en: "No, I don't want it." }],
+        note: 'A gift comes with "it\'s not worthy of you". Answer ekhtiyâr dârid "don\'t say that", praise it and thank them. Agreeing is the one thing you must not do.',
+      },
+      {
+        call: { who: 'Aria', fa: 'خیلی خوشمزه بود!', tr: 'kheyli khoshmaze bud!', en: 'That was delicious!' },
+        reply: { who: 'Leila', fa: 'نوش جان!', tr: 'nush-e jân!', en: 'Enjoy, my pleasure!' },
+        wrong: [{ fa: 'خسته نباشید.', tr: 'khaste nabâshid.', en: 'Thanks for your hard work.' }, { fa: 'عافیت باشه.', tr: 'âfiyat bâshe.', en: 'Hope you enjoyed your bath.' }],
+        note: 'nush-e jân "may it nourish your soul" answers any praise of the food or thanks for a meal.',
+      },
+      {
+        call: { who: 'Leila', fa: 'چه لباس قشنگی!', tr: 'che lebâs-e ghashangi!', en: 'What a lovely outfit!' },
+        reply: { who: 'Aria', fa: 'چشماتون قشنگ می‌بینه.', tr: 'cheshmâtun ghashang mibine.', en: 'Your eyes see beautifully.' },
+        wrong: [{ fa: 'آره، می‌دونم.', tr: 'âre, midunam.', en: 'Yes, I know.' }, { fa: 'سرتون درد نکنه.', tr: 'saretun dard nakone.', en: "You're welcome." }],
+        note: 'Answer a compliment by giving it back: cheshmâtun ghashang mibine, "your eyes see beautifully". "Yes, I know" sounds vain.',
+      },
+      {
+        call: { who: 'Aria', fa: 'ببخشید، مزاحم شدیم.', tr: 'bebakhshid, mozâhem shodim.', en: 'Sorry to have bothered you.' },
+        reply: { who: 'Leila', fa: 'خواهش می‌کنم، مراحمید.', tr: 'khâhesh mikonam, marâhemid.', en: 'Not at all, it was a pleasure.' },
+        wrong: [{ fa: 'آره، خیلی زحمت کشیدم.', tr: 'âre, kheyli zahmat keshidam.', en: 'Yes, I went to a lot of trouble.' }, { fa: 'نوش جان.', tr: 'nush-e jân.', en: 'Enjoy your meal.' }],
+        note: 'mozâhem "a bother" and marâhem "a kindness" sound alike on purpose: the host turns the apology into a compliment.',
+      },
+      {
+        call: { who: 'Leila', fa: 'شام بمونید!', tr: 'shâm bemunid!', en: 'Stay for dinner!' },
+        reply: { who: 'Aria', fa: 'ممنون، مزاحم نمی‌شم.', tr: 'mamnun, mozâhem nemisham.', en: "Thank you, I don't want to impose." },
+        wrong: [{ fa: 'باشه! شام چی داریم؟', tr: 'bâshe! shâm chi dârim?', en: "OK! What's for dinner?" }, { fa: 'عیدتون مبارک!', tr: 'eydetun mobârak!', en: 'Happy Nowruz!' }],
+        note: 'Turn the first invitation down politely. If the host asks again and again, it is real, and you can stay.',
+      },
+      {
+        call: { who: 'Leila', fa: 'عیدتون مبارک!', tr: 'eydetun mobârak!', en: 'Happy Nowruz!' },
+        reply: { who: 'Aria', fa: 'عید شما هم مبارک!', tr: 'eyd-e shomâ ham mobârak!', en: 'Happy Nowruz to you too!' },
+        wrong: [{ fa: 'تولدت مبارک!', tr: 'tavallodet mobârak!', en: 'Happy birthday!' }, { fa: 'خسته نباشید.', tr: 'khaste nabâshid.', en: 'Thanks for your hard work.' }],
+        note: 'Wishes come straight back with ham "too": eyd-e shomâ ham mobârak.',
+      },
+    ],
   },
 
   // ───────────────────────────── 5. Yalda ─────────────────────────────

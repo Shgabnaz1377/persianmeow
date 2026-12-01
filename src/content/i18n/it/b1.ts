@@ -1260,6 +1260,14 @@ export const IT_B1: CourseTr = {
         { q: "Qual è la forma parlata di «آن خانه بزرگ است»?", why: "Ân → un, khâne → khune, e ast dopo consonante → -e: un khune bozorge." },
         { q: "Qual è la forma parlata di «می‌گویند» \"dicono\"?", why: "Miguyand si accorcia in migan: il tema diventa g- e -and diventa -an." },
       ],
+      transforms: [
+        { from: 'Voglio questo libro.', to: 'Voglio questo libro. (parlato)' },
+        { from: 'La loro casa è grandissima.', to: 'La loro casa è grandissima. (parlato)' },
+        { from: 'Cosa dice quel signore?', to: 'Cosa dice quel signore? (parlato)' },
+        { from: 'Domani andiamo al mercato. (parlato)', to: 'Domani andiamo al mercato.' },
+        { from: 'Non abbiamo pane. (parlato)', to: 'Non abbiamo pane.' },
+        { from: 'Non lo sanno. (parlato)', to: 'Non lo sanno.' },
+      ],
     },
     dialogue: [
       { fa: "سلام، کجایی؟", it: "Ciao, dove sei?" },

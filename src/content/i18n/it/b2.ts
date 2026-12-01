@@ -40,6 +40,14 @@ export const IT_B2: CourseTr = {
         { q: 'Quale significa "La stanza viene pulita ogni giorno"?', why: 'tamiz kardan → tamiz shodan: kardan viene sostituito, non resta come participio.' },
         { q: 'Quale significa "Gli alberi sono stati abbattuti"?', why: 'ghat\' kardan → ghat\' shodan; al passato prossimo: shode-and.' },
       ],
+      transforms: [
+        { from: "Gli operai hanno costruito questa casa cent'anni fa.", to: "Questa casa è stata costruita cent'anni fa." },
+        { from: 'Il comune raccoglie i rifiuti ogni settimana.', to: 'I rifiuti vengono raccolti ogni settimana.' },
+        { from: 'Abbiamo spedito le lettere.', to: 'Le lettere sono state spedite.' },
+        { from: 'Dobbiamo riciclare queste bottiglie.', to: 'Queste bottiglie devono essere riciclate.' },
+        { from: 'Ogni anno tagliano gli alberi del bosco.', to: 'Ogni anno gli alberi del bosco vengono tagliati.' },
+        { from: "La fabbrica ha inquinato l'acqua del fiume.", to: "L'acqua del fiume è stata inquinata." },
+      ],
     },
     dialogue: [
       { fa: 'ساسان، دیدی شهرداری سطل\u200cهای بازیافت گذاشته؟', it: 'Sasan, hai visto che il comune ha messo i cassonetti per la differenziata?' },
@@ -127,6 +135,14 @@ export const IT_B2: CourseTr = {
         { q: 'Qual è la forma parlata di «می\u200cخواهد» ("vuole")?', why: 'khâh si accorcia in khâ e, dopo â, la desinenza -ad diventa solo -d: mikhâd. mikhâm significa "voglio".' },
         { q: 'Qual è la forma parlata di «آن کتاب گران است»?', why: 'Cambiano tutte e tre le parole: ân → un, gerân → gerun, ast → -e. Non mescolare i due registri.' },
         { q: 'Qual è la forma parlata di «آن\u200cها فردا می\u200cروند»?', why: 'rav → r e -and → -an: miran. mire significa "lui/lei va".' },
+      ],
+      transforms: [
+        { from: 'Ali va a casa. (parlato)', to: 'Ali va a casa.' },
+        { from: 'Questo è pane. (parlato)', to: 'Questo è pane.' },
+        { from: 'Ho portato i libri. (parlato)', to: 'Ho portato i libri.' },
+        { from: 'Dicono che non vengono. (parlato)', to: 'Dicono che non vengono.' },
+        { from: "Vuole andare all'università. (parlato)", to: "Vuole andare all'università." },
+        { from: 'Non posso venire. (parlato)', to: 'Non posso venire.' },
       ],
     },
     dialogue: [
@@ -1187,6 +1203,14 @@ export const IT_B2: CourseTr = {
         { q: 'In una riunione vuoi dire con umiltà "ho detto…". Che cosa usi?', why: 'arz kardan è il verbo umile per sé stessi; farmudan si usa solo per gli altri.' },
         { q: 'Il tuo direttore ha appena parlato. Quale significa con cortesia "Come diceva lei…"?', why: 'farmudan innalza la persona con cui parli: farmudid.' },
         { q: 'Qual è il modo più morbido per esprimere disaccordo?', why: 'Una domanda negativa con fekr nemikonid ke… permette all\'altro di non perdere la faccia.' },
+      ],
+      transforms: [
+        { from: 'Ho detto che domani non ci sono.', to: 'Mi permettevo di dire che domani non ci sono.' },
+        { from: 'Come ha detto, dovremmo cominciare prima.', to: 'Come lei ha giustamente detto, dovremmo cominciare prima.' },
+        { from: 'Cosa ha detto?', to: 'Prego, cosa diceva? (cortese)' },
+        { from: 'Dico solo una cosa.', to: 'Mi permetto di dire solo una cosa.' },
+        { from: 'Lei ha detto che la riunione è alle dieci.', to: 'Lei ha detto che la riunione è alle dieci. (cortese)' },
+        { from: 'Quando è arrivato?', to: 'Quando è arrivato? (cortese)' },
       ],
     },
     dialogue: [

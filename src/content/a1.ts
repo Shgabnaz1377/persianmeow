@@ -69,6 +69,14 @@ export const A1: Unit[] = [
         { q: 'Which means "It\'s good"?', options: ['خوبیم', 'خوبم', 'خوبه'], optionsTr: ['khubim', 'khubam', 'khube'], answer: 2, why: 'In speech -e means "is" for he, she or it (written: khub ast).' },
       ],
     },
+    dialogue: [
+      { who: 'Sara', fa: 'سلام آرش، صبح بخیر!', tr: 'salâm Ârash, sobh bekheyr!', en: 'Hi Arash, good morning!' },
+      { who: 'Arash', fa: 'سلام سارا! خوبی؟', tr: 'salâm Sârâ! khubi?', en: 'Hi Sara! How are you?' },
+      { who: 'Sara', fa: 'مرسی، خوبم. تو چطوری؟', tr: 'mersi, khubam. to chetori?', en: "Thanks, I'm fine. How about you?" },
+      { who: 'Arash', fa: 'خوبم، خیلی ممنون.', tr: 'khubam, kheyli mamnun.', en: "I'm fine, thank you very much." },
+      { who: 'Sara', fa: 'خیلی خوب. خداحافظ!', tr: 'kheyli khub. khodâhâfez!', en: 'Very good. Goodbye!' },
+      { who: 'Arash', fa: 'خداحافظ سارا!', tr: 'khodâhâfez Sârâ!', en: 'Bye, Sara!' },
+    ],
   },
 
   // ───────────────────────────── 2. Me and you ─────────────────────────────
@@ -137,7 +145,25 @@ export const A1: Unit[] = [
         { q: 'Which means "Are you (formal) American?"', options: ['شما آمریکایی هستی؟', 'شما آمریکایی هستید؟', 'شما آمریکایی هستیم؟'], optionsTr: ['shomâ âmrikâyi hasti?', 'shomâ âmrikâyi hastid?', 'shomâ âmrikâyi hastim?'], answer: 1, why: 'Shomâ always takes -id, even for one person.' },
         { q: 'Which means "They are English"?', options: ['آن‌ها انگلیسی است', 'آن‌ها انگلیسی هستی', 'آن‌ها انگلیسی هستند'], optionsTr: ['ânhâ engelisi ast', 'ânhâ engelisi hasti', 'ânhâ engelisi hastand'], answer: 2, why: 'Ânhâ, "they", takes hastand.' },
       ],
+      transforms: [
+        { kind: 'polite', from: { fa: 'تو ایرانی هستی؟', tr: 'to irâni hasti?', en: 'Are you Iranian?' }, to: { fa: 'شما ایرانی هستید؟', tr: 'shomâ irâni hastid?', en: 'Are you Iranian?' }, alt: [{ fa: 'ایرانی هستید؟', tr: 'irâni hastid?' }] },
+        { kind: 'polite', from: { fa: 'تو اهل کجا هستی؟', tr: 'to ahl-e kojâ hasti?', en: 'Where are you from?' }, to: { fa: 'شما اهل کجا هستید؟', tr: 'shomâ ahl-e kojâ hastid?', en: 'Where are you from?' }, alt: [{ fa: 'اهل کجا هستید؟', tr: 'ahl-e kojâ hastid?' }] },
+        { kind: 'polite', from: { fa: 'اسمت چیه؟', tr: 'esmet chiye?', en: "What's your name?" }, to: { fa: 'اسم شما چیه؟', tr: 'esm-e shomâ chiye?', en: "What's your name?" }, alt: [{ fa: 'اسمتون چیه؟', tr: 'esmetun chiye?' }] },
+        { kind: 'polite', from: { fa: 'تو آمریکایی هستی؟', tr: 'to âmrikâyi hasti?', en: 'Are you American?' }, to: { fa: 'شما آمریکایی هستید؟', tr: 'shomâ âmrikâyi hastid?', en: 'Are you American?' }, alt: [{ fa: 'آمریکایی هستید؟', tr: 'âmrikâyi hastid?' }] },
+        { kind: 'polite', from: { fa: 'تو انگلیسی هستی؟', tr: 'to engelisi hasti?', en: 'Are you English?' }, to: { fa: 'شما انگلیسی هستید؟', tr: 'shomâ engelisi hastid?', en: 'Are you English?' }, alt: [{ fa: 'انگلیسی هستید؟', tr: 'engelisi hastid?' }] },
+        { kind: 'polite', from: { fa: 'خوبی؟', tr: 'khubi?', en: 'Are you well?' }, to: { fa: 'خوبید؟', tr: 'khubid?', en: 'Are you well?' }, alt: [{ fa: 'شما خوبید؟', tr: 'shomâ khubid?' }, { fa: 'خوبین؟', tr: 'khubin?' }] },
+      ],
     },
+    dialogue: [
+      { who: 'Artemis', fa: 'سلام! اسم من آرتمیسه. اسم شما چیه؟', tr: 'salâm! esm-e man Ârtemise. esm-e shomâ chiye?', en: "Hello! My name is Artemis. What's your name?" },
+      { who: 'Aria', fa: 'سلام. من آریا هستم.', tr: 'salâm. man Âriyâ hastam.', en: "Hello. I'm Aria." },
+      { who: 'Artemis', fa: 'شما اهل کجا هستید؟', tr: 'shomâ ahl-e kojâ hastid?', en: 'Where are you from?' },
+      { who: 'Aria', fa: 'من انگلیسی هستم. شما ایرانی هستید؟', tr: 'man engelisi hastam. shomâ irâni hastid?', en: "I'm English. Are you Iranian?" },
+      { who: 'Artemis', fa: 'بله، من ایرانی هستم.', tr: 'bale, man irâni hastam.', en: "Yes, I'm Iranian." },
+      { who: 'Aria', fa: 'اون آمریکاییه؟', tr: 'un âmrikâyiye?', en: 'Is she American?' },
+      { who: 'Artemis', fa: 'نه، اون انگلیسیه.', tr: 'na, un engelisiye.', en: "No, she's English." },
+      { who: 'Aria', fa: 'ما انگلیسی هستیم!', tr: 'mâ engelisi hastim!', en: "We're English!" },
+    ],
   },
 
   // ───────────────────────────── 3. This and that ─────────────────────────────
@@ -210,6 +236,16 @@ export const A1: Unit[] = [
         { q: 'Which means "these"?', options: ['این', 'آن‌ها', 'این‌ها'], optionsTr: ['in', 'ânhâ', 'inhâ'], answer: 2, why: 'In + -hâ = these; ân + -hâ = those.' },
       ],
     },
+    dialogue: [
+      { who: 'Ziba', fa: 'آرشیا، این چیه؟', tr: 'Ârshiyâ, in chiye?', en: "Arshia, what's this?" },
+      { who: 'Arshia', fa: 'این گوشیه.', tr: 'in gushiye.', en: "It's a phone." },
+      { who: 'Ziba', fa: 'گوشی تو؟', tr: 'gushi-ye to?', en: 'Your phone?' },
+      { who: 'Arshia', fa: 'نه، گوشی من نیست. گوشی آرشه.', tr: 'na, gushi-ye man nist. gushi-ye Ârashe.', en: "No, it isn't my phone. It's Arash's phone." },
+      { who: 'Ziba', fa: 'اون چیه؟ کلیده؟', tr: 'un chiye? kelide?', en: "What's that? A key?" },
+      { who: 'Arshia', fa: 'بله، کلید منه.', tr: 'bale, kelid-e mane.', en: "Yes, it's my key." },
+      { who: 'Ziba', fa: 'این کیف منه؟', tr: 'in kif-e mane?', en: 'Is this my bag?' },
+      { who: 'Arshia', fa: 'نه، اون کیف شماست.', tr: 'na, un kif-e shomâst.', en: "No, that one's your bag." },
+    ],
   },
 
   // ───────────────────────────── 4. Numbers ─────────────────────────────
@@ -281,6 +317,16 @@ export const A1: Unit[] = [
         { q: 'How do you say "I am ten years old"?', options: ['من ده سال هستم', 'من ده سال‌ها دارم', 'من ده سال دارم'], optionsTr: ['man dah sâl hastam', 'man dah sâlhâ dâram', 'man dah sâl dâram'], answer: 2, why: 'Persian "has" years (dâram), and sâl stays singular.' },
       ],
     },
+    dialogue: [
+      { who: 'Hasti', fa: 'آرشیا، چند سالته؟', tr: 'Ârshiyâ, chand sâlete?', en: 'Arshia, how old are you?' },
+      { who: 'Arshia', fa: 'بیست سال دارم. تو چند سالته؟', tr: 'bist sâl dâram. to chand sâlete?', en: "I'm twenty. How old are you?" },
+      { who: 'Hasti', fa: 'من بیست و سه سال دارم.', tr: 'man bist-o se sâl dâram.', en: "I'm twenty-three." },
+      { who: 'Arshia', fa: 'تو چند تا کتاب داری؟', tr: 'to chand tâ ketâb dâri?', en: 'How many books do you have?' },
+      { who: 'Hasti', fa: 'من صد تا کتاب دارم!', tr: 'man sad tâ ketâb dâram!', en: 'I have a hundred books!' },
+      { who: 'Arshia', fa: 'صد تا؟ من ده تا کتاب دارم.', tr: 'sad tâ? man dah tâ ketâb dâram.', en: 'A hundred? I have ten books.' },
+      { who: 'Arshia', fa: 'ببخشید، دو تا چای، لطفاً.', tr: 'bebakhshid, do tâ chây, lotfan.', en: 'Excuse me, two teas, please.' },
+      { who: 'Sasan', fa: 'دو تا چای. خیلی خوب.', tr: 'do tâ chây. kheyli khub.', en: 'Two teas. Very good.' },
+    ],
   },
 
   // ───────────────────────────── 5. Plurals ─────────────────────────────
@@ -350,7 +396,23 @@ export const A1: Unit[] = [
         { q: 'Which means "four friends"?', options: ['چهار دوست', 'چهار دوست‌ها', 'دوستان چهار'], optionsTr: ['chahâr dust', 'chahâr dusthâ', 'dustân-e chahâr'], answer: 0, why: 'After a number the noun stays singular.' },
         { q: 'How do most people say ketâbhâ in everyday speech?', options: ['کتابی', 'کتابان', 'کتابا'], optionsTr: ['ketâbi', 'ketâbân', 'ketâbâ'], answer: 2, why: 'In speech -hâ usually loses its h: ketâbâ, dustâ.' },
       ],
+      transforms: [
+        { kind: 'plural', from: { fa: 'این درخت خیلی بلند است.', tr: 'in derakht kheyli boland ast.', en: 'This tree is very tall.' }, to: { fa: 'این درخت‌ها خیلی بلند هستند.', tr: 'in derakhthâ kheyli boland hastand.', en: 'These trees are very tall.' } },
+        { kind: 'plural', from: { fa: 'گل خیلی قشنگ است.', tr: 'gol kheyli ghashang ast.', en: 'The flower is very beautiful.' }, to: { fa: 'گل‌ها خیلی قشنگ هستند.', tr: 'golhâ kheyli ghashang hastand.', en: 'The flowers are very beautiful.' } },
+        { kind: 'plural', from: { fa: 'بچه کجاست؟', tr: 'bachche kojâst?', en: 'Where is the child?' }, to: { fa: 'بچه‌ها کجا هستند؟', tr: 'bachchehâ kojâ hastand?', en: 'Where are the children?' }, alt: [{ fa: 'بچه‌ها کجان؟', tr: 'bachchehâ kojân?' }] },
+        { kind: 'plural', from: { fa: 'این خانه بزرگ است.', tr: 'in khâne bozorg ast.', en: 'This house is big.' }, to: { fa: 'این خانه‌ها بزرگ هستند.', tr: 'in khânehâ bozorg hastand.', en: 'These houses are big.' } },
+        { kind: 'plural', from: { fa: 'دوستم ایرانی است.', tr: 'dustam irâni ast.', en: 'My friend is Iranian.' }, to: { fa: 'دوستانم ایرانی هستند.', tr: 'dustânam irâni hastand.', en: 'My friends are Iranian.' }, alt: [{ fa: 'دوست‌هایم ایرانی هستند.', tr: 'dusthâyam irâni hastand.' }] },
+        { kind: 'plural', from: { fa: 'این مرد انگلیسی است.', tr: 'in mard engelisi ast.', en: 'This man is English.' }, to: { fa: 'این مردها انگلیسی هستند.', tr: 'in mardhâ engelisi hastand.', en: 'These men are English.' }, alt: [{ fa: 'این مردان انگلیسی هستند.', tr: 'in mardân engelisi hastand.' }] },
+      ],
     },
+    dialogue: [
+      { who: 'Babak', fa: 'این‌ها دوستان تو هستند؟', tr: 'inhâ dustân-e to hastand?', en: 'Are these your friends?' },
+      { who: 'Artemis', fa: 'بله، دوستانم هستند.', tr: 'bale, dustânam hastand.', en: "Yes, they're my friends." },
+      { who: 'Babak', fa: 'چند تا دوست داری؟', tr: 'chand tâ dust dâri?', en: 'How many friends do you have?' },
+      { who: 'Artemis', fa: 'پنج تا. سه تا ایرانی و دو تا انگلیسی.', tr: 'panj tâ. se tâ irâni va do tâ engelisi.', en: 'Five. Three Iranians and two English.' },
+      { who: 'Babak', fa: 'این درخت‌ها خیلی بلند هستند!', tr: 'in derakhthâ kheyli boland hastand!', en: 'These trees are very tall!' },
+      { who: 'Artemis', fa: 'بله، و گل‌ها خیلی قشنگ هستند.', tr: 'bale, va golhâ kheyli ghashang hastand.', en: 'Yes, and the flowers are very pretty.' },
+    ],
   },
 
   // ───────────────────────────── 6. Family ─────────────────────────────
@@ -423,6 +485,16 @@ export const A1: Unit[] = [
         { q: 'Which means "my family"?', options: ['من خانواده', 'خانواده‌ی من', 'خانواده‌ام من'], optionsTr: ['man khânevâde', 'khânevâde-ye man', 'khânevâde-am man'], answer: 1, why: 'Thing first, owner second, joined by -ye; use either man or -am, not both.' },
       ],
     },
+    dialogue: [
+      { who: 'Venus', fa: 'خانواده‌ی تو بزرگه؟', tr: 'khânevâde-ye to bozorge?', en: 'Is your family big?' },
+      { who: 'Darya', fa: 'بله، خیلی بزرگه! دو تا برادر و یک خواهر دارم.', tr: 'bale, kheyli bozorge! do tâ barâdar va yek khâhar dâram.', en: 'Yes, very big! I have two brothers and a sister.' },
+      { who: 'Venus', fa: 'اسم خواهرت چیه؟', tr: 'esm-e khâharet chiye?', en: "What's your sister's name?" },
+      { who: 'Darya', fa: 'اسمش ساحله.', tr: 'esmesh Sâhele.', en: 'Her name is Sahel.' },
+      { who: 'Venus', fa: 'پدر و مادرت کجان؟', tr: 'pedar-o mâdaret kojân?', en: 'Where are your mother and father?' },
+      { who: 'Darya', fa: 'پدر و مادرم در رشت هستند.', tr: 'pedar-o mâdaram dar Rasht hastand.', en: 'My father and mother are in Rasht.' },
+      { who: 'Venus', fa: 'تو بچه داری؟', tr: 'to bachche dâri?', en: 'Do you have children?' },
+      { who: 'Darya', fa: 'نه. برادرم دو تا بچه داره.', tr: 'na. barâdaram do tâ bachche dâre.', en: 'No. My brother has two children.' },
+    ],
   },
 
   // ───────────────────────────── 7. My, your, his ─────────────────────────────
@@ -491,6 +563,16 @@ export const A1: Unit[] = [
         { q: 'How do you say "It\'s mine"?', options: ['مال اونه', 'مال ماست', 'مال منه'], optionsTr: ['mâl-e une', 'mâl-e mâst', 'mâl-e mane'], answer: 2, why: 'Mâl-e + the owner + -e "is". Mâl-e une = it\'s his/hers, mâl-e mâst = it\'s ours.' },
       ],
     },
+    dialogue: [
+      { who: 'Sasan', fa: 'این اتاقته؟', tr: 'in otâghete?', en: 'Is this your room?' },
+      { who: 'Arash', fa: 'آره، اتاقمه.', tr: 'âre, otâghame.', en: "Yes, it's my room." },
+      { who: 'Sasan', fa: 'این دوچرخه مال توئه؟', tr: 'in docharkhe mâl-e toe?', en: 'Is this bike yours?' },
+      { who: 'Arash', fa: 'نه، مال برادرمه.', tr: 'na, mâl-e barâdarame.', en: "No, it's my brother's." },
+      { who: 'Sasan', fa: 'پولت کجاست؟', tr: 'pulet kojâst?', en: "Where's your money?" },
+      { who: 'Arash', fa: 'پولم توی کیفمه.', tr: 'pulam tu-ye kifame.', en: 'My money is in my bag.' },
+      { who: 'Sasan', fa: 'کیفت کجاست؟', tr: 'kifet kojâst?', en: "Where's your bag?" },
+      { who: 'Arash', fa: 'توی ماشینمه!', tr: 'tu-ye mâshiname!', en: "It's in my car!" },
+    ],
   },
 
   // ───────────────────────────── 8. Colours ─────────────────────────────
@@ -560,6 +642,16 @@ export const A1: Unit[] = [
         { q: 'Which means "my white house"?', options: ['سفید خانه‌ی من', 'خانه‌ام سفید', 'خانه‌ی سفیدم'], optionsTr: ['sefid khâne-ye man', 'khâne-am sefid', 'khâne-ye sefidam'], answer: 2, why: 'Noun, -ye, colour, and the ending -am for "my" at the very end.' },
       ],
     },
+    dialogue: [
+      { who: 'Tara', fa: 'چه رنگی دوست داری؟', tr: 'che rangi dust dâri?', en: 'What colour do you like?' },
+      { who: 'Sheyda', fa: 'من آبی و سبز دوست دارم. تو چی؟', tr: 'man âbi va sabz dust dâram. to chi?', en: 'I like blue and green. What about you?' },
+      { who: 'Tara', fa: 'من صورتی دوست دارم!', tr: 'man surati dust dâram!', en: 'I like pink!' },
+      { who: 'Sheyda', fa: 'کیفت صورتیه!', tr: 'kifet suratiye!', en: 'Your bag is pink!' },
+      { who: 'Tara', fa: 'آره! و گوشیم قرمزه.', tr: 'âre! va gushim ghermeze.', en: 'Yes! And my phone is red.' },
+      { who: 'Sheyda', fa: 'کیف سبزم کجاست؟', tr: 'kif-e sabzam kojâst?', en: "Where's my green bag?" },
+      { who: 'Tara', fa: 'این کیف سیاه مال توئه؟', tr: 'in kif-e siyâh mâl-e toe?', en: 'Is this black bag yours?' },
+      { who: 'Sheyda', fa: 'نه، کیف من سبزه!', tr: 'na, kif-e man sabze!', en: 'No, my bag is green!' },
+    ],
   },
 
   // ───────────────────────────── 9. Describing people ─────────────────────────────
@@ -630,6 +722,16 @@ export const A1: Unit[] = [
         { q: 'Which is the spoken form of "Nedâ zibâ ast" (Neda is beautiful)?', options: ['ندا زیباست', 'ندا زیبام', 'ندا زیبایی'], optionsTr: ['Nedâ zibâst', 'Nedâ zibâm', 'Nedâ zibâyi'], answer: 0, why: 'After a vowel, ast becomes -st.' },
       ],
     },
+    dialogue: [
+      { who: 'Hasti', fa: 'دوستت چه شکلیه؟', tr: 'dustet che shekliye?', en: 'What does your friend look like?' },
+      { who: 'Khorshid', fa: 'قدبلند و لاغره. موهای بلند داره.', tr: 'ghadboland-o lâghare. muhâ-ye boland dâre.', en: 'She is tall and thin. She has long hair.' },
+      { who: 'Hasti', fa: 'مهربونه؟', tr: 'mehrabune?', en: 'Is she kind?' },
+      { who: 'Khorshid', fa: 'آره، خیلی مهربون و باهوشه.', tr: 'âre, kheyli mehrabun-o bâhushe.', en: 'Yes, very kind and clever.' },
+      { who: 'Hasti', fa: 'اسمش چیه؟', tr: 'esmesh chiye?', en: "What's her name?" },
+      { who: 'Khorshid', fa: 'اسمش نیکاست.', tr: 'esmesh Nikâst.', en: 'Her name is Nika.' },
+      { who: 'Hasti', fa: 'نیکا؟ جوونه؟', tr: 'Nikâ? javune?', en: 'Nika? Is she young?' },
+      { who: 'Khorshid', fa: 'آره، بیست سالشه.', tr: 'âre, bist sâleshe.', en: "Yes, she's twenty." },
+    ],
   },
 
   // ───────────────────────────── 10. Food ─────────────────────────────
@@ -699,7 +801,25 @@ export const A1: Unit[] = [
         { q: 'Which means "I don\'t want"?', options: ['نمی‌خوام', 'نه می‌خوام', 'می‌نخوام'], optionsTr: ['nemikhâm', 'na mikhâm', 'minakhâm'], answer: 0, why: 'Na- goes before mi- and becomes ne-, all in one word.' },
         { q: 'Which means "Do you (formal) have juice?"', options: ['آب‌میوه داری؟', 'آب‌میوه دارند؟', 'آب‌میوه دارید؟'], optionsTr: ['âbmive dâri?', 'âbmive dârand?', 'âbmive dârid?'], answer: 2, why: 'Shomâ, the formal "you", takes -id.' },
       ],
+      transforms: [
+        { kind: 'negative', from: { fa: 'من چای می‌خوام.', tr: 'man chây mikhâm.', en: 'I want tea.' }, to: { fa: 'من چای نمی‌خوام.', tr: 'man chây nemikhâm.', en: "I don't want tea." }, alt: [{ fa: 'چای نمی‌خوام.', tr: 'chây nemikhâm.' }] },
+        { kind: 'negative', from: { fa: 'قهوه داریم.', tr: 'ghahve dârim.', en: 'We have coffee.' }, to: { fa: 'قهوه نداریم.', tr: 'ghahve nadârim.', en: "We don't have coffee." } },
+        { kind: 'negative', from: { fa: 'آب دارم.', tr: 'âb dâram.', en: 'I have water.' }, to: { fa: 'آب ندارم.', tr: 'âb nadâram.', en: "I don't have water." } },
+        { kind: 'negative', from: { fa: 'شکر می‌خوای؟', tr: 'shekar mikhây?', en: 'Do you want sugar?' }, to: { fa: 'شکر نمی‌خوای؟', tr: 'shekar nemikhây?', en: "Don't you want sugar?" } },
+        { kind: 'negative', from: { fa: 'نان داریم.', tr: 'nân dârim.', en: 'We have bread.' }, to: { fa: 'نان نداریم.', tr: 'nân nadârim.', en: "We don't have bread." } },
+        { kind: 'negative', from: { fa: 'کباب می‌خوام.', tr: 'kabâb mikhâm.', en: 'I want kebab.' }, to: { fa: 'کباب نمی‌خوام.', tr: 'kabâb nemikhâm.', en: "I don't want kebab." } },
+      ],
     },
+    dialogue: [
+      { who: 'Sasan', fa: 'سلام! چی می‌خواین؟', tr: 'salâm! chi mikhâin?', en: 'Hello! What would you like?' },
+      { who: 'Bahar', fa: 'قهوه دارید؟', tr: 'ghahve dârid?', en: 'Do you have coffee?' },
+      { who: 'Sasan', fa: 'نه، قهوه نداریم. چای داریم.', tr: 'na, ghahve nadârim. chây dârim.', en: "No, we don't have coffee. We have tea." },
+      { who: 'Bahar', fa: 'یک چای می‌خوام، لطفاً.', tr: 'yek chây mikhâm, lotfan.', en: "I'd like a tea, please." },
+      { who: 'Sasan', fa: 'شکر می‌خواین؟', tr: 'shekar mikhâin?', en: 'Would you like sugar?' },
+      { who: 'Bahar', fa: 'نه، مرسی. شکر نمی‌خوام.', tr: 'na, mersi. shekar nemikhâm.', en: "No, thanks. I don't want sugar." },
+      { who: 'Sasan', fa: 'غذا می‌خواین؟ کباب داریم.', tr: 'ghazâ mikhâin? kabâb dârim.', en: 'Would you like food? We have kebab.' },
+      { who: 'Bahar', fa: 'بله، گرسنه‌ام! کباب و سالاد، لطفاً.', tr: 'bale, gorosname! kabâb-o sâlâd, lotfan.', en: "Yes, I'm hungry! Kebab and salad, please." },
+    ],
   },
 
   // ───────────────────────────── 11. Animals ─────────────────────────────
@@ -770,6 +890,16 @@ export const A1: Unit[] = [
         { q: 'How do you ask "Is there a cat?"', options: ['گربه کجاست؟', 'گربه هست؟', 'گربه هستی؟'], optionsTr: ['gorbe kojâst?', 'gorbe hast?', 'gorbe hasti?'], answer: 1, why: 'Hast with a rising voice makes the question; hasti? means "are you?".' },
       ],
     },
+    dialogue: [
+      { who: 'Leila', fa: 'آریا، حیوان دوست داری؟', tr: 'Âriyâ, heyvân dust dâri?', en: 'Aria, do you like animals?' },
+      { who: 'Aria', fa: 'آره، خیلی! توی خونه‌ی ما یه گربه هست.', tr: 'âre, kheyli! tu-ye khune-ye mâ ye gorbe hast.', en: "Yes, a lot! There's a cat in our house." },
+      { who: 'Leila', fa: 'اسمش چیه؟', tr: 'esmesh chiye?', en: "What's his name?" },
+      { who: 'Aria', fa: 'اسمش پیشیه!', tr: 'esmesh Pishiye!', en: 'His name is Pishi!' },
+      { who: 'Leila', fa: 'پیشی؟ گربه‌ی ایرانیه؟', tr: 'Pishi? gorbe-ye irâniye?', en: 'Pishi? Is he a Persian cat?' },
+      { who: 'Aria', fa: 'آره! شما سگ دارید؟', tr: 'âre! shomâ sag dârid?', en: 'Yes! Do you have a dog?' },
+      { who: 'Leila', fa: 'نه، سگ نداریم. توی خونه‌ی ما ماهی هست.', tr: 'na, sag nadârim. tu-ye khune-ye mâ mâhi hast.', en: "No, we don't have a dog. We have fish at home." },
+      { who: 'Aria', fa: 'ماهی؟ پیشی ماهی دوست داره!', tr: 'mâhi? Pishi mâhi dust dâre!', en: 'Fish? Pishi likes fish!' },
+    ],
   },
 
   // ───────────────────────────── 12. School ─────────────────────────────
@@ -840,6 +970,16 @@ export const A1: Unit[] = [
         { q: 'Which means "Babak doesn\'t have a notebook"?', options: ['بابک دفتر نمی‌داره', 'بابک دفتر داره نه', 'بابک دفتر نداره'], optionsTr: ['Bâbak daftar nemidâre', 'Bâbak daftar dâre na', 'Bâbak daftar nadâre'], answer: 2, why: 'Na- goes straight onto dâre: nadâre.' },
       ],
     },
+    dialogue: [
+      { who: 'Yasi', fa: 'ببخشید، خودکار داری؟', tr: 'bebakhshid, khodkâr dâri?', en: 'Sorry, do you have a pen?' },
+      { who: 'Arshia', fa: 'نه، خودکار ندارم. یه مداد دارم.', tr: 'na, khodkâr nadâram. ye medâd dâram.', en: "No, I don't have a pen. I have a pencil." },
+      { who: 'Yasi', fa: 'مرسی! پاک‌کن داری؟', tr: 'mersi! pâkkon dâri?', en: 'Thanks! Do you have an eraser?' },
+      { who: 'Arshia', fa: 'ببخشید، پاک‌کن ندارم.', tr: 'bebakhshid, pâkkon nadâram.', en: "Sorry, I don't have an eraser." },
+      { who: 'Yasi', fa: 'امروز چه کلاسی داریم؟', tr: 'emruz che kelâsi dârim?', en: 'What class do we have today?' },
+      { who: 'Arshia', fa: 'امروز ریاضی و تاریخ داریم.', tr: 'emruz riyâzi va târikh dârim.', en: 'Today we have maths and history.' },
+      { who: 'Yasi', fa: 'فردا علوم داریم؟', tr: 'fardâ olum dârim?', en: 'Do we have science tomorrow?' },
+      { who: 'Arshia', fa: 'نه، فردا کلاس نداریم!', tr: 'na, fardâ kelâs nadârim!', en: "No, we don't have class tomorrow!" },
+    ],
   },
 
   // ───────────────────────────── 13. Daily life ─────────────────────────────
@@ -912,6 +1052,16 @@ export const A1: Unit[] = [
         { q: 'Which means "I don\'t go"?', options: ['نه می‌رم', 'می‌نرم', 'نمی‌رم'], optionsTr: ['na miram', 'minaram', 'nemiram'], answer: 2, why: 'Negation goes in front: nemi- + ram.' },
       ],
     },
+    dialogue: [
+      { who: 'Ali', fa: 'سارا، جمعه کجا می‌ری؟', tr: "Sârâ, jom'e kojâ miri?", en: 'Sara, where are you going on Friday?' },
+      { who: 'Sara', fa: 'جمعه؟ می‌رم خونه‌ی مادرم.', tr: "jom'e? miram khune-ye mâdaram.", en: "On Friday? I'm going to my mother's." },
+      { who: 'Ali', fa: 'شنبه کار می‌کنی؟', tr: 'shanbe kâr mikoni?', en: 'Do you work on Saturday?' },
+      { who: 'Sara', fa: 'آره، شنبه صبح کار می‌کنم.', tr: 'âre, shanbe sobh kâr mikonam.', en: 'Yes, I work on Saturday morning.' },
+      { who: 'Ali', fa: 'صبح چی می‌خوری؟', tr: 'sobh chi mikhori?', en: 'What do you have in the morning?' },
+      { who: 'Sara', fa: 'صبح چای می‌خورم. قهوه نمی‌خورم.', tr: 'sobh chây mikhoram. ghahve nemikhoram.', en: "In the morning I have tea. I don't drink coffee." },
+      { who: 'Ali', fa: 'شب ساعت چند می‌خوابی؟', tr: "shab sâ'at-e chand mikhâbi?", en: 'What time do you go to bed at night?' },
+      { who: 'Sara', fa: 'ساعت ده می‌خوابم.', tr: "sâ'at-e dah mikhâbam.", en: 'I go to bed at ten.' },
+    ],
   },
 
   // ───────────────────────────── 14. Verbs ─────────────────────────────
@@ -982,7 +1132,25 @@ export const A1: Unit[] = [
         { q: 'Which means "we go" (written)?', options: ['می‌رفتیم', 'می‌رم', 'می‌رویم'], optionsTr: ['miraftim', 'miram', 'miravim'], answer: 2, why: 'Mi- + rav + -im. Miraftim uses the past stem, and miram is "I go" in speech.' },
         { q: 'Which is the spoken form of miâyam (I come)?', options: ['میام', 'میاد', 'می‌آمدم'], optionsTr: ['miâm', 'miâd', 'miâmadam'], answer: 0, why: 'In speech miâyam becomes miâm; miâd is "he/she comes".' },
       ],
+      transforms: [
+        { kind: 'spoken', from: { fa: 'کجا می‌روی؟', tr: 'kojâ miravi?', en: 'Where are you going?' }, to: { fa: 'کجا می‌ری؟', tr: 'kojâ miri?', en: 'Where are you going? (spoken)' } },
+        { kind: 'spoken', from: { fa: 'کی می‌آیی؟', tr: 'key miâyi?', en: 'When are you coming?' }, to: { fa: 'کی میای؟', tr: 'key miây?', en: 'When are you coming? (spoken)' } },
+        { kind: 'spoken', from: { fa: 'چه می‌گویی؟', tr: 'che miguyi?', en: 'What are you saying?' }, to: { fa: 'چی می‌گی؟', tr: 'chi migi?', en: 'What are you saying? (spoken)' } },
+        { kind: 'spoken', from: { fa: 'او فردا می‌آید.', tr: 'u fardâ miâyad.', en: 'She is coming tomorrow.' }, to: { fa: 'اون فردا میاد.', tr: 'un fardâ miâd.', en: "She's coming tomorrow. (spoken)" }, alt: [{ fa: 'فردا میاد.', tr: 'fardâ miâd.' }] },
+        { kind: 'spoken', from: { fa: 'آن‌ها کباب می‌خورند.', tr: 'ânhâ kabâb mikhorand.', en: 'They eat kebab.' }, to: { fa: 'اونا کباب می‌خورن.', tr: 'unâ kabâb mikhoran.', en: 'They eat kebab. (spoken)' } },
+        { kind: 'spoken', from: { fa: 'من چیزی نمی‌گویم.', tr: 'man chizi nemiguyam.', en: "I'm not saying anything." }, to: { fa: 'من چیزی نمی‌گم.', tr: 'man chizi nemigam.', en: "I'm not saying anything. (spoken)" }, alt: [{ fa: 'چیزی نمی‌گم.', tr: 'chizi nemigam.' }] },
+      ],
     },
+    dialogue: [
+      { who: 'Dariush', fa: 'کی میای؟', tr: 'key miây?', en: 'When are you coming?' },
+      { who: 'Nika', fa: 'جمعه میام.', tr: "jom'e miâm.", en: "I'm coming on Friday." },
+      { who: 'Dariush', fa: 'شب‌ها چی کار می‌کنی؟', tr: 'shabhâ chi kâr mikoni?', en: 'What do you do in the evenings?' },
+      { who: 'Nika', fa: 'فیلم می‌بینم. تو چی؟', tr: 'film mibinam. to chi?', en: 'I watch films. What about you?' },
+      { who: 'Dariush', fa: 'من شب‌ها کار می‌کنم.', tr: 'man shabhâ kâr mikonam.', en: 'I work in the evenings.' },
+      { who: 'Nika', fa: 'چی می‌گی؟ شب‌ها؟', tr: 'chi migi? shabhâ?', en: 'Really? In the evenings?' },
+      { who: 'Dariush', fa: 'آره! صبح می‌خوابم.', tr: 'âre! sobh mikhâbam.', en: 'Yes! I sleep in the morning.' },
+      { who: 'Nika', fa: 'جمعه ظهر میام!', tr: "jom'e zohr miâm!", en: "I'll come on Friday at noon!" },
+    ],
   },
 
   // ───────────────────────────── 15. Spoken and written ─────────────────────────────
@@ -1054,7 +1222,25 @@ export const A1: Unit[] = [
         { q: 'How do you usually say "ketâb râ" (the book, as object) in speech?', options: ['کتابو', 'کتابا', 'کتابه'], optionsTr: ['ketâbo', 'ketâbâ', 'ketâbe'], answer: 0, why: 'After a consonant râ becomes -o. Ketâbâ means "books", ketâbe "it\'s a book".' },
         { q: 'Which is the spoken form of "ânhâ dar khâne hastand" (they are at home)?', options: ['اون خونه‌ایم', 'اونا خونه‌ام', 'اونا خونه‌ان'], optionsTr: ['un khune-im', 'unâ khune-am', 'unâ khune-an'], answer: 2, why: 'Ânhâ → unâ, khâne → khune, hastand → -an; dar "in" is dropped.' },
       ],
+      transforms: [
+        { kind: 'spoken', from: { fa: 'من چای می‌خواهم.', tr: 'man chây mikhâham.', en: 'I want tea.' }, to: { fa: 'من چای می‌خوام.', tr: 'man chây mikhâm.', en: 'I want tea. (spoken)' }, alt: [{ fa: 'چای می‌خوام.', tr: 'chây mikhâm.' }] },
+        { kind: 'spoken', from: { fa: 'آن‌ها در خانه هستند.', tr: 'ânhâ dar khâne hastand.', en: 'They are at home.' }, to: { fa: 'اونا خونه‌ان.', tr: 'unâ khune-an.', en: "They're at home. (spoken)" }, alt: [{ fa: 'اونا تو خونه‌ان.', tr: 'unâ tu khune-an.' }] },
+        { kind: 'spoken', from: { fa: 'من کتاب را می‌خواهم.', tr: 'man ketâb râ mikhâham.', en: 'I want the book.' }, to: { fa: 'من کتابو می‌خوام.', tr: 'man ketâbo mikhâm.', en: 'I want the book. (spoken)' }, alt: [{ fa: 'من کتاب رو می‌خوام.', tr: 'man ketâb ro mikhâm.' }, { fa: 'کتابو می‌خوام.', tr: 'ketâbo mikhâm.' }] },
+        { kind: 'written', from: { fa: 'نون می‌خوام.', tr: 'nun mikhâm.', en: 'I want bread. (spoken)' }, to: { fa: 'نان می‌خواهم.', tr: 'nân mikhâham.', en: 'I want bread.' }, alt: [{ fa: 'من نان می‌خواهم.', tr: 'man nân mikhâham.' }] },
+        { kind: 'written', from: { fa: 'می‌رم خونه.', tr: 'miram khune.', en: "I'm going home. (spoken)" }, to: { fa: 'به خانه می‌روم.', tr: 'be khâne miravam.', en: "I'm going home." }, alt: [{ fa: 'من به خانه می‌روم.', tr: 'man be khâne miravam.' }] },
+        { kind: 'written', from: { fa: 'اون کتابو می‌خوام.', tr: 'un ketâbo mikhâm.', en: 'I want that book. (spoken)' }, to: { fa: 'آن کتاب را می‌خواهم.', tr: 'ân ketâb râ mikhâham.', en: 'I want that book.' }, alt: [{ fa: 'من آن کتاب را می‌خواهم.', tr: 'man ân ketâb râ mikhâham.' }] },
+      ],
     },
+    dialogue: [
+      { who: 'Sara', fa: 'ونوس، کجا می‌ری؟', tr: 'Venus, kojâ miri?', en: 'Venus, where are you going?' },
+      { who: 'Venus', fa: 'می‌رم خونه.', tr: 'miram khune.', en: "I'm going home." },
+      { who: 'Sara', fa: 'اون کتابو می‌خوای؟', tr: 'un ketâbo mikhây?', en: 'Do you want that book?' },
+      { who: 'Venus', fa: 'آره، اون کتابو می‌خوام!', tr: 'âre, un ketâbo mikhâm!', en: 'Yes, I want that book!' },
+      { who: 'Sara', fa: 'آرش و آرتمیس کجان؟', tr: 'Ârash-o Ârtemis kojân?', en: 'Where are Arash and Artemis?' },
+      { who: 'Venus', fa: 'اونا خونه‌ان.', tr: 'unâ khune-an.', en: "They're at home." },
+      { who: 'Sara', fa: 'فردا می‌ری دانشگاه؟', tr: 'fardâ miri dâneshgâh?', en: 'Are you going to university tomorrow?' },
+      { who: 'Venus', fa: 'آره، فردا می‌رم دانشگاه.', tr: 'âre, fardâ miram dâneshgâh.', en: "Yes, I'm going to university tomorrow." },
+    ],
   },
 
   // ───────────────────────────── 16. Questions ─────────────────────────────
@@ -1124,7 +1310,25 @@ export const A1: Unit[] = [
         { q: 'Which means "Where is Leila?"', options: ['لیلا کجاست؟', 'کجا لیلا است؟', 'لیلا کیه؟'], optionsTr: ['Leylâ kojâst?', 'kojâ Leylâ ast?', 'Leylâ kiye?'], answer: 0, why: 'The question word stays where the answer goes, just before the verb.' },
         { q: 'Which word can begin a written yes/no question?', options: ['کدوم', 'چی', 'آیا'], optionsTr: ['kodum', 'chi', 'âyâ'], answer: 2, why: 'Âyâ turns a written sentence into a yes/no question.' },
       ],
+      transforms: [
+        { kind: 'question', from: { fa: 'اسمم ساراست.', tr: 'esmam Sârâst.', en: 'My name is Sara.' }, to: { fa: 'اسمت چیه؟', tr: 'esmet chiye?', en: "What's your name?" }, alt: [{ fa: 'اسم شما چیه؟', tr: 'esm-e shomâ chiye?' }, { fa: 'اسمتون چیه؟', tr: 'esmetun chiye?' }, { fa: 'اسم تو چیه؟', tr: 'esm-e to chiye?' }] },
+        { kind: 'question', from: { fa: 'من بیست سال دارم.', tr: 'man bist sâl dâram.', en: "I'm twenty." }, to: { fa: 'چند سالته؟', tr: 'chand sâlete?', en: 'How old are you?' }, alt: [{ fa: 'چند سال داری؟', tr: 'chand sâl dâri?' }, { fa: 'چند سال دارید؟', tr: 'chand sâl dârid?' }, { fa: 'تو چند سالته؟', tr: 'to chand sâlete?' }] },
+        { kind: 'question', from: { fa: 'اهل ایران هستم.', tr: 'ahl-e Irân hastam.', en: "I'm from Iran." }, to: { fa: 'اهل کجا هستی؟', tr: 'ahl-e kojâ hasti?', en: 'Where are you from?' }, alt: [{ fa: 'شما اهل کجا هستید؟', tr: 'shomâ ahl-e kojâ hastid?' }, { fa: 'اهل کجا هستید؟', tr: 'ahl-e kojâ hastid?' }, { fa: 'تو اهل کجا هستی؟', tr: 'to ahl-e kojâ hasti?' }, { fa: 'اهل کجایی؟', tr: 'ahl-e kojâyi?' }] },
+        { kind: 'question', from: { fa: 'خواهرم اینجاست.', tr: 'khâharam injâst.', en: 'My sister is here.' }, to: { fa: 'خواهرت کجاست؟', tr: 'khâharet kojâst?', en: "Where's your sister?" }, alt: [{ fa: 'خواهر تو کجاست؟', tr: 'khâhar-e to kojâst?' }] },
+        { kind: 'question', from: { fa: 'این کتابه.', tr: 'in ketâbe.', en: 'This is a book.' }, to: { fa: 'این چیه؟', tr: 'in chiye?', en: 'What is this?' }, alt: [{ fa: 'این چیست؟', tr: 'in chist?' }] },
+        { kind: 'question', from: { fa: 'اون آقا پدرمه.', tr: 'un âghâ pedarame.', en: 'That man is my father.' }, to: { fa: 'اون آقا کیه؟', tr: 'un âghâ kiye?', en: "Who's that man?" } },
+      ],
     },
+    dialogue: [
+      { who: 'Aseman', fa: 'اون آقا کیه؟', tr: 'un âghâ kiye?', en: "Who's that man?" },
+      { who: 'Ali', fa: 'اون معلم منه.', tr: "un mo'allem-e mane.", en: "He's my teacher." },
+      { who: 'Aseman', fa: 'معلم چی؟', tr: "mo'allem-e chi?", en: 'Teacher of what?' },
+      { who: 'Ali', fa: 'معلم انگلیسی.', tr: "mo'allem-e engelisi.", en: 'English teacher.' },
+      { who: 'Aseman', fa: 'چرا انگلیسی یاد می‌گیری؟', tr: 'cherâ engelisi yâd migiri?', en: 'Why are you learning English?' },
+      { who: 'Ali', fa: 'چون دوستم انگلیسیه.', tr: 'chon dustam engelisiye.', en: 'Because my friend is English.' },
+      { who: 'Aseman', fa: 'کلاست کجاست؟', tr: 'kelâset kojâst?', en: 'Where is your class?' },
+      { who: 'Ali', fa: 'توی مدرسه‌ی ما.', tr: 'tu-ye madrese-ye mâ.', en: 'At our school.' },
+    ],
   },
 
   // ───────────────────────────── 17. Countries and languages ─────────────────────────────
@@ -1197,6 +1401,15 @@ export const A1: Unit[] = [
         { q: 'Which means "Do you speak Persian?"', options: ['فارسی هستی؟', 'فارسی حرف می‌زنی؟', 'فارسی داری؟'], optionsTr: ['fârsi hasti?', 'fârsi harf mizani?', 'fârsi dâri?'], answer: 1, why: 'Language + harf zadan, "to speak".' },
       ],
     },
+    dialogue: [
+      { who: 'Babak', fa: 'ببخشید، شما اهل کجایید؟', tr: 'bebakhshid, shomâ ahl-e kojâyid?', en: 'Excuse me, where are you from?' },
+      { who: 'Venus', fa: 'من از ایتالیا هستم.', tr: 'man az Itâliyâ hastam.', en: "I'm from Italy." },
+      { who: 'Babak', fa: 'ایتالیایی هستید؟ فارسی بلدید؟', tr: 'itâliyâyi hastid? fârsi baladid?', en: 'You are Italian? Do you know Persian?' },
+      { who: 'Venus', fa: 'یه کم فارسی بلدم.', tr: 'ye kam fârsi baladam.', en: 'I know a little Persian.' },
+      { who: 'Babak', fa: 'انگلیسی حرف می‌زنید؟', tr: 'engelisi harf mizanid?', en: 'Do you speak English?' },
+      { who: 'Venus', fa: 'بله، انگلیسی و یه کم فرانسوی. شما آلمانی بلدید؟', tr: 'bale, engelisi va ye kam farânsavi. shomâ âlmâni baladid?', en: 'Yes, English and a little French. Do you know German?' },
+      { who: 'Babak', fa: 'نه! من فارسی و انگلیسی حرف می‌زنم.', tr: 'na! man fârsi va engelisi harf mizanam.', en: 'No! I speak Persian and English.' },
+    ],
   },
 
   // ───────────────────────────── 18. Jobs ─────────────────────────────
@@ -1266,6 +1479,16 @@ export const A1: Unit[] = [
         { q: 'Which pair means "both … and"?', options: ['یا … یا', 'نه … نه', 'هم … هم'], optionsTr: ['yâ … yâ', 'na … na', 'ham … ham'], answer: 2, why: 'Yâ … yâ is "either … or", na … na "neither … nor".' },
       ],
     },
+    dialogue: [
+      { who: 'Aria', fa: 'شغل شما چیه؟', tr: 'shoghl-e shomâ chiye?', en: 'What do you do?' },
+      { who: 'Leila', fa: 'من دکترم. شما چی؟', tr: 'man doktoram. shomâ chi?', en: "I'm a doctor. And you?" },
+      { who: 'Aria', fa: 'من دانشجو هستم.', tr: 'man dâneshju hastam.', en: "I'm a university student." },
+      { who: 'Leila', fa: 'کار هم می‌کنید؟', tr: 'kâr ham mikonid?', en: 'Do you work too?' },
+      { who: 'Aria', fa: 'بله، من هم دانشجو هستم هم آشپز.', tr: 'bale, man ham dâneshju hastam ham âshpaz.', en: "Yes, I'm both a student and a cook." },
+      { who: 'Leila', fa: 'آشپز؟ چه خوب!', tr: 'âshpaz? che khub!', en: 'A cook? How nice!' },
+      { who: 'Aria', fa: 'شوهرتون هم دکتره؟', tr: 'showharetun ham doktore?', en: 'Is your husband a doctor too?' },
+      { who: 'Leila', fa: 'نه، شوهرم مهندسه.', tr: 'na, showharam mohandese.', en: 'No, my husband is an engineer.' },
+    ],
   },
 
   // ───────────────────────────── 19. Time ─────────────────────────────
@@ -1338,6 +1561,16 @@ export const A1: Unit[] = [
         { q: 'How do you ask "What time is it?"', options: ['چند سالته؟', 'ساعت کجاست؟', 'ساعت چنده؟'], optionsTr: ['chand sâlete?', "sâ'at kojâst?", "sâ'at chande?"], answer: 2, why: 'Sâ\'at chande? Chand sâlete? asks someone\'s age; sâ\'at kojâst? is "where is the watch?".' },
       ],
     },
+    dialogue: [
+      { who: 'Arash', fa: 'ببخشید، ساعت چنده؟', tr: "bebakhshid, sâ'at chande?", en: 'Excuse me, what time is it?' },
+      { who: 'Hasti', fa: 'ساعت هفت و نیمه.', tr: "sâ'at haft-o nime.", en: "It's half past seven." },
+      { who: 'Arash', fa: 'هفت و نیم؟ کلاس ساعت هشت شروع می‌شه!', tr: "haft-o nim? kelâs sâ'at-e hasht shoru' mishe!", en: 'Half past seven? Class starts at eight!' },
+      { who: 'Hasti', fa: 'نه، کلاس ساعت هشت و ربع شروع می‌شه.', tr: "na, kelâs sâ'at-e hasht-o rob' shoru' mishe.", en: 'No, class starts at a quarter past eight.' },
+      { who: 'Arash', fa: 'الان می‌رم!', tr: 'alân miram!', en: "I'm going now!" },
+      { who: 'Hasti', fa: 'آرش! دیر کردی!', tr: 'Ârash! dir kardi!', en: "Arash! You're late!" },
+      { who: 'Arash', fa: 'ببخشید! الان ساعت چنده؟', tr: "bebakhshid! alân sâ'at chande?", en: 'Sorry! What time is it now?' },
+      { who: 'Hasti', fa: 'ساعت هشت و نیمه!', tr: "sâ'at hasht-o nime!", en: "It's half past eight!" },
+    ],
   },
 
   // ───────────────────────────── 20. Calendar ─────────────────────────────
@@ -1409,6 +1642,16 @@ export const A1: Unit[] = [
         { q: 'Which means "second"?', options: ['دو', 'دوم', 'دو تا'], optionsTr: ['do', 'dovvom', 'do tâ'], answer: 1, why: 'Do "two" becomes dovvom "second".' },
       ],
     },
+    dialogue: [
+      { who: 'Saba', fa: 'رویا، تولدت کیه؟', tr: 'Royâ, tavallodet keye?', en: 'Roya, when is your birthday?' },
+      { who: 'Roya', fa: 'تولد من دهم مهره.', tr: 'tavallod-e man dahom-e Mehre.', en: 'My birthday is on the tenth of Mehr.' },
+      { who: 'Saba', fa: 'دهم مهر؟ امروز چندمه؟', tr: 'dahom-e Mehr? emruz chandome?', en: "The tenth of Mehr? What's the date today?" },
+      { who: 'Roya', fa: 'امروز نهم مهره!', tr: 'emruz nohom-e Mehre!', en: 'Today is the ninth of Mehr!' },
+      { who: 'Saba', fa: 'فردا تولدته!', tr: 'fardâ tavallodete!', en: 'Tomorrow is your birthday!' },
+      { who: 'Roya', fa: 'آره! تولد تو کیه؟', tr: 'âre! tavallod-e to keye?', en: 'Yes! When is your birthday?' },
+      { who: 'Saba', fa: 'تولد من اول فروردینه، روز نوروز!', tr: 'tavallod-e man avval-e Farvardine, ruz-e Nowruz!', en: 'My birthday is the first of Farvardin, the day of Nowruz!' },
+      { who: 'Roya', fa: 'چه خوب!', tr: 'che khub!', en: 'How lovely!' },
+    ],
   },
 
   // ───────────────────────────── 21. Body ─────────────────────────────
@@ -1481,6 +1724,16 @@ export const A1: Unit[] = [
         { q: 'Which means "Her tooth hurts"?', options: ['دندونم درد می‌کنه', 'دندونش درد می‌کنم', 'دندونش درد می‌کنه'], optionsTr: ['dandunam dard mikone', 'dandunesh dard mikonam', 'dandunesh dard mikone'], answer: 2, why: '-esh is "her"; the tooth is the subject, so the verb is mikone.' },
       ],
     },
+    dialogue: [
+      { who: 'Leila', fa: 'سلام. کجاتون درد می‌کنه؟', tr: 'salâm. kojâtun dard mikone?', en: 'Hello. Where does it hurt?' },
+      { who: 'Sasan', fa: 'سلام خانم دکتر. سرم درد می‌کنه.', tr: 'salâm khânom-e doktor. saram dard mikone.', en: 'Hello, doctor. I have a headache.' },
+      { who: 'Leila', fa: 'گلوتون هم درد می‌کنه؟', tr: 'galutun ham dard mikone?', en: 'Does your throat hurt too?' },
+      { who: 'Sasan', fa: 'بله، گلوم خیلی درد می‌کنه.', tr: 'bale, galum kheyli dard mikone.', en: 'Yes, my throat hurts a lot.' },
+      { who: 'Leila', fa: 'شکمتون چی؟', tr: 'shekametun chi?', en: 'What about your stomach?' },
+      { who: 'Sasan', fa: 'نه، شکمم درد نمی‌کنه.', tr: 'na, shekamam dard nemikone.', en: "No, my stomach doesn't hurt." },
+      { who: 'Leila', fa: 'کمرتون؟', tr: 'kamaretun?', en: 'Your back?' },
+      { who: 'Sasan', fa: 'نه. دندونم درد می‌کنه!', tr: 'na. dandunam dard mikone!', en: 'No. My tooth hurts!' },
+    ],
   },
 
   // ───────────────────────────── 22. Clothes ─────────────────────────────
@@ -1551,6 +1804,16 @@ export const A1: Unit[] = [
         { q: 'How do you say "I\'m wearing a white shirt" (right now, in speech)?', options: ['پیرهن سفید می‌پوشیدم', 'پیرهن سفید پوشیدم', 'پیرهن سفید پوشیدن'], optionsTr: ['pirhan-e sefid mipushidam', 'pirhan-e sefid pushidam', 'pirhan-e sefid pushidan'], answer: 1, why: '"I have put on" describes what you are wearing now.' },
       ],
     },
+    dialogue: [
+      { who: 'Fara', fa: 'امشب چی می‌پوشی؟', tr: 'emshab chi mipushi?', en: 'What are you wearing tonight?' },
+      { who: 'Khorshid', fa: 'یه دامن سیاه و یه ژاکت قرمز. تو چی؟', tr: 'ye dâman-e siyâh va ye zhâkat-e ghermez. to chi?', en: 'A black skirt and a red cardigan. What about you?' },
+      { who: 'Fara', fa: 'من یه پیرهن آبی می‌پوشم.', tr: 'man ye pirhan-e âbi mipusham.', en: "I'm wearing a blue dress." },
+      { who: 'Khorshid', fa: 'کفشای سفیدت کجان؟', tr: 'kafshâ-ye sefidet kojân?', en: 'Where are your white shoes?' },
+      { who: 'Fara', fa: 'کفشام؟ اینجان!', tr: 'kafshâm? injân!', en: "My shoes? They're here!" },
+      { who: 'Khorshid', fa: 'روسری سبزت خیلی قشنگه!', tr: 'rusari-ye sabzet kheyli ghashange!', en: 'Your green headscarf is really pretty!' },
+      { who: 'Fara', fa: 'مرسی! عینکم کجاست؟', tr: 'mersi! eynakam kojâst?', en: 'Thanks! Where are my glasses?' },
+      { who: 'Khorshid', fa: 'عینکت توی کیفته!', tr: 'eynaket tu-ye kifete!', en: 'Your glasses are in your bag!' },
+    ],
   },
 
   // ───────────────────────────── 23. Games and hobbies ─────────────────────────────
@@ -1620,5 +1883,15 @@ export const A1: Unit[] = [
         { q: 'Which means "Sara doesn\'t swim"?', options: ['سارا نه شنا می‌کنه', 'سارا شنا نمی‌کنه', 'سارا شنا می‌نکنه'], optionsTr: ['Sârâ na shenâ mikone', 'Sârâ shenâ nemikone', 'Sârâ shenâ minakone'], answer: 1, why: 'The negative goes on the verb part: nemikone.' },
       ],
     },
+    dialogue: [
+      { who: 'Bahar', fa: 'سرگرمی تو چیه؟', tr: 'sargarmi-ye to chiye?', en: "What's your hobby?" },
+      { who: 'Dariush', fa: 'من گیتار می‌زنم. موسیقی خیلی دوست دارم.', tr: 'man gitâr mizanam. musighi kheyli dust dâram.', en: 'I play the guitar. I really like music.' },
+      { who: 'Bahar', fa: 'فوتبال هم بازی می‌کنی؟', tr: 'futbâl ham bâzi mikoni?', en: 'Do you play football too?' },
+      { who: 'Dariush', fa: 'نه، فوتبال دوست ندارم. تو چی؟', tr: 'na, futbâl dust nadâram. to chi?', en: "No, I don't like football. What about you?" },
+      { who: 'Bahar', fa: 'من نقاشی می‌کنم و شنا می‌کنم.', tr: 'man naghghâshi mikonam va shenâ mikonam.', en: 'I paint and I swim.' },
+      { who: 'Dariush', fa: 'تخته‌نرد بازی کردن بلدی؟', tr: 'takhte-nard bâzi kardan baladi?', en: 'Do you know how to play backgammon?' },
+      { who: 'Bahar', fa: 'آره! جمعه‌ها با پدربزرگم تخته‌نرد بازی می‌کنم.', tr: "âre! jom'ehâ bâ pedarbozorgam takhte-nard bâzi mikonam.", en: 'Yes! I play backgammon with my grandfather on Fridays.' },
+      { who: 'Dariush', fa: 'من هم بلدم! جمعه بازی می‌کنیم؟', tr: "man ham baladam! jom'e bâzi mikonim?", en: 'I know how too! Shall we play on Friday?' },
+    ],
   },
 ]

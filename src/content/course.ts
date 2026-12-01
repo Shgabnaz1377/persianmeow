@@ -61,12 +61,18 @@ export const ALL_WORDS: WordRef[] = ALL_UNITS.flatMap((unit) =>
 )
 export const wordByKey = new Map(ALL_WORDS.map((w) => [w.key, w]))
 
-export type LessonKind = 'words-1' | 'words-2' | 'grammar' | 'sentences' | 'dialogue' | 'reading'
+export type LessonKind = 'words-1' | 'words-2' | 'grammar' | 'sentences' | 'dialogue' | 'reading' | 'calls'
 
 export interface LessonDef {
   kind: LessonKind
   name: string
   key: string
+  /**
+   * A lesson added after the unit was published (PersianMeow's A1 dialogues, ta'ârof call and response).
+   * It is on the path and suggested next, but finishing the unit does not need it, so a unit someone already
+   * finished stays finished and nothing after it locks again.
+   */
+  extra?: boolean
 }
 
 export const LESSON_NAMES: Record<LessonKind, string> = {
@@ -76,13 +82,18 @@ export const LESSON_NAMES: Record<LessonKind, string> = {
   sentences: 'Sentences',
   dialogue: 'Dialogue',
   reading: 'Reading',
+  calls: 'Call and response',
 }
+
+/** Lessons that came after the unit was published (see LessonDef.extra). */
+const isExtra = (u: Unit, kind: LessonKind) => kind === 'calls' || (kind === 'dialogue' && u.level === 'A1' && APP_ID === 'persianmeow')
 
 export function lessonsOf(u: Unit): LessonDef[] {
   const kinds: LessonKind[] = ['words-1', 'words-2', 'grammar', 'sentences']
   if (u.dialogue?.length) kinds.push('dialogue')
   if (u.reading) kinds.push('reading')
-  return kinds.map((kind) => ({ kind, name: LESSON_NAMES[kind], key: `${u.id}/${kind}` }))
+  if (u.calls?.length) kinds.push('calls')
+  return kinds.map((kind) => ({ kind, name: LESSON_NAMES[kind], key: `${u.id}/${kind}`, ...(isExtra(u, kind) ? { extra: true } : {}) }))
 }
 
 /** The two halves of a unit's word list. */

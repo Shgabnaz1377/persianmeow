@@ -85,7 +85,7 @@ export function allSpeech(): SpeechItem[] {
   // Learn with music: song titles and their words, and every line of the sung poems.
   if (APP.alphabet) for (const sg of SONGS) {
     add(sg.fa, 'Music · songs', { tr: sg.tr, en: sg.meaning.en })
-    for (const w of sg.words) if (!w.fa.startsWith('-')) add(w.fa, 'Music · songs', { tr: w.tr, en: w.en })
+    for (const w of sg.words ?? []) if (!w.fa.startsWith('-')) add(w.fa, 'Music · songs', { tr: w.tr, en: w.en })
   }
   if (APP.alphabet) for (const pm of POEMS) for (const l of pm.lines) add(l.fa, `Music · ${pm.poet.name}`, { tr: l.tr, en: l.en })
   for (const p of PISHI_LINES) add(p.text, 'Pishi', { tr: p.tr, en: p.en })

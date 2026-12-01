@@ -64,14 +64,14 @@ onBeforeUnmount(stopSpeech)
           <AppIcon name="arrow" class="chev" />
         </button>
         <div v-if="open === s.id" class="song-body">
-          <ul class="words">
+          <ul v-if="s.words?.length" class="words">
             <li v-for="w in s.words" :key="w.fa">
               <SpeakButton :text="w.fa" />
               <FaText :fa="w.fa" :tr="w.tr" keep-tr inline />
               <span class="muted small">{{ lang() === 'it' ? w.it : w.en }}</span>
             </li>
           </ul>
-          <p class="tip small">💡 {{ L(s.tip) }}</p>
+          <p v-if="s.tip" class="tip small">💡 {{ L(s.tip) }}</p>
           <a class="btn ghost sm listen" :href="listenUrl(artist, s)" target="_blank" rel="noopener noreferrer">
             ▶ {{ t('Listen on YouTube') }}
           </a>
@@ -112,7 +112,9 @@ header h1 { font-size: 1.7rem; font-weight: 800 }
 .tabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 12px; padding: 4px }
 .tabs button { flex: 1; font: inherit; font-weight: 700; border: 0; border-radius: 9px; padding: 9px; background: transparent; color: var(--muted); cursor: pointer }
 .tabs button.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow) }
-.artists { display: flex; gap: 6px; flex-wrap: wrap }
+.artists { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; padding-block: 2px }
+.artists::-webkit-scrollbar { display: none }
+.artists .chip-btn { flex: none; white-space: nowrap }
 .about b { font-weight: 700 }
 .song { padding: 0; overflow: hidden }
 .song-head {

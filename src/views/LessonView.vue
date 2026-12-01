@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Level } from '@/content/types.ts'
 import { LESSON_NAMES, LEVELS, unitById, type LessonKind } from '@/content/course.ts'
@@ -8,13 +8,18 @@ import { VOWELS_KEY } from '@/content/vowels.ts'
 import { vowelsLesson } from '@/lib/vowelsLesson.ts'
 import { provideFaLevel } from '@/lib/vowelMarks.ts'
 import {
-  alphabetLesson, grade, levelTest, reviewLesson, unitLesson, TEST_PASS, type Answer, type Ex, type Grade,
+  alphabetLesson, checkpointLesson, grade, hardLesson, levelTest, mistakesLesson, reviewLesson, unitLesson,
+  GOLD_MAX_MISTAKES, HARD_XP, TEST_PASS, type Answer, type Ex, type Grade, type Shown,
 } from '@/lib/exercises.ts'
 import {
-  P, addXp, bumpQuest, dueWords, gainHeart, hasSeen, loseHeart, outOfHearts, recordCard, rollDay, weakWords, MAX_HEARTS,
+  P, addXp, bumpQuest, dueWords, gainHeart, hasSeen, loseHeart, outOfHearts, paused, recordCard, rollDay, setPaused, unitDone, weakWords,
+  MAX_HEARTS, type Pause,
 } from '@/lib/store.ts'
+import { clearMistake, mistakeKeys, noteMistake } from '@/lib/mistakes.ts'
+import { canRecognize } from '@/lib/recognize.ts'
+import { HINTS_OFF, lookupWord } from '@/lib/wordLookup.ts'
 import { earnedBadges, newBadges } from '@/lib/badges.ts'
-import { hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
+import { hasClip, hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
 import { chime } from '@/lib/sfx.ts'
 import { syncReminder } from '@/lib/reminders.ts'
 import { react } from '@/lib/castMood.ts'
@@ -26,6 +31,7 @@ import MatchEx from '@/components/ex/MatchEx.vue'
 import BuildEx from '@/components/ex/BuildEx.vue'
 import TypeEx from '@/components/ex/TypeEx.vue'
 import CardEx from '@/components/ex/CardEx.vue'
+import SpeakEx from '@/components/ex/SpeakEx.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import { t, tn } from '@/i18n/index.ts'
 import { APP } from '@/app.ts'
@@ -43,14 +49,32 @@ const kind = (typeof q.k === 'string' ? q.k : '') as LessonKind
 const alpha = typeof q.alpha === 'string' ? Number(q.alpha) : NaN
 const testLevel = (typeof q.test === 'string' ? q.test : '') as Level
 const vowels = q.vowels === '1'
-const mode: Mode = q.review ? 'review' : testLevel ? 'test' : 'lesson'
+/** Hard mode replay of a finished unit (no Finglish, typed answers; finishing it turns the unit gold). */
+const hard = q.hard === '1' && !!unit
+/** A checkpoint review of a finished unit's words. */
+const checkpoint = q.check === '1' && !!unit
+/** "Your mistakes": the items missed most recently. */
+const mistakesRound = q.mistakes === '1'
+/** Started from the welcome screen: a pass offers the next level's test straight away. */
+const placement = q.place === '1'
+const mode: Mode = q.review || checkpoint || mistakesRound ? 'review' : testLevel ? 'test' : 'lesson'
 
 let doneKey = ''
 let title = ''
 let queue: Ex[] = []
-const opts = { hasVoice: hasVoice(), seen: hasSeen }
+// "Can't listen now" / "Can't speak now" leave those exercises out for an hour.
+const opts = { hasVoice: hasVoice() && !paused('listen'), seen: hasSeen, canHear: hasClip, canSay: canRecognize() && !paused('speak') }
 
-if (mode === 'review') {
+if (mistakesRound) {
+  queue = mistakesLesson(mistakeKeys(P.mistakes), opts)
+  title = t('Your mistakes')
+} else if (checkpoint && unit) {
+  queue = unitDone(unit) ? checkpointLesson(unit, opts) : []
+  title = `${unit.title} · ${t('Checkpoint')}`
+} else if (hard && unit) {
+  queue = unitDone(unit) ? hardLesson(unit, opts) : []
+  title = `${unit.title} · ${t('Hard mode')}`
+} else if (mode === 'review') {
   const due = dueWords(12)
   queue = reviewLesson(due.length ? due : weakWords(10), opts)
   title = due.length ? t('Review') : t('Practice')
@@ -73,7 +97,10 @@ if (mode === 'review') {
 const usesHearts = mode === 'lesson'
 // Vowel marks follow the level being studied (A1 on, A2 single words, B1+ off).
 provideFaLevel(unit?.level ?? (testLevel || null))
-const total = queue.length
+// No tap-a-word meanings in hard mode and level tests.
+provide(HINTS_OFF, hard || mode === 'test')
+/** Exercises in this session; skipped ones ("can't listen now") are taken off. */
+const total = ref(queue.length)
 
 /* ---------- Runner state ---------- */
 type Phase = 'run' | 'done' | 'hearts' | 'empty'
@@ -92,17 +119,17 @@ const startedAt = Date.now()
 const quitOpen = ref(false)
 const choiceRef = ref<InstanceType<typeof ChoiceEx> | null>(null)
 const primaryBtn = ref<HTMLButtonElement | null>(null)
-const summary = ref({ xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0, freezeUp: false, badges: [] as string[], perfect: false, combo: 0, comboXp: 0 })
+const summary = ref({ xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0, freezeUp: false, badges: [] as string[], perfect: false, combo: 0, comboXp: 0, gold: false })
 let exKey = 0
 const renderKey = ref(0)
 
-const progress = computed(() => Math.round(((mode === 'test' ? answered.value : correct.value) / Math.max(1, total)) * 100))
+const progress = computed(() => Math.round(((mode === 'test' ? answered.value : correct.value) / Math.max(1, total.value)) * 100))
 const ready = computed(() => {
   const ex = current.value
   if (!ex) return false
   if (ex.kind === 'card') return true
   if (ex.kind === 'match') return false
-  if (ex.kind === 'type') return typeof answer.value === 'string' && answer.value.trim().length > 0
+  if (ex.kind === 'type' || ex.kind === 'speak') return typeof answer.value === 'string' && answer.value.trim().length > 0
   if (ex.kind === 'build') return Array.isArray(answer.value) && answer.value.length > 0
   return typeof answer.value === 'number'
 })
@@ -127,10 +154,22 @@ function check() {
   const g = grade(ex, answer.value)
   result.value = g
   answered.value++
+  // Speaking is never held against the learner: a miss costs no heart, is not repeated and is not a mistake.
+  if (ex.kind === 'speak' && !g.ok) {
+    run.value = 0
+    total.value = Math.max(1, total.value - 1)
+    react('confused')
+    chime(false)
+    nextTick(() => primaryBtn.value?.focus({ preventScroll: true }))
+    return
+  }
   if ('srs' in ex && ex.srs) {
     recordCard(ex.srs, g.ok)
     if (mode === 'review') bumpQuest('reviewed')
   }
+  const itemKey = ('srs' in ex && ex.srs) || ('item' in ex && ex.item) || ''
+  if (itemKey && !g.ok) noteMistake(P.mistakes, itemKey)
+  else if (itemKey && mistakesRound) clearMistake(P.mistakes, itemKey)
   if (g.ok) {
     correct.value++
     run.value++
@@ -148,6 +187,27 @@ function check() {
     if (fa) speak(fa, false, 'reveal' in ex ? ex.reveal?.voice : undefined)
   }
   nextTick(() => primaryBtn.value?.focus({ preventScroll: true }))
+}
+
+const isListening = (ex: Ex) => (ex.kind === 'choice' && !!ex.prompt.listen) || (ex.kind === 'type' && !!ex.dictation)
+const isSpeaking = (ex: Ex) => ex.kind === 'speak'
+
+/** Skip the current exercise without penalty (it no longer counts towards the session). */
+function skipCurrent() {
+  if (!current.value || result.value) return
+  total.value = Math.max(1, total.value - 1)
+  next()
+}
+
+/** "Can't listen now" / "Can't speak now": switch those exercises off for an hour, here and in later lessons. */
+function cantDo(what: Pause) {
+  setPaused(what, true)
+  const drop = what === 'listen' ? isListening : isSpeaking
+  const before = queue.length
+  queue = queue.filter((ex) => !drop(ex))
+  total.value = Math.max(1, total.value - (before - queue.length))
+  stopSpeech()
+  skipCurrent()
 }
 
 function onMatchComplete() {
@@ -171,16 +231,22 @@ function finish() {
   const acc = Math.round((correct.value / Math.max(1, correct.value + mistakes.value)) * 100)
   let xp = 0
   let passed = false
-  const score = Math.round((correct.value / Math.max(1, total)) * 100)
+  const score = Math.round((correct.value / Math.max(1, total.value)) * 100)
   let heartBack = false
   const badgesBefore = earnedBadges(P)
   const freezesBefore = P.freezes
+  let gold = false
   if (mode === 'test') {
-    passed = correct.value / Math.max(1, total) >= TEST_PASS
+    passed = correct.value / Math.max(1, total.value) >= TEST_PASS
     if (passed) P.passed[testLevel] = true
     xp = passed ? 25 : 5
+  } else if (hard && unit) {
+    xp = HARD_XP
+    gold = mistakes.value <= GOLD_MAX_MISTAKES
+    if (gold) P.gold[unit.id] = true
+    bumpQuest('lessons')
   } else if (mode === 'review') {
-    xp = 8
+    xp = checkpoint ? 10 : 8
     if (P.hearts < MAX_HEARTS) { gainHeart(); heartBack = true }
   } else {
     xp = 10 + (mistakes.value === 0 ? 5 : 0)
@@ -195,7 +261,7 @@ function finish() {
   void syncReminder()
   const freezeUp = P.freezes > freezesBefore
   const badges = newBadges(badgesBefore, P).map((b) => b.name())
-  summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges, perfect, combo: bestRun.value, comboXp }
+  summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges, perfect, combo: bestRun.value, comboXp, gold }
   phase.value = 'done'
   chime(true)
 }
@@ -204,6 +270,7 @@ function leave() {
   stopSpeech()
   quitOpen.value = false
   if (unit) router.replace({ name: 'unit', params: { id: unit.id } })
+  else if (mistakesRound) router.replace({ name: 'practice' })
   else if (!Number.isNaN(alpha) || vowels) router.replace({ name: 'alphabet' })
   else router.replace({ name: 'home' })
 }
@@ -239,6 +306,7 @@ const showAnswer = computed(() => {
   const g = result.value
   if (!ex || !g || ex.kind === 'match' || ex.kind === 'card') return false
   if (!g.ok) return true
+  if (ex.kind === 'choice' && ex.alwaysReveal) return true
   if (ex.kind === 'choice') return !!ex.prompt.listen || !!ex.prompt.digit || !ex.prompt.fa
   return ex.kind === 'build' && ex.to === 'en'
 })
@@ -246,10 +314,32 @@ const reveal = computed(() => {
   const ex = current.value
   if (!ex) return null
   if (ex.kind === 'choice') return ex.reveal ?? (ex.options[ex.answer] ? { ...ex.options[ex.answer] } : null)
-  if (ex.kind === 'type') return ex.reveal
+  if (ex.kind === 'type' || ex.kind === 'speak') return ex.reveal
   if (ex.kind === 'build') return ex.to === 'en' ? { en: ex.sentence.en } : { fa: ex.sentence.fa, tr: ex.sentence.tr, en: ex.sentence.en }
   return null
 })
+/** After a wrong pick: what the picked option means (when it is a word with a meaning). */
+const pickedGloss = computed<Shown | null>(() => {
+  const ex = current.value
+  const i = answer.value
+  if (!ex || ex.kind !== 'choice' || !result.value || result.value.ok || typeof i !== 'number' || i === ex.answer) return null
+  const gloss = ex.glosses?.[i]
+  if (gloss?.fa && gloss.en) return gloss
+  const o = ex.options[i]
+  const w = o?.fa && !o.hideTr ? lookupWord(o.fa) : undefined
+  return w ? { fa: w.fa, tr: w.tr, en: w.en } : null
+})
+/** Placement from the welcome screen: after passing, the next level's test. */
+const nextTest = computed(() => {
+  if (!placement || mode !== 'test' || !summary.value.passed) return null
+  const i = LEVELS.findIndex((l) => l.level === testLevel)
+  const nx = LEVELS[i + 1]
+  return nx && nx.units.length ? nx.level : null
+})
+function takeNextTest() {
+  if (nextTest.value) router.replace({ name: 'lesson', query: { test: nextTest.value, place: '1' } })
+}
+
 const notes = computed(() => {
   const ex = current.value
   const out: string[] = []
@@ -288,7 +378,12 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <MatchEx v-else-if="current.kind === 'match'" :key="'m' + renderKey" :ex="current" :locked="!!result" @complete="onMatchComplete" />
         <BuildEx v-else-if="current.kind === 'build'" :key="'b' + renderKey" v-model="(answer as number[] | null)" :ex="current" :locked="!!result" />
         <TypeEx v-else-if="current.kind === 'type'" :key="'t' + renderKey" v-model="(answer as string | null)" :ex="current" :locked="!!result" />
+        <SpeakEx v-else-if="current.kind === 'speak'" :key="'s' + renderKey" v-model="(answer as string | null)" :ex="current" :locked="!!result" @skip="skipCurrent" />
         <CardEx v-else :key="'k' + renderKey" :ex="current" />
+        <div v-if="!result && (isListening(current) || isSpeaking(current))" class="cant">
+          <button v-if="isListening(current)" type="button" class="btn ghost sm" @click="cantDo('listen')"><AppIcon name="speaker" /> {{ t("Can't listen now") }}</button>
+          <button v-else type="button" class="btn ghost sm" @click="cantDo('speak')"><AppIcon name="mic" /> {{ t("Can't speak now") }}</button>
+        </div>
       </div>
     </main>
 
@@ -305,6 +400,11 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
             <FaText v-if="reveal.fa" :fa="reveal.fa" :tr="reveal.tr" inline keep-tr keep-fa />
             <b v-if="reveal.en">{{ reveal.en }}</b>
           </div>
+          <p v-if="pickedGloss" class="picked">
+            <span>{{ t('You picked:') }}</span>
+            <FaText :fa="pickedGloss.fa!" :tr="pickedGloss.tr" inline keep-tr keep-fa />
+            <span>= {{ pickedGloss.en }}</span>
+          </p>
           <RichText v-for="(n, i) in notes" :key="i" :html="n" class="note" />
         </div>
         <button
@@ -325,6 +425,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       <div class="big-fa fa keep" :lang="APP.target" :dir="APP.targetDir" :class="{ bad: mode === 'test' && !summary.passed }">{{ endFa }}</div>
       <p class="muted">{{ endTr }}</p>
       <h1 v-if="mode === 'test'">{{ summary.passed ? t('You passed {level}', { level: testLevel }) : t('{score}%: not yet', { score: summary.score }) }}</h1>
+      <h1 v-else-if="hard">{{ summary.gold ? t('Gold unit!') : t('Hard mode complete') }}</h1>
       <h1 v-else>{{ mode === 'review' ? t('{title} complete', { title }) : t('Lesson complete') }}</h1>
       <div class="tiles3">
         <div class="t3 xp"><span>{{ t('XP') }}</span><b>+{{ summary.xp }}</b></div>
@@ -340,12 +441,17 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <span v-if="summary.heartBack">{{ t('You won back a heart.') }} </span>
           <span v-if="mode === 'lesson' && mistakes === 0">{{ t('No mistakes, so you earned 5 bonus XP.') }} </span>
           <span v-if="summary.freezeUp">{{ t('You earned a streak freeze: it covers one missed day.') }}</span>
+          <span v-if="hard">{{ summary.gold ? t('{unit} is gold now.', { unit: unit?.title ?? '' }) : t('Finish with {n} mistakes or fewer to turn this unit gold.', { n: GOLD_MAX_MISTAKES }) }}</span>
         </template>
       </p>
       <p v-if="summary.perfect" class="new-badge" role="status">✨ {{ t('Perfect lesson: no mistakes! +5 XP') }}</p>
       <p v-if="summary.comboXp" class="new-badge" role="status">🔥 {{ t('Best run: {n} in a row (+{xp} XP)', { n: summary.combo, xp: summary.comboXp }) }}</p>
       <p v-for="b in summary.badges" :key="b" class="new-badge" role="status"><AppIcon name="trophy" /> {{ t('New badge: {name}!', { name: b }) }}</p>
-      <button type="button" class="btn primary" @click="leave">{{ t('Continue') }}</button>
+      <div v-if="nextTest" class="actions">
+        <button type="button" class="btn ghost" @click="leave">{{ t('Start learning here') }}</button>
+        <button type="button" class="btn primary" @click="takeNextTest">{{ t('Keep going: test out of {level}', { level: nextTest }) }}</button>
+      </div>
+      <button v-else type="button" class="btn primary" @click="leave">{{ t('Continue') }}</button>
     </main>
 
     <main v-if="phase === 'hearts'" class="wrap end">
@@ -403,6 +509,9 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 .fb h2 .ico { width: 22px; height: 22px }
 .ans { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px }
 .note { font-size: 0.9rem }
+.picked { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 0.92rem }
+.cant { display: flex; justify-content: center }
+.cant .ico { width: 18px; height: 18px }
 .foot.good { background: var(--good-bg); border-top-color: var(--good) }
 .foot.good h2 { color: var(--good) }
 .foot.good .btn.primary { background: var(--good); color: var(--good-ink) }

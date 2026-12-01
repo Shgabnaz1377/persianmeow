@@ -1,5 +1,6 @@
 import type { Card } from './srs.ts'
-import { cleanQuest, type Progress, type QuestState } from './store.ts'
+import { cleanFlags, cleanQuest, type Progress, type QuestState } from './store.ts'
+import { cleanMistakes, mergeMistakes } from './mistakes.ts'
 
 /**
  * Today's quest counters from two copies: on the same day each counter keeps the higher figure and
@@ -32,7 +33,9 @@ function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
  * finished lessons and passed tests are united, each review card keeps its most-practised copy,
  * daily XP keeps the higher figure per day, and the streak comes from whichever copy was active last.
  * Streak freezes keep the higher count, and the latest day a freeze saved the streak.
- * Daily-quest counters are merged by mergeQuest.
+ * Daily-quest counters are merged by mergeQuest. Gold units (hard mode) are united; recent mistakes are
+ * merged by mergeMistakes (per item, the later "missed" or "put right" wins).
+ * The "can't listen / speak now" pauses are settings, so they stay per device.
  * Settings and today's hearts stay as they are on this device, except the language: a device still
  * on the starting language takes the one saved with the account, so the learner's language follows
  * their login to every device.
@@ -61,6 +64,8 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
     quest: mergeQuest(local.quest, remote.quest),
     // Once given on any device, the save-your-progress bonus is never given again.
     saveBonus: !!(local.saveBonus || remote.saveBonus),
+    gold: { ...cleanFlags(remote.gold), ...cleanFlags(local.gold) },
+    mistakes: mergeMistakes(local.mistakes, remote.mistakes),
     days,
     done: { ...remote.done, ...local.done },
     passed: { ...remote.passed, ...local.passed },
@@ -68,8 +73,10 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
   }
 }
 
+const sorted = <T>(o: Record<string, T>) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+
 /** True when two progress documents hold the same learning state (settings and hearts aside). */
 export function sameLearning(a: Progress, b: Progress): boolean {
-  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, !!p.saveBonus, cleanQuest(p.quest), p.days, p.done, p.passed, p.cards])
+  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, !!p.saveBonus, cleanQuest(p.quest), p.days, p.done, p.passed, p.cards, sorted(cleanFlags(p.gold)), sorted(cleanMistakes(p.mistakes))])
   return pick(a) === pick(b)
 }

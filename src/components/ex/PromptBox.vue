@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Prompt } from '@/lib/exercises.ts'
-import FaText from '../FaText.vue'
+import TapText from '../TapText.vue'
 import SpeakButton from '../SpeakButton.vue'
 import PassageText from '../PassageText.vue'
 import CastSays from '../CastSays.vue'
@@ -22,7 +22,7 @@ defineProps<{ prompt: Prompt }>()
       <template v-else>
         <span v-if="prompt.audio" class="btns"><SpeakButton :text="prompt.audio" :voice="prompt.voice" /><SpeakButton :text="prompt.audio" :voice="prompt.voice" slow /></span>
         <div class="texts">
-          <FaText v-if="prompt.fa" :fa="prompt.fa" :tr="prompt.tr" :size="(prompt.fa.length > 18 ? 'lg' : 'xl')" :hide-tr="prompt.hideTr" :keep-fa="prompt.hideTr" />
+          <TapText v-if="prompt.fa" :fa="prompt.fa" :tr="prompt.tr" :size="(prompt.fa.length > 18 ? 'lg' : 'xl')" :hide-tr="prompt.hideTr" :keep-fa="prompt.hideTr" :no-hints="prompt.noHints" />
           <p v-if="prompt.en" class="en">{{ prompt.en }}</p>
         </div>
       </template>
@@ -41,7 +41,7 @@ defineProps<{ prompt: Prompt }>()
     <span v-if="prompt.who" class="who chip lapis">{{ prompt.who }}</span>
     <span v-if="prompt.audio" class="btns"><SpeakButton :text="prompt.audio" :voice="prompt.voice" /><SpeakButton :text="prompt.audio" :voice="prompt.voice" slow /></span>
     <div class="texts">
-      <FaText v-if="prompt.fa" :fa="prompt.fa" :tr="prompt.tr" :size="(prompt.fa.length > 18 ? 'lg' : 'xl')" :hide-tr="prompt.hideTr" :keep-fa="prompt.hideTr" />
+      <TapText v-if="prompt.fa" :fa="prompt.fa" :tr="prompt.tr" :size="(prompt.fa.length > 18 ? 'lg' : 'xl')" :hide-tr="prompt.hideTr" :keep-fa="prompt.hideTr" :no-hints="prompt.noHints" />
       <p v-if="prompt.en" class="en">{{ prompt.en }}</p>
     </div>
   </div>

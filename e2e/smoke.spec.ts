@@ -394,3 +394,57 @@ test('Persian is not Arabic fits one phone screen and opens one section at a tim
   await expect(page.getByText('Same old roots, thousands of years apart.')).toBeVisible()
   expect(ignoreFonts(problems)).toEqual([])
 })
+
+/** Save a progress document before the app starts (accounts are off in these builds). */
+async function seed(page: Page, progress: Record<string, unknown>) {
+  await page.goto('/#/settings')
+  await page.evaluate((p) => {
+    localStorage.setItem('bale-farsi:v1', JSON.stringify({ v: 1, ...p }))
+    localStorage.setItem('bale-farsi:welcome-seen', '1')
+  }, progress)
+  await page.reload()
+}
+const finished = (unit: string) => Object.fromEntries(['words-1', 'words-2', 'grammar', 'sentences', 'dialogue', 'reading'].map((k) => [`${unit}/${k}`, true]))
+
+test('a finished unit offers a checkpoint review and a hard-mode replay', async ({ page }) => {
+  const problems = watchConsole(page)
+  await seed(page, { done: finished('a1-greetings'), gold: { 'a1-greetings': true } })
+  await page.goto('/#/unit/a1-greetings')
+  await expect(page.getByText('Gold', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Checkpoint review' }).click()
+  await expect(page).toHaveURL(/#\/lesson\?u=a1-greetings&check=1/)
+  await expect(page.getByText('Greetings and politeness · Checkpoint')).toBeVisible()
+  await page.goto('/#/unit/a1-greetings')
+  await page.getByRole('button', { name: 'Hard mode again' }).click()
+  await expect(page).toHaveURL(/#\/lesson\?u=a1-greetings&hard=1/)
+  await expect(page.getByRole('button', { name: 'Check' })).toBeVisible()
+  // No Finglish anywhere in hard mode.
+  await expect(page.locator('.ex .tr:visible')).toHaveCount(0)
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
+test('recent mistakes open from the Review tile, and Practice still fits one screen', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await seed(page, { done: { 'a1-greetings/words-1': true }, cards: { 'a1-greetings:سلام': { box: 1, due: 1e9, seen: 1, missed: 1 } }, mistakes: { 'a1-greetings:سلام': Date.now() } })
+  await page.goto('/#/practice')
+  await expect(page.getByText('Word of the day')).toBeVisible()
+  expect(await fitsScreen(page)).toBe(true)
+  await page.getByRole('button', { name: /Practice/ }).first().click()
+  const sheet = page.getByRole('dialog', { name: 'Practice' })
+  await sheet.getByRole('link', { name: /Your mistakes/ }).click()
+  await expect(page).toHaveURL(/#\/lesson\?mistakes=1/)
+  await expect(page.getByText('Your mistakes')).toBeVisible()
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
+test('"Can\'t listen now" can be switched on in Settings for an hour', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.goto('/#/settings')
+  await page.getByRole('button', { name: 'Lessons', expanded: false }).click()
+  await page.getByLabel(/Can't listen now/).check()
+  await expect(page.getByText(/Listening exercises come back at/)).toBeVisible()
+  await page.getByLabel(/Can't listen now/).uncheck()
+  await expect(page.getByText(/Listening exercises come back at/)).toBeHidden()
+  expect(ignoreFonts(problems)).toEqual([])
+})

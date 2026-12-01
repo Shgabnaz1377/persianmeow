@@ -2,6 +2,8 @@ import type { Card } from './srs.ts'
 import { cleanFlags, cleanMonthQuests, cleanQuest, type Progress, type QuestState } from './store.ts'
 import { cleanCount, cleanReason } from './motivation.ts'
 import { cleanMistakes, mergeMistakes } from './mistakes.ts'
+import { cleanAboutMe, mergeAboutMe } from './aboutMe.ts'
+import { cleanCanSelf, mergeCanSelf } from './canDo.ts'
 
 /**
  * Today's quest counters from two copies: on the same day each counter keeps the higher figure and
@@ -59,6 +61,8 @@ function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
  * for repair is merged by mergeLost.
  * Daily-quest counters are merged by mergeQuest. Gold units (hard mode) are united; recent mistakes are
  * merged by mergeMistakes (per item, the later "missed" or "put right" wins).
+ * "Talk about yourself" choices come from the copy changed last (mergeAboutMe); the learner's own can-do
+ * ticks are merged per statement, the later change winning (mergeCanSelf).
  * The "can't listen / speak now" pauses are settings, so they stay per device.
  * Settings and today's hearts stay as they are on this device, except the language: a device still
  * on the starting language takes the one saved with the account, so the learner's language follows
@@ -97,6 +101,8 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
     monthQuests: mergeMonthQuests(local.monthQuests, remote.monthQuests),
     gold: { ...cleanFlags(remote.gold), ...cleanFlags(local.gold) },
     mistakes: mergeMistakes(local.mistakes, remote.mistakes),
+    me: mergeAboutMe(local.me, remote.me),
+    canSelf: mergeCanSelf(local.canSelf, remote.canSelf),
     days,
     done: { ...remote.done, ...local.done },
     passed: { ...remote.passed, ...local.passed },
@@ -113,6 +119,7 @@ export function sameLearning(a: Progress, b: Progress): boolean {
     sorted(cleanFlags(p.gold)), sorted(cleanMistakes(p.mistakes)),
     cleanCount(p.fishGot), cleanCount(p.fishSpent), cleanCount(p.boostUntil), cleanCount(p.lostStreak), cleanCount(p.lostDay),
     sorted(cleanMonthQuests(p.monthQuests)), cleanReason(p.settings?.reason),
+    cleanAboutMe(p.me), sorted(cleanCanSelf(p.canSelf)),
   ])
   return pick(a) === pick(b)
 }

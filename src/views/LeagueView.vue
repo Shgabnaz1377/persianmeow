@@ -128,7 +128,9 @@ async function renewCode() {
       <span class="big-ico"><AppIcon name="trophy" /></span>
       <h2>{{ t('Sign in to join the league') }}</h2>
       <p class="muted">{{ t('Each week, learners in the league compare the XP they earned, Monday to Sunday. It is free and you can leave any time.') }}</p>
-      <RouterLink class="btn primary" :to="{ name: 'account', query: { next: '/league' } }">{{ t('Sign in') }}</RouterLink>
+      <p v-if="tab === 'friends'" class="muted small">{{ t('Friends are part of the league: sign in, choose a nickname, then follow your friends.') }}</p>
+      <!-- Back to this very page after signing in (the Friends tab too). -->
+      <RouterLink class="btn primary" :to="{ name: 'account', query: { next: route.fullPath } }">{{ t('Sign in') }}</RouterLink>
     </section>
 
     <section v-else-if="!league.loaded" class="card block"><p class="muted">{{ t('Checking…') }}</p></section>
@@ -144,6 +146,7 @@ async function renewCode() {
       <span class="big-ico"><AppIcon name="trophy" /></span>
       <h2>{{ t('Join the weekly league') }}</h2>
       <p class="muted small">{{ t('Each week, learners in the league compare the XP they earned, Monday to Sunday.') }}</p>
+      <p class="friends-note small"><AppIcon name="user" /> {{ t('Joining with a nickname also turns on Friends: follow friends and compare your weeks.') }}</p>
       <form class="form" @submit.prevent="join">
         <label for="nick">{{ t('Your nickname') }}</label>
         <input id="nick" v-model="nickname" autocomplete="nickname" :maxlength="NICK_MAX" minlength="2" required />
@@ -268,6 +271,8 @@ h1 { font-size: 1.6rem; font-weight: 800 }
 .form label { font-weight: 600; font-size: 0.92rem }
 .form input, .add input { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font-size: 1rem }
 .form input:focus, .add input:focus { border-color: var(--lapis); outline: none }
+.friends-note { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-weight: 600 }
+.friends-note .ico { flex: none; width: 18px; height: 18px; color: var(--lapis) }
 .note { margin: 2px 0 6px; padding: 8px 10px; border-radius: 10px; background: var(--sunk) }
 .err { color: var(--bad); margin: 0 }
 .ok { color: var(--good, var(--accent)); margin: 0; font-weight: 600 }

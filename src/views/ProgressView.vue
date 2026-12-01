@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import type { Level } from '@/content/types.ts'
 import { ALL_WORDS, LEVELS } from '@/content/course.ts'
 import { P, MAX_FREEZES, freezeSavedToday, learnedCount, seenCount, today, unitDone, streakActiveToday } from '@/lib/store.ts'
 import { BADGES, badgeStats } from '@/lib/badges.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import FoldSection from '@/components/FoldSection.vue'
+import CanDoSheet from '@/components/CanDoSheet.vue'
 import CoachCard from '@/components/CoachCard.vue'
 import { APP } from '@/app.ts'
 import { account } from '@/lib/account.ts'
@@ -43,6 +45,8 @@ const monthName = monthLabel(month, P.settings.lang)
 const repairable = computed(() => canRepair(P, today()))
 const pep = computed(() => P.settings.motivation)
 const shareLine = computed(() => t('{n}-day streak and {xp} XP learning with {app}!', { n: P.streak, xp: P.xp, app: APP.fullName }))
+/** The level whose can-do checklist is open (a sheet, so the page keeps fitting one screen). */
+const canDoLevel = ref<Level | null>(null)
 const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefined, { timeZone: 'UTC', month: 'short', day: 'numeric' })
 </script>
 
@@ -51,7 +55,10 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
     <div class="title-row">
       <div class="h-group">
         <h1>{{ t('Progress') }}</h1>
-        <RouterLink v-if="account.enabled" class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
+        <span v-if="account.enabled" class="social">
+          <RouterLink class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
+          <RouterLink class="chip-btn league-link friends-link" :to="{ name: 'league', query: { tab: 'friends' } }"><AppIcon name="user" />{{ t('Friends') }}</RouterLink>
+        </span>
       </div>
       <CoachCard v-if="APP.id === 'persianmeow' && pep" mini />
       <MeowCat v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="pep && streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
@@ -74,12 +81,15 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
       <div class="legend small muted">{{ t('Less') }} <span class="day l0"></span><span class="day l1"></span><span class="day l2"></span><span class="day l3"></span> {{ t('More') }}</div>
     </FoldSection>
 
-    <FoldSection :title="t('Levels')" :badge="`${unitsDone}/${unitsAll}`" open>
+    <FoldSection :title="t('Levels: what you can do')" :badge="`${unitsDone}/${unitsAll}`" open>
       <ul class="levels">
         <li v-for="lv in LEVELS" :key="lv.level">
-          <span class="lv">{{ lv.level }}</span>
-          <span class="meter accent"><i :style="{ width: Math.round((lv.units.filter(unitDone).length / lv.units.length) * 100) + '%' }"></i></span>
-          <span class="small muted">{{ lv.units.filter(unitDone).length }}/{{ lv.units.length }} {{ t('units') }}<template v-if="P.passed[lv.level]"> · {{ t('test passed') }}</template></span>
+          <button type="button" class="lv-row" :aria-label="t('{level}: what you can do', { level: lv.level })" @click="canDoLevel = lv.level">
+            <span class="lv">{{ lv.level }}</span>
+            <span class="meter accent"><i :style="{ width: Math.round((lv.units.filter(unitDone).length / lv.units.length) * 100) + '%' }"></i></span>
+            <span class="small muted">{{ lv.units.filter(unitDone).length }}/{{ lv.units.length }} {{ t('units') }}<template v-if="P.passed[lv.level]"> · {{ t('test passed') }}</template></span>
+            <AppIcon name="chev" class="lv-go" />
+          </button>
         </li>
       </ul>
     </FoldSection>
@@ -106,6 +116,7 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
         </li>
       </ul>
     </FoldSection>
+    <CanDoSheet :level="canDoLevel" @close="canDoLevel = null" />
   </main>
 </template>
 
@@ -131,8 +142,15 @@ h1 { font-size: 1.6rem; font-weight: 800 }
 .day.l3 { background: var(--accent) }
 .day.future { opacity: 0.3 }
 .legend { display: flex; align-items: center; gap: 4px }
-.levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
-.levels li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px }
+.levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px }
+.lv-row { width: 100%; display: grid; grid-template-columns: 36px 1fr auto 16px; align-items: center; gap: 12px; min-height: 26px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; border-radius: 8px }
+.lv-row:hover .lv-go, .lv-row:focus-visible .lv-go { color: var(--accent) }
+.lv-go { width: 16px; height: 16px; color: var(--muted); transform: rotate(-90deg) }
+.friends-link .ico { color: var(--lapis) }
+/* League and Friends share one line under the title, so the header is no taller than with League alone. */
+.social { display: inline-flex; gap: 5px; flex-wrap: nowrap }
+.social .chip-btn { padding: 3px 9px; font-size: 0.84rem; gap: 4px }
+.social .ico { width: 16px; height: 16px }
 .lv { font-family: var(--f-display); font-weight: 800 }
 .repair { font: inherit; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 0 6px; cursor: pointer; text-align: start; font-size: 0.78rem; line-height: 1.25 }
 .month { display: flex; flex-direction: column; gap: 4px }
@@ -153,6 +171,6 @@ h1 { font-size: 1.6rem; font-weight: 800 }
   .tile { padding: 9px 10px }
   .tile b { font-size: 1.4rem }
   .tile .eyebrow { font-size: 0.62rem; letter-spacing: 0.05em }
-  .levels li { grid-template-columns: 30px 1fr auto; gap: 10px }
+  .lv-row { grid-template-columns: 30px 1fr auto 16px; gap: 10px }
 }
 </style>

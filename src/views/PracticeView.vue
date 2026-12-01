@@ -4,6 +4,8 @@ import { ALL_WORDS } from '@/content/course.ts'
 import { mulberry32 } from '@/lib/random.ts'
 import { dayNumber } from '@/lib/srs.ts'
 import { P, alphabetDone, dueCount, seenCount, today } from '@/lib/store.ts'
+import { mistakeKeys } from '@/lib/mistakes.ts'
+import { mistakeItems } from '@/lib/exercises.ts'
 import { QUEST_XP, bonusTaken, claimQuest, questRows } from '@/lib/quests.ts'
 import { BOOST_MS, FISH, challengeFor, challengeProgress, monthKey, monthLabel } from '@/lib/motivation.ts'
 import { APP } from '@/app.ts'
@@ -44,6 +46,12 @@ const challenge = challengeFor(month)
 const monthName = monthLabel(month, P.settings.lang)
 const challengeHave = computed(() => Math.min(challenge.target, challengeProgress(P, month)))
 const due = computed(() => dueCount())
+/** Recent mistakes that can be practised: with any, the Review tile opens a sheet with both rounds. */
+const mistakeCount = computed(() => {
+  const { words, sentences } = mistakeItems(mistakeKeys(P.mistakes))
+  return Math.min(words.length, 10) + Math.min(sentences.length, 5)
+})
+const reviewOpen = ref(false)
 const wotd = (() => {
   const r = mulberry32(dayNumber())
   return ALL_WORDS[Math.floor(r() * ALL_WORDS.length)]
@@ -74,7 +82,12 @@ const persian = APP.id === 'persianmeow'
     </div>
 
     <nav class="tiles" :aria-label="t('Practice')">
-      <RouterLink v-if="seenCount() > 0" class="card tile act" :to="{ name: 'lesson', query: { review: '1' } }">
+      <button v-if="seenCount() > 0 && mistakeCount > 0" type="button" class="card tile act" @click="reviewOpen = true">
+        <span class="a-ico lapis"><AppIcon name="review" /></span>
+        <b>{{ due > 0 ? t('Review') : t('Practice') }}</b>
+        <span class="muted small">{{ due > 0 ? tn(due, '{n} word due today', '{n} words due today') : t('Your weakest words, or your mistakes.') }}</span>
+      </button>
+      <RouterLink v-else-if="seenCount() > 0" class="card tile act" :to="{ name: 'lesson', query: { review: '1' } }">
         <span class="a-ico lapis"><AppIcon name="review" /></span>
         <b>{{ due > 0 ? t('Review') : t('Practice') }}</b>
         <span class="muted small">{{ due > 0 ? tn(due, '{n} word due today', '{n} words due today') : t('Nothing due. Practise your weakest words.') }}</span>
@@ -117,6 +130,14 @@ const persian = APP.id === 'persianmeow'
     </nav>
 
     <InstallCard dismissible class="install" />
+
+    <BottomSheet :open="reviewOpen" labelledby="review-title" @close="reviewOpen = false">
+      <h2 id="review-title" class="q-title">{{ due > 0 ? t('Review') : t('Practice') }}</h2>
+      <nav class="cast-links" :aria-label="t('Review')">
+        <RouterLink class="card tile act" :to="{ name: 'lesson', query: { review: '1' } }"><b>🔁 {{ due > 0 ? t('Review') : t('Practice') }}</b><span class="muted small">{{ due > 0 ? tn(due, '{n} word due today', '{n} words due today') : t('Nothing due. Practise your weakest words.') }}</span></RouterLink>
+        <RouterLink class="card tile act" :to="{ name: 'lesson', query: { mistakes: '1' } }"><b>🎯 {{ t('Your mistakes') }}</b><span class="muted small">{{ tn(mistakeCount, 'Practise the {n} item you missed lately.', 'Practise the {n} items you missed lately.') }}</span></RouterLink>
+      </nav>
+    </BottomSheet>
 
     <BottomSheet :open="castOpen" labelledby="cast-title" @close="castOpen = false">
       <h2 id="cast-title" class="q-title">{{ t('The cast') }}</h2>
@@ -165,7 +186,7 @@ const persian = APP.id === 'persianmeow'
 <style scoped>
 .cast-links { display: flex; flex-direction: column; gap: 8px }
 .cast-links .tile { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: inherit; padding: 12px 14px }
-.practice { gap: 12px; padding-top: 14px }
+.practice { gap: 10px; padding-top: 14px }
 .today { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 .tile { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0 }
 .goal-num { font-family: var(--f-display); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2 }
@@ -194,7 +215,7 @@ const persian = APP.id === 'persianmeow'
 .wotd-row :deep(.fw) { align-items: flex-start; min-width: 0 }
 .wotd-row :deep(.spk) { width: 38px; height: 38px; flex: none }
 .en { font-weight: 600; font-size: 0.92rem; line-height: 1.3 }
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
 .act { text-decoration: none; color: var(--ink); text-align: start }
 .act:hover { border-color: var(--muted) }
 .act { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-content: start; padding: 10px 12px }

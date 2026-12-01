@@ -178,7 +178,8 @@ function goNext() {
 }
 function testA1() {
   finishWelcome()
-  router.push({ name: 'lesson', query: { test: 'A1' } })
+  // A placement run: passing A1 offers the A2 test, then B1… (LessonView).
+  router.push({ name: 'lesson', query: { test: 'A1', place: '1' } })
 }
 </script>
 

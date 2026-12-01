@@ -5,6 +5,7 @@ import { speak } from '@/lib/speech.ts'
 import { P } from '@/lib/store.ts'
 import { APP } from '@/app.ts'
 import FaText from '../FaText.vue'
+import TapText from '../TapText.vue'
 import SpeakButton from '../SpeakButton.vue'
 import CastSays from '../CastSays.vue'
 import { t } from '@/i18n/index.ts'
@@ -38,7 +39,7 @@ function remove(pos: number) {
     <CastSays :name="ex.speaker" :text="ex.to === 'en' ? ex.sentence.fa : undefined" :voice="ex.voice">
       <template v-if="ex.to === 'en'">
         <SpeakButton :text="ex.sentence.fa" :voice="ex.voice" />
-        <FaText :fa="ex.sentence.fa" :tr="ex.sentence.tr" size="lg" />
+        <TapText :fa="ex.sentence.fa" :tr="ex.sentence.tr" size="lg" :hide-tr="ex.hideTr" :keep-fa="ex.hideTr" :no-hints="ex.hideTr" />
       </template>
       <p v-else class="en-s">{{ ex.sentence.en }}</p>
     </CastSays>
@@ -46,7 +47,7 @@ function remove(pos: number) {
   <div v-else class="prompt">
     <template v-if="ex.to === 'en'">
       <SpeakButton :text="ex.sentence.fa" />
-      <FaText :fa="ex.sentence.fa" :tr="ex.sentence.tr" size="lg" />
+      <TapText :fa="ex.sentence.fa" :tr="ex.sentence.tr" size="lg" :hide-tr="ex.hideTr" :keep-fa="ex.hideTr" :no-hints="ex.hideTr" />
     </template>
     <p v-else class="en-s">{{ ex.sentence.en }}</p>
   </div>

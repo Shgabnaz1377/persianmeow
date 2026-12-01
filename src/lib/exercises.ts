@@ -1,8 +1,11 @@
 import type { DialogueLine, Level, Phrase, Sentence, Unit, Word } from '@/content/types.ts'
-import { ALL_UNITS, ALL_WORDS, LEVELS, type LessonKind, type WordRef, wordsFor } from '@/content/course.ts'
+import { ALL_UNITS, ALL_WORDS, LEVELS, type LessonKind, type WordRef, unitById, wordByKey, wordsFor } from '@/content/course.ts'
 import { LETTERS, LETTER_GROUPS, letterByFa, letterForms, type Letter } from '@/content/alphabet.ts'
 import { stripPunct } from '@/content/validate.ts'
-import { acceptedForms, gradeTyped } from './grade.ts'
+import { acceptedForms, gradeDictation, gradeSpoken, gradeTyped } from './grade.ts'
+import { sentenceKey } from './mistakes.ts'
+import { SPOKEN_SHOWN } from '@/content/spoken/index.ts'
+import { APP } from '@/app.ts'
 import { chance, pick, pickOne, shuffle } from './random.ts'
 import { t } from '@/i18n/index.ts'
 import { dialogueVoices, type VoiceId } from '@/content/speakers.ts'
@@ -35,6 +38,8 @@ export interface Prompt extends Shown {
   listen?: boolean
   who?: string
   passage?: Phrase[]
+  /** No tap-a-word meanings (hard mode, or where they would give the answer away). */
+  noHints?: boolean
 }
 
 export interface ChoiceEx {
@@ -51,6 +56,12 @@ export interface ChoiceEx {
   /** Spaced-review card this exercise updates. */
   srs?: string
   isNew?: boolean
+  /** What each option means (a word's Persian and meaning), shown when that option was picked wrongly. */
+  glosses?: (Shown | undefined)[]
+  /** Show the reveal even after a right answer (true/false, fill the gap). */
+  alwaysReveal?: boolean
+  /** Key for "Your mistakes" when it is not a review card (a sentence: lib/mistakes.ts sentenceKey). */
+  item?: string
 }
 
 export interface MatchEx {
@@ -78,6 +89,9 @@ export interface BuildEx {
   /** The cast member who says the sentence, and their voice. */
   speaker?: string
   voice?: VoiceId
+  /** Hard mode: no Finglish on the sentence or the tiles. */
+  hideTr?: boolean
+  item?: string
 }
 
 export interface TypeEx {
@@ -88,6 +102,21 @@ export interface TypeEx {
   reveal: Shown
   note?: string
   srs?: string
+  /** Listen and type: the answer is the Persian itself, typed in script or Finglish. */
+  dictation?: { fa: string; tr: string }
+  item?: string
+}
+
+/** Say it: the learner reads the prompt aloud and speech recognition checks it (never blocks a lesson). */
+export interface SpeakEx {
+  kind: 'speak'
+  title: string
+  prompt: Prompt
+  /** What may be heard: the written sentence and, where there is one, its everyday spoken form. */
+  accepted: string[]
+  reveal: Shown
+  srs?: string
+  item?: string
 }
 
 export interface CardEx {
@@ -101,7 +130,7 @@ export interface CardEx {
   unitId?: string
 }
 
-export type Ex = ChoiceEx | MatchEx | BuildEx | TypeEx | CardEx
+export type Ex = ChoiceEx | MatchEx | BuildEx | TypeEx | CardEx | SpeakEx
 export type Answer = number | number[] | string | 'done' | null
 
 export interface Grade {
@@ -116,8 +145,12 @@ export function grade(ex: Ex, answer: Answer): Grade {
     case 'match':
     case 'card':
       return { ok: true }
+    case 'speak':
+      // 'done' = skipped (no microphone, "can't speak now"): it never counts against the learner.
+      return { ok: answer === 'done' || (typeof answer === 'string' && gradeSpoken(answer, ex.accepted)) }
     case 'type': {
-      const r = gradeTyped(typeof answer === 'string' ? answer : '', ex.accepted)
+      const typed = typeof answer === 'string' ? answer : ''
+      const r = ex.dictation ? gradeDictation(typed, ex.dictation.fa, ex.dictation.tr) : gradeTyped(typed, ex.accepted)
       return r.typo ? { ok: true, note: t('Watch the spelling: “{w}”.', { w: r.typo }) } : { ok: r.ok }
     }
     case 'build': {
@@ -160,7 +193,7 @@ export function faToEn(w: Word, pool: readonly Word[], opts: { srs?: string; isN
   return {
     kind: 'choice', title: t('What does this mean?'), prompt: { fa: w.fa, tr: w.tr, audio: w.fa },
     options: options.map((o) => ({ en: o.en })), answer: options.indexOf(w), faOptions: false,
-    reveal: show(w), note: w.note, ...opts,
+    reveal: show(w), note: w.note, glosses: options.map(show), ...opts,
   }
 }
 
@@ -169,7 +202,7 @@ export function enToFa(w: Word, pool: readonly Word[], opts: { srs?: string } = 
   return {
     kind: 'choice', title: t('Which one means “{w}”?', { w: w.en }), prompt: {},
     options: options.map((o) => ({ fa: o.fa, tr: o.tr })), answer: options.indexOf(w), faOptions: true,
-    reveal: show(w), note: w.note, ...opts,
+    reveal: show(w), note: w.note, glosses: options.map(show), ...opts,
   }
 }
 
@@ -178,7 +211,7 @@ export function listenEx(w: Word, pool: readonly Word[], opts: { srs?: string } 
   return {
     kind: 'choice', title: t('Listen, then pick the meaning'), prompt: { audio: w.fa, listen: true },
     options: options.map((o) => ({ en: o.en })), answer: options.indexOf(w), faOptions: false,
-    reveal: show(w), ...opts,
+    reveal: show(w), glosses: options.map(show), ...opts,
   }
 }
 
@@ -218,6 +251,7 @@ export function buildToEn(s: Sentence, pool: readonly Phrase[], unitId?: string)
   return {
     kind: 'build', title: t('Translate this sentence'), to: 'en', sentence: s,
     tiles: shuffle([...target, ...extras].map((w) => ({ key: w, en: w }))), target, note: s.note, ...saidBy(s, unitId),
+    item: unitId ? sentenceKey(unitId, s.fa) : undefined,
   }
 }
 
@@ -229,6 +263,7 @@ export function buildToFa(s: Sentence, pool: readonly Word[], unitId?: string): 
   return {
     kind: 'build', title: t('Write this in Persian'), to: 'fa', sentence: s,
     tiles: shuffle([...real, ...extras]), target: s.tiles, note: s.note, ...saidBy(s, unitId),
+    item: unitId ? sentenceKey(unitId, s.fa) : undefined,
   }
 }
 
@@ -238,13 +273,96 @@ export function sentenceMeaning(s: Phrase, pool: readonly Phrase[], title = t('W
   return {
     kind: 'choice', title, prompt: { fa: s.fa, tr: s.tr, audio: s.fa, ...by },
     options: options.map((o) => ({ en: o.en })), answer: options.indexOf(s), faOptions: false, reveal: { ...show(s), voice: by.voice },
+    glosses: options.map(show),
   }
+}
+
+/* ---------- Newer exercise kinds ---------- */
+
+/** "Does it mean …?": a word and a meaning that is right half the time. */
+export function trueFalseEx(w: Word, pool: readonly Word[], opts: { srs?: string } = {}): ChoiceEx {
+  const wrong = optionsFor(w, pool).find((o) => o.en !== w.en && o.fa !== w.fa)
+  const meant = chance(0.5) || !wrong ? w : wrong
+  return {
+    kind: 'choice', title: t('Does it mean “{w}”?', { w: meant.en }), prompt: { fa: w.fa, tr: w.tr, audio: w.fa },
+    options: [{ en: t('Yes') }, { en: t('No') }], answer: meant === w ? 0 : 1, faOptions: false,
+    reveal: show(w), alwaysReveal: true, note: w.note, ...opts,
+  }
+}
+
+/** A tile's Finglish without the linking ezâfe, so the right option does not stand out. */
+const bareTr = (tr: string) => tr.replace(/-y?e$/, '')
+
+/** Fill the gap: a known sentence with one word missing, and 4 words to choose from. */
+export function fillGapEx(s: Sentence, pool: readonly Word[], unitId?: string): ChoiceEx | null {
+  const known = new Set(pool.map((w) => w.fa))
+  const slots = s.tiles.map((_, i) => i).filter((i) => !s.tiles[i].includes(' ') && s.tiles[i].length >= 2)
+  if (s.tiles.length < 2 || !slots.length) return null
+  const preferred = slots.filter((i) => known.has(s.tiles[i]))
+  const gap = pickOne(preferred.length ? preferred : slots)
+  const inSentence = new Set(s.tiles)
+  const others = uniqBy(
+    [...shuffle(pool), ...shuffle(ALL_WORDS.map((r) => r.word))].filter((w) => !w.fa.includes(' ') && !inSentence.has(w.fa)),
+    (w) => w.fa,
+  ).slice(0, 3)
+  const right: Shown = { fa: s.tiles[gap], tr: bareTr(s.trTiles[gap] ?? '') }
+  const options: Shown[] = shuffle([right, ...others.map((w) => ({ fa: w.fa, tr: w.tr }))])
+  const meaning = (fa: string) => pool.find((w) => w.fa === fa) ?? ALL_WORDS.find((r) => r.word.fa === fa)?.word
+  const by = saidBy(s, unitId)
+  const blank = '_____'
+  return {
+    kind: 'choice', title: t('Fill in the gap'),
+    prompt: { fa: s.tiles.map((x, i) => (i === gap ? blank : x)).join(' '), tr: s.trTiles.map((x, i) => (i === gap ? blank : x)).join(' '), en: s.en },
+    options, answer: options.indexOf(right), faOptions: true, reveal: { ...show(s), voice: by.voice }, alwaysReveal: true,
+    glosses: options.map((o) => { const w = o.fa ? meaning(o.fa) : undefined; return w ? show(w) : undefined }),
+    note: s.note, item: unitId ? sentenceKey(unitId, s.fa) : undefined,
+  }
+}
+
+/** Listen and type: a known word or short sentence, played from its recording, typed in Persian or Finglish. */
+export function dictationEx(p: Phrase & { note?: string }, opts: { srs?: string; item?: string; voice?: VoiceId; speaker?: string } = {}): TypeEx {
+  const { voice, speaker, ...keys } = opts
+  return {
+    kind: 'type', title: t('Type what you hear'), prompt: { audio: p.fa, listen: true, voice, speaker },
+    accepted: [p.fa, p.tr], dictation: { fa: p.fa, tr: p.tr }, reveal: { ...show(p), voice }, note: p.note, ...keys,
+  }
+}
+
+/** Say it out loud: graded by speech recognition where the browser has it (LessonOptions.canSay). */
+export function speakEx(p: Phrase, opts: { srs?: string; item?: string; voice?: VoiceId; speaker?: string } = {}): SpeakEx {
+  const { voice, speaker, ...keys } = opts
+  const spoken = SPOKEN_SHOWN[p.fa]
+  return {
+    kind: 'speak', title: t('Say this out loud'), prompt: { fa: p.fa, tr: p.tr, audio: p.fa, voice, speaker },
+    accepted: spoken ? [p.fa, spoken] : [p.fa], reveal: { ...show(p), voice }, ...keys,
+  }
+}
+
+/** Dictation needs Persian (script or Finglish answers) and a recording of the exact text. */
+const canDictate = (o: LessonOptions, text: string, voice?: VoiceId) => APP.target === 'fa' && o.hasVoice && !!o.canHear?.(text, voice)
+/** Speaking needs speech recognition (and the learner willing to speak) and a recording to imitate. */
+const canSayIt = (o: LessonOptions, text: string, voice?: VoiceId) => !!o.canSay && !!o.canHear?.(text, voice)
+
+/** One dictation and one speaking item from a unit's short sentences, when audio and the browser allow. */
+function sentenceExtras(u: Unit, o: LessonOptions): Ex[] {
+  const out: Ex[] = []
+  const short = shuffle(u.sentences.filter((s) => s.tiles.length <= 4))
+  const d = short.find((s) => canDictate(o, s.fa, saidBy(s, u.id).voice))
+  if (d) out.push(dictationEx(d, { ...saidBy(d, u.id), item: sentenceKey(u.id, d.fa) }))
+  const sp = short.find((s) => s !== d && canSayIt(o, s.fa, saidBy(s, u.id).voice))
+  if (sp) out.push(speakEx(sp, { ...saidBy(sp, u.id), item: sentenceKey(u.id, sp.fa) }))
+  return out
 }
 
 /* ---------- Lessons ---------- */
 
 export interface LessonOptions {
+  /** Listening exercises can be included (audio exists and the learner has not said "can't listen now"). */
   hasVoice: boolean
+  /** Does this exact text have a recording (in this voice)? Dictation and speaking items need one. */
+  canHear?: (text: string, voice?: VoiceId) => boolean
+  /** Speaking items can be included: speech recognition works here and the learner can speak now. */
+  canSay?: boolean
   /** Spaced-review keys already seen, to flag new words. */
   seen?: (key: string) => boolean
 }
@@ -278,6 +396,12 @@ function wordsLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
   rest.push(o.hasVoice ? listenEx(lw, pool, { srs: srsKey(u, lw) }) : enToFa(lw, pool, { srs: srsKey(u, lw) }))
   const digits = words.filter((w) => w.digit)
   if (digits.length) pick(digits, 2).forEach((w) => rest.push(digitEx(w, pool)))
+  const tw = pickOne(words)
+  rest.push(trueFalseEx(tw, pool, { srs: srsKey(u, tw) }))
+  const dw = shuffle(words).find((w) => canDictate(o, w.fa))
+  if (dw) rest.push(dictationEx(dw, { srs: srsKey(u, dw) }))
+  const sw = shuffle(words).find((w) => w !== dw && canSayIt(o, w.fa))
+  if (sw) rest.push(speakEx(sw, { srs: srsKey(u, sw) }))
   return [...intro, ...shuffle(rest)]
 }
 
@@ -297,6 +421,9 @@ function sentencesLesson(u: Unit, o: LessonOptions): Ex[] {
   u.sentences.forEach((s, i) => ex.push(i % 2 === 0 ? buildToEn(s, u.sentences, u.id) : buildToFa(s, u.words, u.id)))
   pick(u.sentences, 3).forEach((s) => ex.push(chance(0.5) ? buildToFa(s, u.words, u.id) : buildToEn(s, u.sentences, u.id)))
   ex.push(matchEx(u.words))
+  const gap = fillGapEx(pickOne(u.sentences), u.words, u.id)
+  if (gap) ex.push(gap)
+  ex.push(...sentenceExtras(u, o))
   if (o.hasVoice) {
     const s = pickOne(u.sentences)
     const options = optionsFor(s, u.sentences, ALL_UNITS.flatMap((x) => x.sentences))
@@ -392,6 +519,85 @@ export function levelTest(level: Level): Ex[] {
 }
 
 export const TEST_PASS = 0.8
+
+/** Hard mode: no Finglish anywhere, and no tap-a-word meanings. */
+function hardened(ex: Ex): Ex {
+  switch (ex.kind) {
+    case 'choice':
+      return { ...ex, prompt: { ...ex.prompt, hideTr: true, noHints: true }, options: ex.options.map((o) => (o.fa ? { ...o, hideTr: true } : o)) }
+    case 'type':
+    case 'speak':
+      return { ...ex, prompt: { ...ex.prompt, hideTr: true, noHints: true } }
+    case 'build':
+      return { ...ex, hideTr: true, tiles: ex.tiles.map((tile) => ({ key: tile.key, fa: tile.fa, en: tile.en })) }
+    case 'match':
+      return { ...ex, hideTr: true }
+    default:
+      return ex
+  }
+}
+
+/**
+ * Hard mode, for a finished unit: mostly typed answers (meanings, dictation) and sentence building,
+ * with no Finglish hints. Finishing it turns the unit gold (LessonView).
+ */
+export function hardLesson(u: Unit, o: LessonOptions): Ex[] {
+  const ex: Ex[] = pick(u.words, 8).map((w, i) => {
+    const srs = srsKey(u, w)
+    if (i % 3 === 2 && canDictate(o, w.fa)) return dictationEx(w, { srs })
+    if (i % 4 === 3) return enToFa(w, u.words, { srs })
+    return typeEx(w, { srs })
+  })
+  u.sentences.forEach((s, i) => ex.push(i % 2 ? buildToEn(s, u.sentences, u.id) : buildToFa(s, u.words, u.id)))
+  const gap = fillGapEx(pickOne(u.sentences), u.words, u.id)
+  if (gap) ex.push(gap)
+  ex.push(...sentenceExtras(u, o).filter((e) => e.kind === 'speak'))
+  ex.push(matchEx(u.words))
+  return shuffle(ex).map(hardened)
+}
+
+/** Extra XP for finishing a unit in hard mode. */
+export const HARD_XP = 30
+/** Finish hard mode with at most this many mistakes to turn the unit gold. */
+export const GOLD_MAX_MISTAKES = 3
+
+/** A checkpoint after a unit: a short review of its words, a gap to fill and a true/false item. */
+export function checkpointLesson(u: Unit, o: LessonOptions): Ex[] {
+  const refs = pick(ALL_WORDS.filter((r) => r.unit === u), 8)
+  const ex = reviewLesson(refs, o)
+  const tf = pickOne(u.words)
+  ex.push(trueFalseEx(tf, u.words, { srs: srsKey(u, tf) }))
+  for (const s of pick(u.sentences, 2)) {
+    const gap = fillGapEx(s, u.words, u.id)
+    if (gap) ex.push(gap)
+  }
+  return shuffle(ex)
+}
+
+/** The words and sentences behind "Your mistakes" keys (unknown keys are skipped). */
+export function mistakeItems(keys: readonly string[]) {
+  const words: WordRef[] = []
+  const sentences: { unit: Unit; sentence: Sentence }[] = []
+  for (const k of keys) {
+    const w = wordByKey.get(k)
+    if (w) { words.push(w); continue }
+    const m = /^s:([^:]+):(.+)$/.exec(k)
+    if (!m) continue
+    const unit = unitById.get(m[1])
+    const sentence = unit?.sentences.find((s) => s.fa === m[2])
+    if (unit && sentence) sentences.push({ unit, sentence })
+  }
+  return { words, sentences }
+}
+
+/** A round over the learner's recent mistakes: up to 10 words and 5 sentences, most recent first. */
+export function mistakesLesson(keys: readonly string[], o: LessonOptions): Ex[] {
+  const { words, sentences } = mistakeItems(keys)
+  const ex = reviewLesson(words.slice(0, 10), o)
+  sentences.slice(0, 5).forEach(({ unit, sentence }, i) =>
+    ex.push(i % 2 ? buildToFa(sentence, unit.words, unit.id) : buildToEn(sentence, unit.sentences, unit.id)))
+  return shuffle(ex)
+}
 
 /* ---------- Alphabet ---------- */
 

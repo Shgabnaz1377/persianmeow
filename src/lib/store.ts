@@ -14,6 +14,7 @@ import { APP } from '@/app.ts'
 import { trackOf } from '@/content/tracks/index.ts'
 import { MILESTONE_FISH, boostLeft, cleanCount, cleanReason, isMilestone, monthKey, type Reason } from './motivation.ts'
 export type { Reason } from './motivation.ts'
+import { cleanMistakes, type Mistakes } from './mistakes.ts'
 
 export interface Settings {
   mode: ScriptMode
@@ -31,6 +32,10 @@ export interface Settings {
   motivation: boolean
   /** Why the learner is learning, asked on the first visit ('' = not said). */
   reason: Reason
+  /** "Can't listen now": no listening exercises until this time (ms; 0 = off). Kept per device. */
+  noListenUntil: number
+  /** "Can't speak now": no speaking exercises until this time (ms; 0 = off). Kept per device. */
+  noSpeakUntil: number
 }
 
 export interface Progress {
@@ -71,6 +76,10 @@ export interface Progress {
   lostDay: number
   /** Daily quests claimed per month ('YYYY-MM'), for the monthly challenge. */
   monthQuests: Record<string, number>
+  /** Units replayed in hard mode (no Finglish, typed answers): their gold state. Older saves get {}. */
+  gold: Record<string, true>
+  /** Recent mistakes for the "Your mistakes" round (lib/mistakes.ts). Older saves get {}. */
+  mistakes: Mistakes
   settings: Settings
 }
 
@@ -112,9 +121,10 @@ export function freshProgress(): Progress {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
     days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(), saveBonus: false,
     fishGot: 0, fishSpent: 0, boostUntil: 0, lostStreak: 0, lostDay: 0, monthQuests: {},
+    gold: {}, mistakes: {},
     settings: {
       mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto', wordVoice: 'm',
-      motivation: true, reason: '',
+      noListenUntil: 0, noSpeakUntil: 0, motivation: true, reason: '',
     },
   }
 }
@@ -129,6 +139,15 @@ export function cleanMonthQuests(m: unknown): Record<string, number> {
   for (const [k, v] of Object.entries(m)) if (/^\d{4}-\d{2}$/.test(k) && cleanCount(v)) out[k] = cleanCount(v)
   return out
 }
+/** A saved { key: true } object made safe. */
+export function cleanFlags(raw: unknown): Record<string, true> {
+  const out: Record<string, true> = {}
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) if (v === true) out[k] = true
+  }
+  return out
+}
+const until = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0)
 
 /** Merge saved JSON onto a fresh progress object, ignoring anything malformed. */
 export function parseProgress(raw: string | null): Progress {
@@ -150,6 +169,10 @@ export function parseProgress(raw: string | null): Progress {
     p.monthQuests = cleanMonthQuests(p.monthQuests)
     p.settings.motivation = p.settings.motivation !== false
     p.settings.reason = cleanReason(p.settings.reason)
+    p.gold = cleanFlags(p.gold)
+    p.mistakes = cleanMistakes(p.mistakes)
+    p.settings.noListenUntil = until(p.settings.noListenUntil)
+    p.settings.noSpeakUntil = until(p.settings.noSpeakUntil)
     return p
   } catch {
     return base
@@ -317,6 +340,19 @@ export function weakWords(limit = 10): WordRef[] {
 }
 export const learnedCount = () => ALL_WORDS.filter((w) => P.cards[w.key] && isLearned(P.cards[w.key])).length
 export const seenCount = () => Object.keys(P.cards).length
+
+/* ---------- Can't listen / can't speak now ---------- */
+
+/** How long "Can't listen now" and "Can't speak now" last. */
+export const PAUSE_MS = 60 * 60 * 1000
+export type Pause = 'listen' | 'speak'
+const pauseField = (what: Pause): 'noListenUntil' | 'noSpeakUntil' => (what === 'listen' ? 'noListenUntil' : 'noSpeakUntil')
+/** Is listening (or speaking) switched off right now? */
+export const paused = (what: Pause, now = Date.now()) => P.settings[pauseField(what)] > now
+/** Switch listening (or speaking) off for the next hour, or back on. */
+export function setPaused(what: Pause, on: boolean, now = Date.now()) {
+  P.settings[pauseField(what)] = on ? now + PAUSE_MS : 0
+}
 
 /* ---------- Unlocking ---------- */
 

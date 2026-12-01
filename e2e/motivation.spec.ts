@@ -14,22 +14,28 @@ const ignoreFonts = (p: string[]) => p.filter((x) => !/fonts\.(googleapis|gstati
 const fitsScreen = (page: Page) => page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
 
 /** Save a progress object (merged onto a learner who has finished a lesson, so the welcome stays away). */
-async function seed(page: Page, extra: (day: number) => Record<string, unknown>) {
+async function seed(page: Page, extra: (day: number) => Record<string, unknown>, path: string) {
   // Today's day number as the app counts it (the browser runs on this machine, in the same time zone).
   const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)
+  const settings = page.getByRole('heading', { name: 'Settings', level: 1 })
   await page.goto('/#/settings')
+  await expect(settings).toBeVisible()
   await page.evaluate((more) => {
     localStorage.setItem('bale-farsi:v1', JSON.stringify({ v: 1, done: { 'a1-greetings/words-1': true }, ...more }))
   }, extra(day))
+  // Reload so the app starts from the saved progress, and let it settle before moving on (or the router could
+  // still be finishing its first navigation and put the old address back).
   await page.reload()
+  await expect(settings).toBeVisible()
+  await page.goto(path)
+  await expect(page).toHaveURL((u) => u.hash === path.slice(path.indexOf('#')))
 }
 
 test('the fish shop refills hearts, repairs a lost streak and starts double XP; Practice and Progress still fit', async ({ page }) => {
   const problems = watchConsole(page)
   await page.setViewportSize({ width: 390, height: 844 })
   // A 12-day streak that broke two days ago (one day missed), 300 fish, 1 heart left.
-  await seed(page, (day) => ({ xp: 400, streak: 12, bestStreak: 12, lastDay: day - 2, hearts: 1, heartsDay: day, fishGot: 300, fishSpent: 0 }))
-  await page.goto('/#/practice')
+  await seed(page, (day) => ({ xp: 400, streak: 12, bestStreak: 12, lastDay: day - 2, hearts: 1, heartsDay: day, fishGot: 300, fishSpent: 0 }), '/#/practice')
   await expect(page.getByText(/Your 12-day streak broke/)).toBeVisible()
   expect(await fitsScreen(page)).toBe(true)
   await page.goto('/#/progress')
@@ -61,9 +67,8 @@ test('the fish shop refills hearts, repairs a lost streak and starts double XP; 
 
 test('reaching a 7-day streak opens the celebration with Pishi, unless motivational messages are off', async ({ page }) => {
   const problems = watchConsole(page)
-  await seed(page, (day) => ({ xp: 100, streak: 6, bestStreak: 6, lastDay: day - 1, hearts: 5, heartsDay: day }))
   // Reading a new fact with full hearts earns XP: the first XP today moves the streak to 7.
-  await page.goto('/#/did-you-know')
+  await seed(page, (day) => ({ xp: 100, streak: 6, bestStreak: 6, lastDay: day - 1, hearts: 5, heartsDay: day }), '/#/did-you-know')
   const party = page.getByRole('dialog', { name: '7-day streak!' })
   await expect(party).toBeVisible({ timeout: 8000 })
   await expect(party.getByText('+25 fish for Pishi')).toBeVisible()
@@ -71,8 +76,7 @@ test('reaching a 7-day streak opens the celebration with Pishi, unless motivatio
   await party.getByRole('button', { name: 'Continue' }).click()
   await expect(party).toBeHidden()
 
-  await seed(page, (day) => ({ xp: 100, streak: 6, bestStreak: 6, lastDay: day - 1, hearts: 5, heartsDay: day, settings: { motivation: false } }))
-  await page.goto('/#/did-you-know')
+  await seed(page, (day) => ({ xp: 100, streak: 6, bestStreak: 6, lastDay: day - 1, hearts: 5, heartsDay: day, settings: { motivation: false } }), '/#/did-you-know')
   await expect(page.getByText(/Hearts are full/)).toBeVisible({ timeout: 8000 })
   await expect(page.getByRole('dialog', { name: '7-day streak!' })).toHaveCount(0)
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('bale-farsi:v1') ?? '{}'))
@@ -82,8 +86,7 @@ test('reaching a 7-day streak opens the celebration with Pishi, unless motivatio
 
 test('motivational messages can be switched off in Settings', async ({ page }) => {
   const problems = watchConsole(page)
-  await seed(page, () => ({ xp: 20 }))
-  await page.goto('/#/practice')
+  await seed(page, () => ({ xp: 20 }), '/#/practice')
   await expect(page.getByRole('region', { name: 'Your coach' })).toBeVisible()
   await page.goto('/#/settings')
   await page.getByRole('button', { name: 'Lessons', expanded: false }).click()
@@ -102,8 +105,7 @@ test('motivational messages can be switched off in Settings', async ({ page }) =
 
 test('the daily quests sheet shows the fish bonus and this month’s challenge', async ({ page }) => {
   const problems = watchConsole(page)
-  await seed(page, (day) => ({ xp: 40, days: { [day]: 40 }, lastDay: day, streak: 1, hearts: 5, heartsDay: day }))
-  await page.goto('/#/practice')
+  await seed(page, (day) => ({ xp: 40, days: { [day]: 40 }, lastDay: day, streak: 1, hearts: 5, heartsDay: day }), '/#/practice')
   await page.getByRole('button', { name: /Daily quests/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Daily quests' })
   await expect(sheet.getByRole('heading', { name: / challenge$/ })).toBeVisible()

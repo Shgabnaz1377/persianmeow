@@ -12,19 +12,21 @@ const input = ref<HTMLTextAreaElement | null>(null)
 
 onMounted(() => {
   input.value?.focus()
-  if (props.ex.prompt.audio && P.settings.autoplay) speak(props.ex.prompt.audio)
+  // A dictation always plays its recording first (like a listening exercise).
+  if (props.ex.prompt.audio && (props.ex.dictation || P.settings.autoplay)) speak(props.ex.prompt.audio, false, props.ex.prompt.voice)
 })
 </script>
 
 <template>
   <PromptBox :prompt="ex.prompt" />
-  <label class="sr-only" for="type-answer">{{ t('Your answer in English') }}</label>
+  <label class="sr-only" for="type-answer">{{ ex.dictation ? t('What you heard, in Persian script or Finglish') : t('Your answer in English') }}</label>
   <textarea
     id="type-answer"
     ref="input"
     class="type-in"
     rows="2"
-    :placeholder="t('Type in English')"
+    :dir="ex.dictation ? 'auto' : undefined"
+    :placeholder="ex.dictation ? t('Type it in Persian or Finglish') : t('Type in English')"
     autocomplete="off"
     autocapitalize="off"
     spellcheck="false"

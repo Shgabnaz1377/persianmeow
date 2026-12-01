@@ -103,3 +103,48 @@ export function acceptedForms(en: string, alt: string[] = []): string[] {
   }
   return [...out]
 }
+
+/** Finglish typed loosely: case, long-vowel hats, hyphens, apostrophes and spaces ignored; x = kh, q = gh, aa = â. */
+export function normFinglish(s: string): string {
+  return String(s ?? '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/x/g, 'kh')
+    .replace(/q/g, 'gh')
+    .replace(/[^a-z0-9]+/g, '')
+    .replace(/aa/g, 'a')
+}
+
+/** Persian script compared without spaces or ZWNJ (learners type می‌خواهم as میخواهم or می خواهم). */
+const squashFa = (s: string) => normFa(s).replace(/\s+/g, '')
+const ARABIC_SCRIPT = /\p{Script=Arabic}/u
+
+/** Typos forgiven in a typed or heard answer of this length. */
+const slack = (n: number) => (n >= 12 ? Math.max(2, Math.floor(n / 10)) : n >= 4 ? 1 : 0)
+
+/**
+ * Grade a dictation (listen and type): Persian script or Finglish are both accepted.
+ * A small typo still passes, and comes back as the form to show ("Watch the spelling").
+ */
+export function gradeDictation(answer: string, fa: string, tr: string): TypedResult {
+  if (!String(answer ?? '').trim()) return { ok: false }
+  const script = ARABIC_SCRIPT.test(answer)
+  const a = script ? squashFa(answer) : normFinglish(answer)
+  const want = script ? squashFa(fa) : normFinglish(tr)
+  if (!a || !want) return { ok: false }
+  if (a === want) return { ok: true }
+  if (lev(a, want) <= slack(want.length)) return { ok: true, typo: script ? fa : tr }
+  return { ok: false }
+}
+
+/**
+ * Grade what speech recognition heard against the sentence to say. Loose on purpose: letter variants
+ * (ي/ی, ك/ک), diacritics, spaces and punctuation are ignored, and about one letter in four may differ.
+ * `heard` may hold several alternatives, one per line; any of them passing is enough.
+ */
+export function gradeSpoken(heard: string, targets: string[]): boolean {
+  const wants = targets.map(squashFa).filter(Boolean)
+  return String(heard ?? '').split('\n').map(squashFa).filter(Boolean)
+    .some((h) => wants.some((w) => h === w || lev(h, w) <= Math.max(1, Math.floor(w.length / 4))))
+}

@@ -100,13 +100,16 @@ function started(text: string, voice?: VoiceId): () => void {
 export const isSpeaking = (text: string, voice?: VoiceId) =>
   !!nowSpeaking.value && nowSpeaking.value.text === text && (voice === undefined || nowSpeaking.value.voice === voice)
 
-function playClip(key: string, slow: boolean): Promise<void> {
+/** Playback rate: `slow` is the slow button (0.7×); a number is a rate of its own (shadowing plays at 1.1×). */
+const rateOf = (slow: boolean | number) => (typeof slow === 'number' ? slow : slow ? 0.7 : 1)
+
+function playClip(key: string, slow: boolean | number): Promise<void> {
   return new Promise((resolve) => {
     try {
       current?.pause()
       const a = new Audio(clipUrl(key))
       current = a
-      a.playbackRate = slow ? 0.7 : 1
+      a.playbackRate = rateOf(slow)
       a.preservesPitch = true
       a.onended = () => resolve()
       a.onerror = () => resolve()
@@ -119,7 +122,7 @@ function playClip(key: string, slow: boolean): Promise<void> {
 
 /** Speak Persian text. Resolves when it finishes (or straight away if nothing can say it). */
 /** Speak text: in a dialogue speaker's voice when given, otherwise the narrator's. */
-export function speak(text: string, slow = false, voice?: VoiceId): Promise<void> {
+export function speak(text: string, slow: boolean | number = false, voice?: VoiceId): Promise<void> {
   if (!text) return Promise.resolve()
   const key = clipFor(text, voice)
   lastHeard.value = { text, voice, clip: key, at: Date.now() }
@@ -134,7 +137,7 @@ export function speak(text: string, slow = false, voice?: VoiceId): Promise<void
       .catch(() => undefined)
       .then(() => {
         const done = started(text, voice)
-        return TextToSpeech.speak({ text, lang: APP.ttsLang, rate: slow ? 0.6 : 0.9, category: 'playback' }).finally(done)
+        return TextToSpeech.speak({ text, lang: APP.ttsLang, rate: slow === true ? 0.6 : 0.9 * (typeof slow === 'number' ? slow : 1), category: 'playback' }).finally(done)
       })
       .catch(() => undefined)
   }
@@ -144,7 +147,7 @@ export function speak(text: string, slow = false, voice?: VoiceId): Promise<void
       const u = new SpeechSynthesisUtterance(text)
       u.voice = webVoice
       u.lang = webVoice!.lang
-      u.rate = slow ? 0.55 : 0.85
+      u.rate = slow === true ? 0.55 : 0.85 * (typeof slow === 'number' ? slow : 1)
       const done = started(text, voice)
       u.onend = () => { done(); resolve() }
       u.onerror = () => { done(); resolve() }

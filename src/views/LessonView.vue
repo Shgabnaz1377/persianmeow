@@ -9,7 +9,7 @@ import { vowelsLesson } from '@/lib/vowelsLesson.ts'
 import { provideFaLevel } from '@/lib/vowelMarks.ts'
 import {
   alphabetLesson, checkpointLesson, grade, hardLesson, levelTest, mistakesLesson, reviewLesson, unitLesson,
-  GOLD_MAX_MISTAKES, HARD_XP, TEST_PASS, type Answer, type Ex, type Grade, type Shown,
+  GOLD_MAX_MISTAKES, HARD_XP, TEST_PASS, type Answer, type Ex, type Grade, type Heard, type Shown,
 } from '@/lib/exercises.ts'
 import {
   P, addXp, bumpQuest, dueWords, earnFish, gainHeart, hasSeen, loseHeart, outOfHearts, paused, recordCard, rollDay, setPaused, today, unitDone,
@@ -35,6 +35,7 @@ import BuildEx from '@/components/ex/BuildEx.vue'
 import TypeEx from '@/components/ex/TypeEx.vue'
 import CardEx from '@/components/ex/CardEx.vue'
 import SpeakEx from '@/components/ex/SpeakEx.vue'
+import ProduceEx from '@/components/ex/ProduceEx.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import { t, tn } from '@/i18n/index.ts'
 import { APP } from '@/app.ts'
@@ -66,7 +67,10 @@ let doneKey = ''
 let title = ''
 let queue: Ex[] = []
 // "Can't listen now" / "Can't speak now" leave those exercises out for an hour.
-const opts = { hasVoice: hasVoice() && !paused('listen'), seen: hasSeen, canHear: hasClip, canSay: canRecognize() && !paused('speak') }
+const opts = {
+  hasVoice: hasVoice() && !paused('listen'), seen: hasSeen, canHear: hasClip, canSay: canRecognize() && !paused('speak'),
+  role: typeof q.role === 'string' ? q.role : undefined,
+}
 
 if (mistakesRound) {
   queue = mistakesLesson(mistakeKeys(P.mistakes), opts)
@@ -82,7 +86,7 @@ if (mistakesRound) {
   queue = reviewLesson(due.length ? due : weakWords(10), opts)
   title = due.length ? t('Review') : t('Practice')
 } else if (mode === 'test') {
-  queue = levelTest(testLevel)
+  queue = levelTest(testLevel, opts)
   title = t('{level} level test', { level: testLevel })
 } else if (unit && LESSON_NAMES[kind]) {
   queue = unitLesson(unit, kind, opts)
@@ -138,6 +142,7 @@ const ready = computed(() => {
   if (ex.kind === 'card') return true
   if (ex.kind === 'match') return false
   if (ex.kind === 'type' || ex.kind === 'speak') return typeof answer.value === 'string' && answer.value.trim().length > 0
+  if (ex.kind === 'produce') return (typeof answer.value === 'string' && answer.value.trim().length > 0) || (!!answer.value && typeof answer.value === 'object' && 'heard' in answer.value)
   if (ex.kind === 'build') return Array.isArray(answer.value) && answer.value.length > 0
   return typeof answer.value === 'number'
 })
@@ -162,6 +167,18 @@ function check() {
   const g = grade(ex, answer.value)
   result.value = g
   answered.value++
+  // A produced sentence is always followed by the model line, in its speaker's voice.
+  if (ex.kind === 'produce' && ex.reveal.fa) speak(ex.reveal.fa, false, ex.reveal.voice)
+  // A role-play turn is practice: a miss costs no heart and is not repeated, but it counts against accuracy.
+  if (ex.kind === 'produce' && ex.soft && !g.ok) {
+    mistakes.value++
+    run.value = 0
+    total.value = Math.max(1, total.value - 1)
+    react('confused')
+    chime(false)
+    nextTick(() => primaryBtn.value?.focus({ preventScroll: true }))
+    return
+  }
   // Speaking is never held against the learner: a miss costs no heart, is not repeated and is not a mistake.
   if (ex.kind === 'speak' && !g.ok) {
     run.value = 0
@@ -191,7 +208,7 @@ function check() {
     react(mistakes.value % 2 ? 'sad' : 'confused')
     if (usesHearts) loseHeart()
     if (mode !== 'test') queue.push(ex)
-    const fa = 'reveal' in ex && ex.reveal && !ex.reveal.hideTr ? ex.reveal.fa : undefined
+    const fa = ex.kind !== 'produce' && 'reveal' in ex && ex.reveal && !ex.reveal.hideTr ? ex.reveal.fa : undefined
     if (fa) speak(fa, false, 'reveal' in ex ? ex.reveal?.voice : undefined)
   }
   nextTick(() => primaryBtn.value?.focus({ preventScroll: true }))
@@ -344,13 +361,15 @@ const showAnswer = computed(() => {
   if (!g.ok) return true
   if (ex.kind === 'choice' && ex.alwaysReveal) return true
   if (ex.kind === 'choice') return !!ex.prompt.listen || !!ex.prompt.digit || !ex.prompt.fa
+  // A produced sentence always shows the model, even when it was right.
+  if (ex.kind === 'produce') return true
   return ex.kind === 'build' && ex.to === 'en'
 })
 const reveal = computed(() => {
   const ex = current.value
   if (!ex) return null
   if (ex.kind === 'choice') return ex.reveal ?? (ex.options[ex.answer] ? { ...ex.options[ex.answer] } : null)
-  if (ex.kind === 'type' || ex.kind === 'speak') return ex.reveal
+  if (ex.kind === 'type' || ex.kind === 'speak' || ex.kind === 'produce') return ex.reveal
   if (ex.kind === 'build') return ex.to === 'en' ? { en: ex.sentence.en } : { fa: ex.sentence.fa, tr: ex.sentence.tr, en: ex.sentence.en }
   return null
 })
@@ -375,6 +394,18 @@ const nextTest = computed(() => {
 function takeNextTest() {
   if (nextTest.value) router.replace({ name: 'lesson', query: { test: nextTest.value, place: '1' } })
 }
+
+/** A typed or said sentence that was not exact: the words that were missing or extra (and small typos). */
+const diff = computed(() => {
+  const d = result.value?.diff
+  if (!d?.length || d.every((w) => w.s === 'ok')) return null
+  return {
+    words: d,
+    missing: d.filter((w) => w.s === 'missing').map((w) => w.w),
+    extra: d.filter((w) => w.s === 'extra').map((w) => w.w),
+    rtl: /\p{Script=Arabic}/u.test(d.map((w) => w.w).join('')),
+  }
+})
 
 const notes = computed(() => {
   const ex = current.value
@@ -415,6 +446,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <MatchEx v-else-if="current.kind === 'match'" :key="'m' + renderKey" :ex="current" :locked="!!result" @complete="onMatchComplete" />
         <BuildEx v-else-if="current.kind === 'build'" :key="'b' + renderKey" v-model="(answer as number[] | null)" :ex="current" :locked="!!result" />
         <TypeEx v-else-if="current.kind === 'type'" :key="'t' + renderKey" v-model="(answer as string | null)" :ex="current" :locked="!!result" />
+        <ProduceEx v-else-if="current.kind === 'produce'" :key="'p' + renderKey" v-model="(answer as string | Heard | null)" :ex="current" :locked="!!result" />
         <SpeakEx v-else-if="current.kind === 'speak'" :key="'s' + renderKey" v-model="(answer as string | null)" :ex="current" :locked="!!result" @skip="skipCurrent" />
         <CardEx v-else :key="'k' + renderKey" :ex="current" />
         <div v-if="!result && (isListening(current) || isSpeaking(current))" class="cant">
@@ -430,12 +462,23 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <div v-if="result" class="fb" aria-live="polite">
           <h2>
             <AppIcon :name="result.ok ? 'check' : 'x'" />
-            {{ current.kind === 'match' ? t('All pairs matched.') : result.ok ? praiseLine : t('Not quite. The answer is:') }}
+            {{ current.kind === 'match' ? t('All pairs matched.') : result.ok ? (current.kind === 'produce' ? (diff ? t('Close enough. The model:') : praiseLine) : praiseLine) : t('Not quite. The answer is:') }}
             <span v-if="pep && result.ok && COMBO_AT.includes(run)" :key="'combo' + run" class="combo" role="status">🔥 {{ t('{n} in a row!', { n: run }) }}</span>
           </h2>
           <div v-if="showAnswer && reveal" class="ans">
             <FaText v-if="reveal.fa" :fa="reveal.fa" :tr="reveal.tr" inline keep-tr keep-fa />
             <b v-if="reveal.en">{{ reveal.en }}</b>
+          </div>
+          <div v-if="diff" class="diff">
+            <p class="yours" :dir="diff.rtl ? 'rtl' : 'ltr'">
+              <template v-for="(w, i) in diff.words" :key="i">
+                <ins v-if="w.s === 'missing'" :title="t('Missing')">{{ w.w }}</ins>
+                <del v-else-if="w.s === 'extra'" :title="t('Extra')">{{ w.w }}</del>
+                <span v-else :class="w.s">{{ w.w }}</span>{{ ' ' }}
+              </template>
+            </p>
+            <p v-if="diff.missing.length" class="small">{{ t('Missing: {words}', { words: diff.missing.join(' · ') }) }}</p>
+            <p v-if="diff.extra.length" class="small">{{ t('Not in the model: {words}', { words: diff.extra.join(' · ') }) }}</p>
           </div>
           <p v-if="pickedGloss" class="picked">
             <span>{{ t('You picked:') }}</span>
@@ -556,6 +599,12 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 .fb h2 .ico { width: 22px; height: 22px }
 .ans { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px }
 .note { font-size: 0.9rem }
+.diff { display: flex; flex-direction: column; gap: 2px }
+.diff p { margin: 0 }
+.yours { font-size: 1.05rem; line-height: 1.7 }
+.yours ins { text-decoration: none; border-bottom: 2px dashed currentColor; padding: 0 3px; border-radius: 4px; background: var(--saffron-soft); color: var(--ink) }
+.yours del { opacity: 0.75 }
+.yours .typo { text-decoration: underline wavy var(--saffron) }
 .picked { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 0.92rem }
 .cant { display: flex; justify-content: center }
 .cant .ico { width: 18px; height: 18px }

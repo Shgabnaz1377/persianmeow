@@ -61,7 +61,8 @@ export const ALL_WORDS: WordRef[] = ALL_UNITS.flatMap((unit) =>
 )
 export const wordByKey = new Map(ALL_WORDS.map((w) => [w.key, w]))
 
-export type LessonKind = 'words-1' | 'words-2' | 'grammar' | 'sentences' | 'dialogue' | 'reading'
+/** 'roleplay' is optional practice after the dialogue: it is never in lessonsOf, so it never decides unit completion. */
+export type LessonKind = 'words-1' | 'words-2' | 'grammar' | 'sentences' | 'dialogue' | 'reading' | 'roleplay'
 
 export interface LessonDef {
   kind: LessonKind
@@ -76,6 +77,7 @@ export const LESSON_NAMES: Record<LessonKind, string> = {
   sentences: 'Sentences',
   dialogue: 'Dialogue',
   reading: 'Reading',
+  roleplay: 'Role-play',
 }
 
 export function lessonsOf(u: Unit): LessonDef[] {

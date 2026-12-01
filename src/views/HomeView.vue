@@ -15,7 +15,7 @@ import {
 } from '@/lib/store.ts'
 import { account } from '@/lib/account.ts'
 import { fromInstagram, dismissInstagram } from '@/lib/instagram.ts'
-import { finishWelcome, welcomeOpen } from '@/lib/welcome.ts'
+import { finishWelcome, goalOptions, reasonOptions, welcomeOpen } from '@/lib/welcome.ts'
 import { APP } from '@/app.ts'
 import { LANGS, t } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
@@ -201,8 +201,46 @@ function testA1() {
         <button v-for="l in LANGS" :key="l.code" type="button" class="chip-btn" :class="{ on: P.settings.lang === l.code }" role="radio" :aria-checked="P.settings.lang === l.code" @click="P.settings.lang = l.code">{{ l.name }}</button>
       </div>
       <div class="w-foot">
-        <span class="dots" aria-hidden="true"><i class="on"></i><i></i></span>
+        <span class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
         <button type="button" class="btn primary w-go" @click="step = 2">{{ t('Next') }} <AppIcon name="arrow" class="fwd" /></button>
+      </div>
+    </div>
+
+    <div v-else-if="step === 2" class="w-step">
+      <MeowCat mood="think" :size="96" class="w-cat" />
+      <h1 id="why-title">{{ APP.target === 'fa' ? t('Why are you learning Persian?') : t('Why are you learning Italian?') }}</h1>
+      <p class="muted">{{ t('Pick one. Your coach will keep it in mind.') }}</p>
+      <div class="w-grid" role="radiogroup" aria-labelledby="why-title">
+        <button
+          v-for="r in reasonOptions()" :key="r.id" type="button" class="w-opt" :class="{ on: P.settings.reason === r.id }"
+          role="radio" :aria-checked="P.settings.reason === r.id" @click="P.settings.reason = r.id"
+        >
+          <span aria-hidden="true">{{ r.icon }}</span> {{ r.label }}
+        </button>
+      </div>
+      <div class="w-foot">
+        <button type="button" class="btn ghost sm" @click="step = 1"><AppIcon name="arrow" class="back-ico" /> {{ t('Back') }}</button>
+        <span class="dots" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i></span>
+        <button type="button" class="btn primary w-go" @click="step = 3">{{ t('Next') }} <AppIcon name="arrow" class="fwd" /></button>
+      </div>
+    </div>
+
+    <div v-else-if="step === 3" class="w-step">
+      <MeowCat mood="happy" :size="96" class="w-cat" />
+      <h1 id="goal-title">{{ t('Pick a daily goal') }}</h1>
+      <p class="muted">{{ t('A lesson is about 10 XP. You can change this any time in Settings.') }}</p>
+      <div class="w-goals" role="radiogroup" aria-labelledby="goal-title">
+        <button
+          v-for="g in goalOptions()" :key="g.xp" type="button" class="w-opt" :class="{ on: P.settings.goal === g.xp }"
+          role="radio" :aria-checked="P.settings.goal === g.xp" @click="P.settings.goal = g.xp"
+        >
+          <b>{{ g.label }}</b><span class="muted">{{ t('{n} XP a day', { n: g.xp }) }}</span>
+        </button>
+      </div>
+      <div class="w-foot">
+        <button type="button" class="btn ghost sm" @click="step = 2"><AppIcon name="arrow" class="back-ico" /> {{ t('Back') }}</button>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i></span>
+        <button type="button" class="btn primary w-go" @click="step = 4">{{ t('Next') }} <AppIcon name="arrow" class="fwd" /></button>
       </div>
     </div>
 
@@ -216,8 +254,8 @@ function testA1() {
         <button type="button" class="btn ghost" @click="finishWelcome">{{ t('Show me the path first') }}</button>
       </div>
       <div class="w-foot">
-        <button type="button" class="btn ghost sm" @click="step = 1"><AppIcon name="arrow" class="back-ico" /> {{ t('Back') }}</button>
-        <span class="dots" aria-hidden="true"><i></i><i class="on"></i></span>
+        <button type="button" class="btn ghost sm" @click="step = 3"><AppIcon name="arrow" class="back-ico" /> {{ t('Back') }}</button>
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i></span>
       </div>
     </div>
   </main>
@@ -398,6 +436,14 @@ function testA1() {
 .w-choices .btn { width: 100%; text-align: center }
 .w-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px }
 .w-go { min-width: 140px }
+.w-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.w-goals { display: flex; flex-direction: column; gap: 8px }
+.w-opt { font: inherit; color: var(--ink); display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); cursor: pointer; text-align: start; font-weight: 600 }
+.w-goals .w-opt { justify-content: space-between }
+.w-opt:hover { border-color: var(--muted) }
+.w-opt.on { border-color: var(--accent); background: var(--accent-soft) }
+.w-opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.w-step:has(.w-grid, .w-goals) .w-foot .w-go { min-width: 0 }
 .fwd { transform: scaleX(-1) }
 [dir='rtl'] .fwd { transform: none }
 [dir='rtl'] .back-ico { transform: scaleX(-1) }

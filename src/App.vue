@@ -10,6 +10,10 @@ import { setLang, t, tn } from '@/i18n/index.ts'
 import { applyCourseLang } from '@/content/localize.ts'
 import { APP } from '@/app.ts'
 import { welcomeOpen } from '@/lib/welcome.ts'
+import { fishOf, clock } from '@/lib/motivation.ts'
+import { boostMs, openShop } from '@/lib/shop.ts'
+import ShopSheet from '@/components/ShopSheet.vue'
+import MilestoneSheet from '@/components/MilestoneSheet.vue'
 // Only signed-in people can flag pronunciation, so guests never download it.
 const PronFlag = defineAsyncComponent(() => import('@/components/PronFlag.vue'))
 
@@ -66,7 +70,7 @@ const nav = computed(() => [
 <template>
   <a href="#" class="skip" @click.prevent="skipToMain">{{ t('Skip to content') }}</a>
   <header v-if="chrome" class="top">
-    <div class="top-in">
+    <div class="top-in" :class="{ boosting: boostMs() > 0 }">
       <RouterLink to="/" class="brand" :aria-label="t('{app}, home', { app: APP.fullName })">
         <MeowCat face :size="32" class="mark" />
         <span class="name" dir="ltr">{{ APP.name[0] }}<span class="name-2">{{ APP.name[1] }}</span></span>
@@ -84,7 +88,13 @@ const nav = computed(() => [
           <AppIcon name="flame" /><span>{{ P.streak }}</span><span class="sr-only"> {{ t('day streak') }}</span>
           <span v-if="P.freezes" class="frz" :title="tn(P.freezes, '{n} streak freeze', '{n} streak freezes')"><AppIcon name="snow" /><span>{{ P.freezes }}</span><span class="sr-only"> {{ tn(P.freezes, '{n} streak freeze', '{n} streak freezes') }}</span></span>
         </span>
+        <span v-if="boostMs() > 0" class="stat boost" role="timer" :title="t('Double XP is on')">
+          <span aria-hidden="true">⚡2×</span><span>{{ clock(boostMs()) }}</span><span class="sr-only"> {{ t('Double XP is on') }}</span>
+        </span>
         <span class="stat xp" :title="t('Total XP')"><AppIcon name="star" /><span>{{ P.xp }}</span><span class="sr-only"> XP</span></span>
+        <button type="button" class="stat fish" :title="t('Fish shop')" :aria-label="t('{n} fish: open the fish shop', { n: fishOf(P) })" @click="openShop">
+          <span aria-hidden="true">🐟</span><span>{{ fishOf(P) }}</span>
+        </button>
         <span class="stat hearts" :title="P.settings.relaxed ? t('Relaxed mode: no hearts') : t('Hearts left today')">
           <AppIcon name="heart" /><span>{{ P.settings.relaxed ? '∞' : P.hearts }}</span><span class="sr-only"> {{ t('hearts') }}</span>
         </span>
@@ -96,6 +106,8 @@ const nav = computed(() => [
     </div>
   </header>
   <RouterView :key="route.fullPath + P.settings.lang" />
+  <ShopSheet />
+  <MilestoneSheet />
   <PronFlag v-if="account.user" />
 </template>
 
@@ -114,6 +126,9 @@ const nav = computed(() => [
 .stat.streak .frz .ico { color: var(--accent) }
 .stat.xp .ico { color: var(--accent) }
 .stat.hearts .ico { color: var(--bad) }
+.stat.fish { font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--ink); cursor: pointer; gap: 3px }
+.stat.fish:hover { border-color: var(--accent) }
+.stat.boost { background: var(--saffron-soft); border-color: var(--saffron); gap: 3px }
 .stat.off { opacity: 0.55 }
 .acct { text-decoration: none; color: var(--lapis) }
 .acct:hover { border-color: var(--lapis) }
@@ -141,6 +156,9 @@ const nav = computed(() => [
   .stats { gap: 4px }
   .stat { padding: 3px 8px; font-size: 0.85rem }
   .acct-label { display: none }
+  /* Total XP lives on the Progress page; on a phone the top bar keeps the fish (and a boost timer) instead. */
+  .stat.xp { display: none }
+  .stat.fish { font-size: 0.85rem }
   .tabs {
     position: fixed; inset: auto 0 0; z-index: 25; height: var(--tab-h); gap: 0;
     padding: 6px max(6px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(6px, env(safe-area-inset-left, 0px));
@@ -152,6 +170,9 @@ const nav = computed(() => [
   .tab-ico .ico { width: 22px; height: 22px }
   .tab.on .tab-ico { background: var(--accent-soft) }
   .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis }
+}
+@media (max-width: 430px) {
+  .boosting .name { display: none }
 }
 @media (max-width: 360px) {
   .name { font-size: 1.05rem }

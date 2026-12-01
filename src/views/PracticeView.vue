@@ -3,8 +3,9 @@ import { computed, ref } from 'vue'
 import { ALL_WORDS } from '@/content/course.ts'
 import { mulberry32 } from '@/lib/random.ts'
 import { dayNumber } from '@/lib/srs.ts'
-import { alphabetDone, dueCount, seenCount } from '@/lib/store.ts'
-import { QUEST_XP, claimQuest, questRows } from '@/lib/quests.ts'
+import { P, alphabetDone, dueCount, seenCount, today } from '@/lib/store.ts'
+import { QUEST_XP, bonusTaken, claimQuest, questRows } from '@/lib/quests.ts'
+import { BOOST_MS, FISH, challengeFor, challengeProgress, monthKey, monthLabel } from '@/lib/motivation.ts'
 import { APP } from '@/app.ts'
 import { t, tn } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
@@ -24,14 +25,24 @@ const nextQuest = computed(() => rows.value.find((r) => !r.done))
 const questsOpen = ref(false)
 const castOpen = ref(false)
 const reward = ref<{ id: string; got: 'heart' | 'xp' } | null>(null)
+/** The all-quests bonus (fish and a free double-XP boost) was just given in this sheet. */
+const bonusNow = ref(false)
 function claim(id: string) {
+  const had = bonusTaken()
   const got = claimQuest(id)
   if (got) reward.value = { id, got }
+  if (!had && bonusTaken()) bonusNow.value = true
 }
 function closeQuests() {
   questsOpen.value = false
   reward.value = null
+  bonusNow.value = false
 }
+/** This month's challenge, shown under the daily quests. */
+const month = monthKey(today())
+const challenge = challengeFor(month)
+const monthName = monthLabel(month, P.settings.lang)
+const challengeHave = computed(() => Math.min(challenge.target, challengeProgress(P, month)))
 const due = computed(() => dueCount())
 const wotd = (() => {
   const r = mulberry32(dayNumber())
@@ -43,7 +54,7 @@ const persian = APP.id === 'persianmeow'
 <template>
   <main class="wrap page practice">
     <h1 class="sr-only">{{ t('Practice') }}</h1>
-    <CoachCard v-if="persian" />
+    <CoachCard v-if="persian && P.settings.motivation" />
 
     <div class="today">
       <button type="button" class="card tile goal" :aria-label="t('Daily quests') + ', ' + t('{n} of {total} done', { n: questsDone, total: rows.length })" @click="questsOpen = true">
@@ -120,7 +131,7 @@ const persian = APP.id === 'persianmeow'
 
     <BottomSheet :open="questsOpen" labelledby="quests-title" @close="closeQuests">
       <h2 id="quests-title" class="q-title">{{ t('Daily quests') }}</h2>
-      <p class="muted small">{{ t('Three new quests every day. Each one wins a heart, or {n} XP when your hearts are full.', { n: QUEST_XP }) }}</p>
+      <p class="muted small">{{ t('Three new quests every day. Each one wins a heart, or {n} XP when your hearts are full.', { n: QUEST_XP }) }} {{ t('Each also brings {n} fish; all three bring {all} more and {min} minutes of double XP.', { n: FISH.quest, all: FISH.allQuests, min: BOOST_MS / 60000 }) }}</p>
       <ul class="quests">
         <li v-for="r in rows" :key="r.quest.id" class="quest">
           <span class="q-ico" aria-hidden="true">{{ r.quest.icon }}</span>
@@ -135,7 +146,18 @@ const persian = APP.id === 'persianmeow'
           <span v-else-if="r.claimed" class="q-got small">{{ reward?.id === r.quest.id ? (reward.got === 'heart' ? t('+1 heart') : t('+{n} XP', { n: QUEST_XP })) : t('Claimed') }}</span>
         </li>
       </ul>
-      <p v-if="allClaimed" class="q-party" role="status">🎉 {{ t('All three quests done. Pishi is proud of you!') }}</p>
+      <p v-if="allClaimed" class="q-party" role="status">
+        <template v-if="P.settings.motivation">🎉 {{ t('All three quests done. Pishi is proud of you!') }}</template>
+        <template v-if="bonusNow"> {{ t('+{n} fish and {min} minutes of double XP!', { n: FISH.allQuests, min: BOOST_MS / 60000 }) }}</template>
+      </p>
+      <section class="month" aria-labelledby="month-title">
+        <h3 id="month-title" class="m-title"><span aria-hidden="true">🎯</span> {{ t('{month} challenge', { month: monthName }) }}</h3>
+        <p class="small muted">{{ challenge.kind === 'xp' ? t('Earn {n} XP this month.', { n: challenge.target }) : t('Finish {n} daily quests this month.', { n: challenge.target }) }} {{ t('Each completed month earns a badge.') }}</p>
+        <div class="q-bar">
+          <span class="meter" role="progressbar" :aria-label="t('{month} challenge', { month: monthName })" :aria-valuenow="challengeHave" aria-valuemin="0" :aria-valuemax="challenge.target"><i :style="{ width: Math.round((challengeHave / challenge.target) * 100) + '%' }"></i></span>
+          <span class="small muted q-num">{{ challengeHave }} / {{ challenge.target }}</span>
+        </div>
+      </section>
     </BottomSheet>
   </main>
 </template>
@@ -165,6 +187,9 @@ const persian = APP.id === 'persianmeow'
 .q-claim { flex: none; padding: 8px 14px; min-height: 0 }
 .q-got { flex: none; color: var(--accent); font-weight: 700 }
 .q-party { font-weight: 700; text-align: center; color: var(--accent) }
+.q-party:empty { display: none }
+.month { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line) }
+.m-title { font-family: var(--f-display); font-size: 1.05rem }
 .wotd-row { display: flex; align-items: center; justify-content: space-between; gap: 8px }
 .wotd-row :deep(.fw) { align-items: flex-start; min-width: 0 }
 .wotd-row :deep(.spk) { width: 38px; height: 38px; flex: none }

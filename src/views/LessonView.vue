@@ -11,8 +11,11 @@ import {
   alphabetLesson, grade, levelTest, reviewLesson, unitLesson, TEST_PASS, type Answer, type Ex, type Grade,
 } from '@/lib/exercises.ts'
 import {
-  P, addXp, bumpQuest, dueWords, gainHeart, hasSeen, loseHeart, outOfHearts, recordCard, rollDay, weakWords, MAX_HEARTS,
+  P, addXp, bumpQuest, dueWords, earnFish, gainHeart, hasSeen, loseHeart, outOfHearts, recordCard, rollDay, today, weakWords, MAX_HEARTS,
 } from '@/lib/store.ts'
+import { FISH, PRICES, challengeFor, challengeProgress, fishOf, monthKey } from '@/lib/motivation.ts'
+import { blocked, boostMs, buy } from '@/lib/shop.ts'
+import ShareButton from '@/components/ShareButton.vue'
 import { earnedBadges, newBadges } from '@/lib/badges.ts'
 import { hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
 import { chime } from '@/lib/sfx.ts'
@@ -92,7 +95,12 @@ const startedAt = Date.now()
 const quitOpen = ref(false)
 const choiceRef = ref<InstanceType<typeof ChoiceEx> | null>(null)
 const primaryBtn = ref<HTMLButtonElement | null>(null)
-const summary = ref({ xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0, freezeUp: false, badges: [] as string[], perfect: false, combo: 0, comboXp: 0 })
+const summary = ref({
+  xp: 0, acc: 0, time: '0:00', streakUp: false, heartBack: false, passed: false, score: 0, freezeUp: false, badges: [] as string[],
+  perfect: false, combo: 0, comboXp: 0, fish: 0, doubled: false, challenge: false,
+})
+/** Pep lines and celebrations, unless switched off in Settings. */
+const pep = computed(() => P.settings.motivation)
 let exKey = 0
 const renderKey = ref(0)
 
@@ -175,30 +183,57 @@ function finish() {
   let heartBack = false
   const badgesBefore = earnedBadges(P)
   const freezesBefore = P.freezes
+  const month = monthKey(today())
+  const challengeBefore = challengeProgress(P, month)
+  const xpBefore = P.xp
+  let fish = 0
   if (mode === 'test') {
     passed = correct.value / Math.max(1, total) >= TEST_PASS
     if (passed) P.passed[testLevel] = true
     xp = passed ? 25 : 5
+    if (passed) fish = FISH.testPass
   } else if (mode === 'review') {
     xp = 8
+    fish = FISH.review
     if (P.hearts < MAX_HEARTS) { gainHeart(); heartBack = true }
   } else {
     xp = 10 + (mistakes.value === 0 ? 5 : 0)
     if (doneKey) P.done[doneKey] = true
     bumpQuest('lessons')
+    fish = FISH.lesson
   }
   const perfect = mode !== 'test' && mistakes.value === 0 && correct.value >= 3
+  if (perfect && mode === 'lesson') fish += FISH.perfect
   const comboXp = mode === 'test' ? 0 : Math.min(5, Math.floor(bestRun.value / 5))
   xp += comboXp
   const streakUp = addXp(xp)
+  // A double-XP boost doubles what addXp adds: show what was really earned.
+  const gained = P.xp - xpBefore
+  earnFish(fish)
+  const target = challengeFor(month).target
   // Practised today: move the daily reminder on to tomorrow (and refresh the streak it mentions).
   void syncReminder()
   const freezeUp = P.freezes > freezesBefore
   const badges = newBadges(badgesBefore, P).map((b) => b.name())
-  summary.value = { xp, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges, perfect, combo: bestRun.value, comboXp }
+  summary.value = {
+    xp: gained, acc, time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, streakUp, heartBack, passed, score, freezeUp, badges,
+    perfect, combo: bestRun.value, comboXp, fish, doubled: gained > xp,
+    challenge: challengeBefore < target && challengeProgress(P, month) >= target,
+  }
   phase.value = 'done'
   chime(true)
 }
+
+/** Out of hearts: spend fish to refill them and carry on. */
+const canRefill = computed(() => !blocked('hearts'))
+function refill() {
+  if (!buy('hearts')) return
+  phase.value = 'run'
+  next()
+}
+const shareLine = computed(() => P.streak > 1
+  ? t('I just earned {xp} XP on {app}, and my streak is {n} days!', { xp: summary.value.xp, app: APP.fullName, n: P.streak })
+  : t('I just earned {xp} XP on {app}!', { xp: summary.value.xp, app: APP.fullName }))
 
 function leave() {
   stopSpeech()
@@ -269,6 +304,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       <div class="wrap bar-top">
         <button type="button" class="icon-btn" :aria-label="t('Quit')" @click="askQuit"><AppIcon name="x" /></button>
         <div class="progress" role="progressbar" :aria-label="t('{title} progress', { title })" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress"><i :style="{ width: progress + '%' }"></i></div>
+        <span v-if="boostMs() > 0" class="stat boost" :title="t('Double XP is on')"><span aria-hidden="true">⚡</span>2×</span>
         <span v-if="usesHearts" class="stat hearts" :title="t('Hearts left today')"><AppIcon name="heart" />{{ P.settings.relaxed ? '∞' : P.hearts }}</span>
         <span v-else class="chip lapis">{{ mode === 'test' ? t('Test') : t('Review') }}</span>
       </div>
@@ -299,7 +335,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <h2>
             <AppIcon :name="result.ok ? 'check' : 'x'" />
             {{ current.kind === 'match' ? t('All pairs matched.') : result.ok ? praiseLine : t('Not quite. The answer is:') }}
-            <span v-if="result.ok && COMBO_AT.includes(run)" :key="'combo' + run" class="combo" role="status">🔥 {{ t('{n} in a row!', { n: run }) }}</span>
+            <span v-if="pep && result.ok && COMBO_AT.includes(run)" :key="'combo' + run" class="combo" role="status">🔥 {{ t('{n} in a row!', { n: run }) }}</span>
           </h2>
           <div v-if="showAnswer && reveal" class="ans">
             <FaText v-if="reveal.fa" :fa="reveal.fa" :tr="reveal.tr" inline keep-tr keep-fa />
@@ -322,12 +358,15 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 
     <main v-if="phase === 'done'" class="wrap end">
       <MeowCat :mood="mode === 'test' && !summary.passed ? 'sad' : 'cheer'" :size="150" />
-      <div class="big-fa fa keep" :lang="APP.target" :dir="APP.targetDir" :class="{ bad: mode === 'test' && !summary.passed }">{{ endFa }}</div>
-      <p class="muted">{{ endTr }}</p>
+      <template v-if="pep">
+        <div class="big-fa fa keep" :lang="APP.target" :dir="APP.targetDir" :class="{ bad: mode === 'test' && !summary.passed }">{{ endFa }}</div>
+        <p class="muted">{{ endTr }}</p>
+        <p v-if="summary.streakUp" class="streak-up" role="status" :aria-label="tn(P.streak, 'Streak: {n} day.', 'Streak: {n} days.')"><span class="flame" aria-hidden="true">🔥</span><b>{{ P.streak }}</b></p>
+      </template>
       <h1 v-if="mode === 'test'">{{ summary.passed ? t('You passed {level}', { level: testLevel }) : t('{score}%: not yet', { score: summary.score }) }}</h1>
       <h1 v-else>{{ mode === 'review' ? t('{title} complete', { title }) : t('Lesson complete') }}</h1>
       <div class="tiles3">
-        <div class="t3 xp"><span>{{ t('XP') }}</span><b>+{{ summary.xp }}</b></div>
+        <div class="t3 xp"><span>{{ summary.doubled ? t('XP ×2') : t('XP') }}</span><b>+{{ summary.xp }}</b></div>
         <div class="t3 acc"><span>{{ mode === 'test' ? t('Score') : t('Accuracy') }}</span><b>{{ mode === 'test' ? summary.score : summary.acc }}%</b></div>
         <div class="t3 time"><span>{{ t('Time') }}</span><b>{{ summary.time }}</b></div>
       </div>
@@ -342,10 +381,15 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <span v-if="summary.freezeUp">{{ t('You earned a streak freeze: it covers one missed day.') }}</span>
         </template>
       </p>
-      <p v-if="summary.perfect" class="new-badge" role="status">✨ {{ t('Perfect lesson: no mistakes! +5 XP') }}</p>
+      <p v-if="summary.fish" class="new-badge fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for Pishi', { n: summary.fish }) }}</p>
+      <p v-if="summary.challenge" class="new-badge" role="status"><AppIcon name="trophy" /> {{ t('Monthly challenge complete!') }}</p>
+      <p v-if="pep && summary.perfect" class="new-badge" role="status">✨ {{ t('Perfect lesson: no mistakes! +5 XP') }}</p>
       <p v-if="summary.comboXp" class="new-badge" role="status">🔥 {{ t('Best run: {n} in a row (+{xp} XP)', { n: summary.combo, xp: summary.comboXp }) }}</p>
       <p v-for="b in summary.badges" :key="b" class="new-badge" role="status"><AppIcon name="trophy" /> {{ t('New badge: {name}!', { name: b }) }}</p>
-      <button type="button" class="btn primary" @click="leave">{{ t('Continue') }}</button>
+      <div class="actions">
+        <ShareButton :text="shareLine" />
+        <button type="button" class="btn primary" @click="leave">{{ t('Continue') }}</button>
+      </div>
     </main>
 
     <main v-if="phase === 'hearts'" class="wrap end">
@@ -354,8 +398,10 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       <p class="muted">{{ APP.pishi.oops.tr }} {{ t('(oh no)') }}</p>
       <h1>{{ t('You are out of hearts') }}</h1>
       <p class="muted msg">{{ t('Hearts refill tomorrow. A review round uses no hearts and wins one back. You can also switch on relaxed mode in Settings.') }}</p>
+      <p v-if="!canRefill" class="muted small">{{ t('You have {n} fish; a refill costs {price}.', { n: fishOf(P), price: PRICES.hearts }) }}</p>
       <div class="actions">
         <button type="button" class="btn ghost" @click="leave">{{ t('Back') }}</button>
+        <button v-if="canRefill" type="button" class="btn primary" @click="refill"><span aria-hidden="true">🐟</span> {{ t('Refill hearts for {n} fish', { n: PRICES.hearts }) }}</button>
         <RouterLink v-if="APP.id === 'persianmeow'" class="btn ghost" :to="{ name: 'facts' }">{{ t('Read a fun fact to win a heart') }}</RouterLink>
         <RouterLink class="btn primary" :to="{ name: 'lesson', query: { review: '1' } }" replace>{{ t('Review to win a heart') }}</RouterLink>
       </div>
@@ -428,6 +474,13 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; display: grid; place-items: end center; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
 .sheet { background: var(--surface); border-radius: 20px; padding: 22px; max-width: 440px; width: 100%; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow) }
 @media (max-width: 520px) { .go { width: 100%; margin-inline-start: 0 } .kicker { font-size: 1.22rem } .fb-cat { display: none } }
+.stat.boost { background: var(--saffron-soft); border-color: var(--saffron) }
+.new-badge.fish { background: var(--accent-soft) }
+.streak-up { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-display); font-size: 2rem; font-weight: 800; color: var(--saffron) }
+.streak-up .flame { display: inline-block; animation: flame-up 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both }
+.streak-up b { animation: combo-pop 0.5s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both }
+@keyframes flame-up { 0% { transform: translateY(16px) scale(0.3); opacity: 0 } 60% { transform: translateY(-6px) scale(1.25); opacity: 1 } 100% { transform: none } }
+@media (prefers-reduced-motion: reduce) { .streak-up .flame, .streak-up b { animation: none } }
 .combo { display: inline-flex; align-items: center; margin-inline-start: 8px; padding: 2px 10px; border-radius: 999px; background: var(--saffron-soft); color: var(--ink); border: 1.5px solid var(--saffron); font-size: 0.85rem; font-weight: 800; white-space: nowrap; animation: combo-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) }
 @keyframes combo-pop { 0% { transform: scale(0.4); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .combo { animation: none } }

@@ -10,6 +10,7 @@ import { APP } from '@/app.ts'
 import { isNative } from '@/lib/platform.ts'
 import { reminder, reminderNote, setReminder } from '@/lib/reminders.ts'
 import { parseTime } from '@/lib/reminderTime.ts'
+import { reasonOptions } from '@/lib/welcome.ts'
 
 const modes = computed(() => [['both', t('Persian script + Finglish')], ['latin', t('Finglish only')], ['script', t('Persian script only')]] as const)
 const vowelModes = computed(() => [['auto', t('By level')], ['always', t('Always')], ['never', t('Never')]] as const)
@@ -109,6 +110,15 @@ function restore() {
       <p v-if="reminderNote" class="small" role="status">{{ reminderNote }}</p>
       <label class="check"><input id="relaxed" v-model="P.settings.relaxed" type="checkbox" /> {{ t('Relaxed mode: no hearts, mistakes cost nothing') }}</label>
       <label class="check"><input id="sfx" v-model="P.settings.sfx" type="checkbox" /> {{ t('Sound effects') }}</label>
+      <label class="check"><input id="motivation" v-model="P.settings.motivation" type="checkbox" /> {{ t('Motivational messages') }}</label>
+      <p class="muted small">{{ APP.id === 'persianmeow' ? t('Khorshid’s and Pishi’s pep lines, and the streak celebrations.') : t('Pishi’s pep lines and the streak celebrations.') }}</p>
+      <p class="eyebrow">{{ t('Why I am learning') }}</p>
+      <div class="seg" role="radiogroup" :aria-label="t('Why I am learning')">
+        <template v-for="r in reasonOptions()" :key="r.id">
+          <input :id="'reason-' + r.id" v-model="P.settings.reason" type="radio" name="reason" :value="r.id" />
+          <label :for="'reason-' + r.id">{{ r.icon }} {{ r.label }}</label>
+        </template>
+      </div>
       <label class="check"><input id="autoplay" v-model="P.settings.autoplay" type="checkbox" /> {{ t('Read Persian aloud automatically') }}</label>
       <template v-if="APP.id === 'persianmeow'">
         <p class="eyebrow">{{ t('Voice for single words') }}</p>

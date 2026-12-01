@@ -364,6 +364,8 @@ export async function exportMyData(): Promise<{ data?: object; error?: string }>
   ])
   const err = profile.error ?? progress.error ?? feedback.error
   if (err) return { error: friendly(err.message) }
+  // The people you follow (only there once the friends SQL has run; otherwise left out).
+  const follows = await sb.from('follows').select('followee, created_at').eq('follower', u.id)
   return {
     data: {
       exported: new Date().toISOString(),
@@ -375,6 +377,7 @@ export async function exportMyData(): Promise<{ data?: object; error?: string }>
         : null,
       progress: progress.data,
       pronunciation_reports: feedback.data,
+      following: follows.error ? null : follows.data,
       this_device: JSON.parse(JSON.stringify(P)),
     },
   }

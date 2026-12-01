@@ -32,6 +32,49 @@ export const nicknameOk = (s: string) => { const n = cleanNickname(s).length; re
 
 export interface BoardRow { nickname: string; week_xp: number; me: boolean }
 
+/**
+ * League tiers, lowest first. Each week members race on a board of about BOARD_SIZE learners of their tier;
+ * when the week is over the top PROMOTE move up a tier and the bottom DEMOTE move down (none below the first).
+ * The server settles the weeks (league_roll() in supabase/schema.sql, which mirrors zoneSizes/zoneOf below).
+ */
+export const TIER_COUNT = 6
+export const TOP_TIER = TIER_COUNT - 1
+export const BOARD_SIZE = 30
+export const PROMOTE = 7
+export const DEMOTE = 5
+/** The tier names, in the learner's language (Bronze … Lapis). */
+export const tierNames = () => [t('Bronze'), t('Silver'), t('Gold'), t('Saffron'), t('Turquoise'), t('Lapis')]
+export const tierName = (tier: number) => tierNames()[Math.min(TOP_TIER, Math.max(0, tier))]
+/** A colour for each tier (badges and the board header). */
+export const TIER_COLORS = ['#b0703c', '#8e9aa6', '#d4a514', '#e58a00', '#1fa59c', '#2a5ca8']
+
+/** How many places move up and down on a board of n learners: 7 and 5 on a full board, fewer on a smaller one. */
+export function zoneSizes(n: number): { up: number; down: number } {
+  if (n <= 0) return { up: 0, down: 0 }
+  let up = Math.min(PROMOTE, Math.round((n * PROMOTE) / BOARD_SIZE))
+  if (n >= 2 && up === 0) up = 1
+  const down = Math.max(0, Math.min(DEMOTE, Math.round((n * DEMOTE) / BOARD_SIZE), n - up))
+  return { up, down }
+}
+
+export type Zone = 'up' | 'down' | 'stay'
+/**
+ * Where place `rank` (1 = most XP) on a board of n learners in `tier` ends the week. Moving up needs some XP
+ * that week (pass xp = 1 to show the zone before the week is over); nobody leaves the top or bottom tier.
+ */
+export function zoneOf(rank: number, n: number, tier: number, xp = 1): Zone {
+  const { up, down } = zoneSizes(n)
+  if (rank <= up && tier < TOP_TIER && xp > 0) return 'up'
+  if (rank > n - down && tier > 0) return 'down'
+  return 'stay'
+}
+
+/** The tier after a week that ended in `zone`. */
+export const nextTier = (tier: number, zone: Zone) => Math.min(TOP_TIER, Math.max(0, tier + (zone === 'up' ? 1 : zone === 'down' ? -1 : 0)))
+
+/** Last finished week, as league_roll() reports it. */
+export interface LastWeek { week: number; tier: number; rank: number; size: number; result: Zone }
+
 export const league = reactive({
   /** We have read this learner's league settings (or found out the league is not there yet). */
   loaded: false,
@@ -42,13 +85,17 @@ export const league = reactive({
   board: [] as BoardRow[],
   boardLoaded: false,
   error: '',
+  /** False when the server has no tiers yet (the tiers SQL not run): the league works as before, without tiers. */
+  tiers: false,
+  tier: 0,
+  last: null as LastWeek | null,
 })
 
 /** This week's XP on this device (it follows the synced progress). */
 export const myWeekXp = computed(() => weekXp(P.days))
 
-/** The server does not know the league columns or function yet (SQL not run). */
-const missing = (e: { code?: string; message?: string }) =>
+/** The server does not know these columns or functions yet (SQL not run). */
+export const missing = (e: { code?: string; message?: string }) =>
   e.code === '42703' || e.code === '42883' || /^PGRST(20[0-4]|116)$/.test(e.code ?? '') || /column|function|schema cache/i.test(e.message ?? '')
 
 function failed(e: { code?: string; message?: string }) {
@@ -57,7 +104,7 @@ function failed(e: { code?: string; message?: string }) {
 }
 
 function reset() {
-  Object.assign(league, { loaded: false, available: true, joined: false, nickname: '', board: [], boardLoaded: false, error: '' })
+  Object.assign(league, { loaded: false, available: true, joined: false, nickname: '', board: [], boardLoaded: false, error: '', tiers: false, tier: 0, last: null })
   lastPushed = ''
 }
 
@@ -93,11 +140,39 @@ export async function refreshBoard() {
   const sb = supabase()
   if (!sb || !account.user || !league.joined || !league.available) return
   await pushNow()
+  await roll()
   const { data, error } = await sb.rpc('league_board', { week: weekStart() })
   if (error) return failed(error)
   league.board = (data ?? []) as BoardRow[]
   league.boardLoaded = true
   league.error = ''
+}
+
+interface RollRow { tier: number; last_week: number | null; last_tier: number | null; last_rank: number | null; last_size: number | null; last_result: Zone | null }
+
+/** Turn league_roll()'s row into the learner's tier and last week's result. */
+export function readRoll(row: RollRow | undefined): { tier: number; last: LastWeek | null } {
+  const tier = Math.min(TOP_TIER, Math.max(0, row?.tier ?? 0))
+  const r = row?.last_result
+  const last = row && row.last_week != null && row.last_rank && row.last_size && (r === 'up' || r === 'down' || r === 'stay')
+    ? { week: row.last_week, tier: row.last_tier ?? tier, rank: row.last_rank, size: row.last_size, result: r }
+    : null
+  return { tier, last }
+}
+
+/**
+ * Settle finished weeks and take this learner's place on a board of their tier (league_roll on the server).
+ * Without the tiers SQL this fails quietly and the board stays the plain weekly league.
+ */
+async function roll() {
+  const sb = supabase()
+  if (!sb || !account.user || !league.joined) return
+  const { data, error } = await sb.rpc('league_roll', { week: weekStart() })
+  if (error) { league.tiers = false; return }
+  const r = readRoll((data as RollRow[] | null)?.[0])
+  league.tiers = true
+  league.tier = r.tier
+  league.last = r.last
 }
 
 /** Join the league under a nickname. Returns an error message, or null. */

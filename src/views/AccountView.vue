@@ -13,8 +13,18 @@ import { flagOn } from '@/lib/pron.ts'
 import { APP } from '@/app.ts'
 import { LANGS, t } from '@/i18n/index.ts'
 import { P } from '@/lib/store.ts'
+import { friends, loadMyCode, setVisible } from '@/lib/friends.ts'
 
 const route = useRoute()
+
+// Friends: the switch to hide yourself from friends' boards (shown once the server has friends).
+watch(() => account.user?.id, (id) => { if (id && friends.available === null) void loadMyCode() }, { immediate: true })
+const visibleErr = ref('')
+async function onVisible(e: Event) {
+  const el = e.target as HTMLInputElement
+  visibleErr.value = (await setVisible(el.checked)) ?? ''
+  el.checked = friends.visible
+}
 const router = useRouter()
 /** Sent here by the guest limit: say why, and go back to the lesson after signing in. */
 const gated = computed(() => route.query.gate === '1')
@@ -202,6 +212,8 @@ const statusText = computed(() => {
         <p class="muted small" role="status">{{ statusText }}</p>
         <p v-if="!account.user.anon" class="muted small">{{ t('Your progress ({xp} XP, {n} lessons) is saved to your account: sign in on any device to carry on.', { xp: P.xp, n: Object.keys(P.done).length }) }}</p>
         <label class="check"><input v-model="flagOn" type="checkbox" /> {{ t('Help fix pronunciation: after a recording plays, offer “Sounds wrong?”') }}</label>
+        <label v-if="friends.available" class="check"><input type="checkbox" :checked="friends.visible" @change="onVisible" /> {{ t('Show me on my friends’ boards (nickname, weekly XP and streak)') }}</label>
+        <p v-if="visibleErr" class="err small" role="alert">{{ visibleErr }}</p>
         <div class="row">
           <RouterLink v-if="isAdmin()" class="btn primary sm" :to="{ name: 'admin' }">{{ t('Owner page: learners') }}</RouterLink>
           <RouterLink v-if="isReviewer()" class="btn ghost sm" :to="{ name: 'review' }">{{ t('Pronunciation review') }}</RouterLink>

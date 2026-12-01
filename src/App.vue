@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { P, freezeSavedToday, rollDay, streakActiveToday } from '@/lib/store.ts'
 import { account, initAccount } from '@/lib/account.ts'
 import { initLeague } from '@/lib/league.ts'
+import { initFriends } from '@/lib/friends.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import { setLang, t, tn } from '@/i18n/index.ts'
@@ -31,6 +32,7 @@ const inLesson = computed(() => route.name === 'lesson')
 rollDay()
 initAccount()
 initLeague()
+initFriends()
 
 watchEffect(() => {
   setLang(P.settings.lang)

@@ -14,6 +14,7 @@ export const router = createRouter({
     { path: '/words', name: 'words', component: () => import('./views/WordsView.vue') },
     { path: '/progress', name: 'progress', component: () => import('./views/ProgressView.vue') },
     { path: '/league', name: 'league', component: () => import('./views/LeagueView.vue') },
+    { path: '/friend/:code', name: 'friend', component: () => import('./views/FriendView.vue'), props: true },
     { path: '/account', name: 'account', component: () => import('./views/AccountView.vue') },
     { path: '/review', name: 'review', component: () => import('./views/ReviewView.vue') },
     { path: '/admin', name: 'admin', component: () => import('./views/AdminView.vue') },

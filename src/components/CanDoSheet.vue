@@ -4,6 +4,7 @@ import type { Level } from '@/content/types.ts'
 import { unitById } from '@/content/course.ts'
 import { P, unitDone } from '@/lib/store.ts'
 import { canDosFor } from '@/lib/canDo.ts'
+import { canShadow } from '@/lib/shadow.ts'
 import { t } from '@/i18n/index.ts'
 import AppIcon from './AppIcon.vue'
 import BottomSheet from './BottomSheet.vue'
@@ -21,7 +22,13 @@ const rows = computed(() => {
     const units = c.unitIds.map((id) => unitById.get(id)).filter((u) => !!u)
     const done = units.filter(unitDone).length
     const next = units.find((u) => !unitDone(u)) ?? units[0]
-    return { id: c.id, text: c.text(), done, total: units.length, auto: units.length > 0 && done === units.length, next, extra: c.extraRoute, self: !!P.canSelf[c.id]?.on }
+    // Speaking practice on these units: a role-play (on the unit page, after its dialogue) and shadowing (B1–B2).
+    const talk = units.find((u) => new Set((u.dialogue ?? []).map((l) => l.who)).size >= 2)
+    const shadow = units.find(canShadow)
+    return {
+      id: c.id, text: c.text(), done, total: units.length, auto: units.length > 0 && done === units.length, next, extra: c.extraRoute,
+      self: !!P.canSelf[c.id]?.on, talk, shadow,
+    }
   })
 })
 const ticked = computed(() => rows.value.filter((r) => r.auto || r.self).length)
@@ -46,6 +53,8 @@ function toggle(id: string, on: boolean) {
           <span class="links">
             <RouterLink v-if="r.next" class="small" :to="{ name: 'unit', params: { id: r.next.id } }">{{ r.next.title }}</RouterLink>
             <RouterLink v-if="r.extra" class="small" :to="{ name: r.extra }">{{ t('Talk about yourself') }}</RouterLink>
+            <RouterLink v-if="r.talk" class="small" :to="{ name: 'unit', params: { id: r.talk.id } }">{{ t('Role-play') }}</RouterLink>
+            <RouterLink v-if="r.shadow" class="small" :to="{ name: 'shadow', params: { id: r.shadow.id } }">{{ t('Shadowing') }}</RouterLink>
           </span>
           <label v-if="!r.auto" class="self small"><input type="checkbox" :checked="r.self" @change="toggle(r.id, ($event.target as HTMLInputElement).checked)" /> {{ t('I can do this') }}</label>
         </div>

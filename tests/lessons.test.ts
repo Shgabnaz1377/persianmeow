@@ -20,6 +20,7 @@ function perfect(ex: Ex) {
   switch (ex.kind) {
     case 'choice': return ex.answer
     case 'type': return ex.accepted[0]
+    case 'produce': return ex.forms[0]
     case 'speak': return ex.accepted[0]
     case 'build': {
       const used = new Set<number>()

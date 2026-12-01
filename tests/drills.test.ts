@@ -6,7 +6,7 @@ import { allSpeech } from '@/content/speech.ts'
 import { clipKey } from '@/content/voices.ts'
 import { IT_A1 } from '@/content/i18n/it/a1.ts'
 import { callsLesson, transformAnswers, transformEx, transformExercises } from '@/lib/drills.ts'
-import { grade, unitLesson, type ChoiceEx, type TypeEx } from '@/lib/exercises.ts'
+import { grade, levelTest, roleplayLesson, rolesOf, unitLesson, type ChoiceEx, type TypeEx } from '@/lib/exercises.ts'
 import { P, nextLesson, unitDone, unitProgress, unitUnlocked } from '@/lib/store.ts'
 import { stripPunct } from '@/content/validate.ts'
 import { mulberry32, setRng } from '@/lib/random.ts'
@@ -46,6 +46,19 @@ describe.runIf(APP.id === 'persianmeow')('A1 conversations', () => {
       const voices = dialogueVoices(u)
       for (const l of u.dialogue!) expect(keys.has(clipKey(l.fa, voices.get(l.who))), `${u.id}: ${l.fa}`).toBe(true)
     }
+  })
+})
+
+describe.runIf(APP.id === 'persianmeow')('A1 conversations feed role-play and the A1 test', () => {
+  it('every A1 unit has a role-play for each speaker, and the A1 test speaks lines from A1 dialogues', () => {
+    for (const u of A1) for (const role of rolesOf(u)) {
+      const ex = roleplayLesson(u, { hasVoice: true, role })
+      expect(ex.length, `${u.id} as ${role}`).toBeGreaterThan(1)
+    }
+    const lines = new Set(A1.flatMap((u) => u.dialogue!.map((l) => l.fa)))
+    const speaking = levelTest('A1', { hasVoice: true }).filter((e) => e.kind === 'produce')
+    expect(speaking.length).toBeGreaterThan(0)
+    for (const e of speaking) expect(lines.has((e as { reveal: { fa: string } }).reveal.fa)).toBe(true)
   })
 })
 

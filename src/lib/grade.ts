@@ -1,18 +1,23 @@
 import { lang } from '@/i18n/index.ts'
 
-/** Normalise a typed Italian answer: case, accents, punctuation and articles (il, lo, la, l', un, una…). */
+/**
+ * Normalise a typed Italian answer: case, accents, punctuation and articles (il, lo, la, l', un, una…).
+ * An answer that is only an article-like word ("uno" = one) keeps it, or it would normalise to nothing.
+ */
 export function normIt(s: string): string {
-  return String(s ?? '')
+  const base = String(s ?? '')
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[’‘`]/g, "'")
     .replace(/\(.*?\)/g, ' ')
+  const bare = base
     .replace(/\b(l|un|dell|all|dall|nell|sull)'/g, ' ')
     .replace(/[^a-z0-9' ]+/g, ' ')
     .replace(/\b(il|lo|la|i|gli|le|un|uno|una)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+  return bare || base.replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
 /** Normalise a typed Persian answer: Arabic letter variants, diacritics, ZWNJ, tatweel, punctuation and را. */
@@ -147,4 +152,103 @@ export function gradeSpoken(heard: string, targets: string[]): boolean {
   const wants = targets.map(squashFa).filter(Boolean)
   return String(heard ?? '').split('\n').map(squashFa).filter(Boolean)
     .some((h) => wants.some((w) => h === w || lev(h, w) <= Math.max(1, Math.floor(w.length / 4))))
+}
+
+/* ---------- Produced answers: said or typed sentences (role-play, typed translation) ---------- */
+
+/** One word of a produced answer lined up against the model: right, a small typo, missing, or extra. */
+export interface WordDiff {
+  /** The word as written in the model (ok, typo, missing) or in the answer (extra). */
+  w: string
+  s: 'ok' | 'typo' | 'missing' | 'extra'
+}
+
+export interface ProducedResult extends TypedResult {
+  /** The accepted form the answer came closest to (in the answer's script). */
+  form?: string
+  /** The answer lined up word by word against that form; set when it was not an exact match. */
+  diff?: WordDiff[]
+}
+
+const isScript = (s: string) => ARABIC_SCRIPT.test(s)
+/** Comparable text for a form or an answer: Persian script without spaces, or romanised text loosely. */
+const squash = (s: string) => (isScript(s) ? squashFa(s) : normFinglish(s))
+
+/**
+ * Words of a text for the diff, each with its comparable form. Persian words keep a ZWNJ-joined word whole;
+ * Finglish words lose their hats and the ezâfe hyphen (ketâb-e → ketabe).
+ */
+function words(s: string): { raw: string; n: string }[] {
+  const comparable = isScript(s) ? squashFa : normFinglish
+  return String(s ?? '').split(/\s+/)
+    .map((w) => w.replace(/[^\p{L}\p{M}\p{N}‌'’-]+/gu, '').replace(/^[‌'’-]+|[‌'’-]+$/g, ''))
+    .filter(Boolean).map((raw) => ({ raw, n: comparable(raw) })).filter((w) => w.n)
+}
+
+/** A typed word matches a model word exactly, or with one slip in a word of 4+ letters. */
+const near = (a: string, b: string) => a === b || (b.length >= 4 && lev(a, b) <= 1)
+
+/**
+ * Line the answer's words up against the model's (longest common subsequence, typos allowed). Two typed words
+ * that make one model word together (می خواهم for میخواهم, ketab e for ketâb-e) count as that word.
+ */
+export function diffWords(answer: string, model: string): WordDiff[] {
+  const m = words(model)
+  const modelSet = new Set(m.map((x) => x.n))
+  const a: { raw: string; n: string }[] = []
+  for (const w of words(answer)) {
+    const prev = a[a.length - 1]
+    if (prev && !modelSet.has(prev.n) && modelSet.has(prev.n + w.n)) a[a.length - 1] = { raw: `${prev.raw} ${w.raw}`, n: prev.n + w.n }
+    else a.push(w)
+  }
+  const L: number[][] = Array.from({ length: a.length + 1 }, () => Array<number>(m.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = m.length - 1; j >= 0; j--) {
+      L[i][j] = near(a[i].n, m[j].n) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+    }
+  }
+  const out: WordDiff[] = []
+  let i = 0
+  let j = 0
+  while (i < a.length && j < m.length) {
+    if (near(a[i].n, m[j].n) && L[i][j] === L[i + 1][j + 1] + 1) {
+      out.push({ w: m[j].raw, s: a[i].n === m[j].n ? 'ok' : 'typo' })
+      i++
+      j++
+    } else if (L[i + 1][j] >= L[i][j + 1]) out.push({ w: a[i++].raw, s: 'extra' })
+    else out.push({ w: m[j++].raw, s: 'missing' })
+  }
+  while (i < a.length) out.push({ w: a[i++].raw, s: 'extra' })
+  while (j < m.length) out.push({ w: m[j++].raw, s: 'missing' })
+  return out
+}
+
+/** Letters a produced sentence may differ by: lenient when typed, more so when heard by speech recognition. */
+const producedSlack = (n: number, heard: boolean) => (heard ? Math.max(1, Math.floor(n / 4)) : Math.max(slack(n), Math.floor(n / 7)))
+
+/**
+ * Grade a sentence the learner produced (typed, or heard by speech recognition) against every accepted form:
+ * the written sentence, its everyday spoken form and its Finglish (Persian), or the sentence itself (Italian).
+ * Script answers are compared with script forms, romanised answers with romanised forms. `answer` may hold
+ * several recognition alternatives, one per line; the closest one counts. Anything short of an exact match
+ * comes back with a word-by-word diff against the closest form.
+ */
+export function gradeProduced(answer: string, forms: string[], opts: { heard?: boolean } = {}): ProducedResult {
+  const tries = String(answer ?? '').split('\n').map((x) => x.trim()).filter(Boolean)
+  let best: { alt: string; form: string; d: number; n: number } | null = null
+  for (const alt of tries) {
+    const a = squash(alt)
+    if (!a) continue
+    for (const form of forms) {
+      if (!form || isScript(form) !== isScript(alt)) continue
+      const f = squash(form)
+      if (!f) continue
+      const d = a === f ? 0 : lev(a, f)
+      if (!best || d < best.d) best = { alt, form, d, n: f.length }
+    }
+  }
+  if (!best) return { ok: false }
+  if (best.d === 0) return { ok: true, form: best.form }
+  const ok = best.d <= producedSlack(best.n, !!opts.heard)
+  return { ok, typo: ok ? best.form : undefined, form: best.form, diff: diffWords(best.alt, best.form) }
 }

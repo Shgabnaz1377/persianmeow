@@ -2,7 +2,7 @@ import type { DialogueLine, Level, Phrase, Sentence, Unit, Word } from '@/conten
 import { ALL_UNITS, ALL_WORDS, LEVELS, type LessonKind, type WordRef, unitById, wordByKey, wordsFor } from '@/content/course.ts'
 import { LETTERS, LETTER_GROUPS, letterByFa, letterForms, type Letter } from '@/content/alphabet.ts'
 import { stripPunct } from '@/content/validate.ts'
-import { acceptedForms, gradeDictation, gradeSpoken, gradeTyped } from './grade.ts'
+import { acceptedForms, diffWords, gradeDictation, gradeProduced, gradeSpoken, gradeTyped, type WordDiff } from './grade.ts'
 import { sentenceKey } from './mistakes.ts'
 import { SPOKEN_SHOWN } from '@/content/spoken/index.ts'
 import { APP } from '@/app.ts'
@@ -138,12 +138,49 @@ export interface CardEx {
   unitId?: string
 }
 
-export type Ex = ChoiceEx | MatchEx | BuildEx | TypeEx | CardEx | SpeakEx
-export type Answer = number | number[] | string | 'done' | null
+/** A line someone else says before the learner's turn in a role-play. */
+export interface SaidLine extends Phrase {
+  who: string
+  voice?: VoiceId
+  /** The cast member's face, when the speaker is one of the cast. */
+  speaker?: string
+}
+
+/**
+ * Produce it: the learner says (speech recognition) or types (script or Finglish) a whole sentence from its
+ * meaning. Used for role-play turns, typed translation and the speaking part of level tests.
+ */
+export interface ProduceEx {
+  kind: 'produce'
+  title: string
+  /** The cue: the meaning to put into the target language, and whose line it is in a role-play. */
+  prompt: Prompt
+  /** Role-play: the other speaker's lines just before this turn, played and shown first. */
+  before?: SaidLine[]
+  /** Every accepted form: the sentence, its everyday spoken form and its Finglish (Persian). */
+  forms: string[]
+  /** The model answer, shown and played after the turn (in the speaker's voice). */
+  reveal: Shown
+  /** The answer may be said into the microphone (speech recognition works here); typing always works. */
+  speech: boolean
+  /** Role-play turn: a miss costs no heart and is not repeated (it is practice, not a test). */
+  soft?: boolean
+  /** The learner's part in a role-play. */
+  role?: string
+  note?: string
+  item?: string
+}
+
+export type Ex = ChoiceEx | MatchEx | BuildEx | TypeEx | CardEx | SpeakEx | ProduceEx
+/** What speech recognition heard (alternatives one per line), as opposed to a typed answer. */
+export interface Heard { heard: string }
+export type Answer = number | number[] | string | Heard | 'done' | null
 
 export interface Grade {
   ok: boolean
   note?: string
+  /** Typed or said sentences: the answer lined up word by word against the model (what was missing or extra). */
+  diff?: WordDiff[]
 }
 
 export function grade(ex: Ex, answer: Answer): Grade {
@@ -160,7 +197,16 @@ export function grade(ex: Ex, answer: Answer): Grade {
       const typed = typeof answer === 'string' ? answer : ''
       const r = ex.dictation ? gradeDictation(typed, ex.dictation.fa, ex.dictation.tr)
         : ex.answers ? gradeAnyPersian(typed, ex.answers, ex.unchanged) : gradeTyped(typed, ex.accepted)
-      return r.typo ? { ok: true, note: t('Watch the spelling: “{w}”.', { w: r.typo }) } : { ok: r.ok }
+      // A missed dictation of a phrase shows which words differed.
+      const diff = ex.dictation && !r.ok && typed.trim() && /\s/.test(ex.dictation.fa)
+        ? diffWords(typed, /\p{Script=Arabic}/u.test(typed) ? ex.dictation.fa : ex.dictation.tr) : undefined
+      return r.typo ? { ok: true, note: t('Watch the spelling: “{w}”.', { w: r.typo }) } : { ok: r.ok, diff }
+    }
+    case 'produce': {
+      const heard = typeof answer === 'object' && answer !== null && !Array.isArray(answer) ? answer.heard : undefined
+      const typed = heard ?? (typeof answer === 'string' && answer !== 'done' ? answer : '')
+      const r = gradeProduced(typed, ex.forms, { heard: heard !== undefined })
+      return { ok: r.ok, diff: r.diff }
     }
     case 'build': {
       const picked = Array.isArray(answer) ? answer.map((i) => ex.tiles[i]?.key ?? '') : []
@@ -401,6 +447,85 @@ export function speakEx(p: Phrase, opts: { srs?: string; item?: string; voice?: 
   }
 }
 
+/** The forms a produced sentence is accepted in: written, its everyday spoken form, and Finglish (Persian only). */
+export function producedForms(p: Phrase): string[] {
+  if (APP.target !== 'fa') return [p.fa]
+  const spoken = SPOKEN_SHOWN[p.fa]
+  return spoken ? [p.fa, spoken, p.tr] : [p.fa, p.tr]
+}
+
+/** Typed translation: a sentence's meaning, to type in the target language (script, Finglish or the spoken form). */
+export function translateEx(s: Sentence, unitId?: string): ProduceEx {
+  const by = saidBy(s, unitId)
+  return {
+    kind: 'produce', title: t('Type this in Persian'), prompt: { en: s.en },
+    forms: producedForms(s), reveal: { ...show(s), voice: by.voice }, speech: false, note: s.note,
+    item: unitId ? sentenceKey(unitId, s.fa) : undefined,
+  }
+}
+
+/** Listen to a sentence (its recording) and pick what it means. */
+export function listenSentenceEx(s: Phrase, pool: readonly Phrase[], by: { speaker?: string; voice?: VoiceId } = {}): ChoiceEx {
+  const options = optionsFor(s, pool, ALL_UNITS.flatMap((x) => x.sentences))
+  return {
+    kind: 'choice', title: t('Listen, then pick the meaning'), prompt: { audio: s.fa, listen: true, ...by },
+    options: options.map((x) => ({ en: x.en })), answer: options.indexOf(s), faOptions: false, reveal: { ...show(s), voice: by.voice },
+  }
+}
+
+/* ---------- Role-play ---------- */
+
+/** The speakers of a unit's dialogue, in order of their first line. */
+export const rolesOf = (u: Unit): string[] => [...new Set((u.dialogue ?? []).map((l) => l.who))]
+
+/** The part given when the learner has not picked one: whoever has the most lines (the later speaker on a tie). */
+export function defaultRole(u: Unit): string | undefined {
+  const count = (who: string) => (u.dialogue ?? []).filter((l) => l.who === who).length
+  return rolesOf(u).reduce<string | undefined>((best, r) => (best === undefined || count(r) >= count(best) ? r : best), undefined)
+}
+
+/** One role-play turn: the lines said before it, the meaning of the learner's line, and the line as the model. */
+export function roleTurnEx(u: Unit, line: DialogueLine, before: readonly DialogueLine[], opts: { speech: boolean; soft?: boolean; title?: string }): ProduceEx {
+  const voices = dialogueVoices(u)
+  const face = (who: string) => (castMember(who) ? who : undefined)
+  return {
+    kind: 'produce',
+    title: opts.title ?? (opts.speech ? t('Your turn: say it or type it') : t('Your turn: type it')),
+    prompt: { en: line.en, who: line.who },
+    before: before.map((b) => ({ fa: b.fa, tr: b.tr, en: b.en, who: b.who, voice: voices.get(b.who), speaker: face(b.who) })),
+    forms: producedForms(line), reveal: { ...show(line), voice: voices.get(line.who) },
+    speech: opts.speech, soft: opts.soft, role: line.who,
+  }
+}
+
+/**
+ * Role-play a unit's dialogue: the learner takes one part. The other speakers' lines play and show; on each of
+ * the learner's lines they see its meaning and say it (or type it), then see and hear the model line.
+ * Ends with the whole conversation to listen to again.
+ */
+export function roleplayLesson(u: Unit, o: LessonOptions): Ex[] {
+  const d = u.dialogue ?? []
+  const roles = rolesOf(u)
+  if (roles.length < 2) return []
+  const me = o.role && roles.includes(o.role) ? o.role : defaultRole(u)!
+  const others = roles.filter((r) => r !== me).join(', ')
+  const speech = !!o.canSay
+  const ex: Ex[] = [{
+    kind: 'card', title: t('Role-play: you are {who}', { who: me }),
+    html: speech
+      ? t('You talk with {others}. On your turn you see what to say in English: say it out loud, or type it in Persian script or Finglish. Then you hear how it is said.', { others })
+      : t('You talk with {others}. On your turn you see what to say in English: type it in Persian script or Finglish. Then you hear how it is said.', { others }),
+  }]
+  let before: DialogueLine[] = []
+  for (const line of d) {
+    if (line.who !== me) { before.push(line); continue }
+    ex.push(roleTurnEx(u, line, before, { speech, soft: true }))
+    before = []
+  }
+  ex.push({ kind: 'card', title: t('The whole conversation'), dialogue: d, unitId: u.id })
+  return ex
+}
+
 /** Dictation needs Persian (script or Finglish answers) and a recording of the exact text. */
 const canDictate = (o: LessonOptions, text: string, voice?: VoiceId) => APP.target === 'fa' && o.hasVoice && !!o.canHear?.(text, voice)
 /** Speaking needs speech recognition (and the learner willing to speak) and a recording to imitate. */
@@ -428,6 +553,8 @@ export interface LessonOptions {
   canSay?: boolean
   /** Spaced-review keys already seen, to flag new words. */
   seen?: (key: string) => boolean
+  /** Role-play: the part the learner picked (else one is given). */
+  role?: string
 }
 
 export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
@@ -445,6 +572,8 @@ export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
       return readingLesson(u)
     case 'calls':
       return callsLesson(u)
+    case 'roleplay':
+      return roleplayLesson(u, o)
   }
 }
 
@@ -482,22 +611,25 @@ function grammarLesson(u: Unit): Ex[] {
   return [{ kind: 'card', title: g.title, html: g.body, examples: g.examples, unitId: u.id }, ...shuffle<Ex>([...checks, ...examples, ...transformExercises(u)])]
 }
 
+/** Typed translations among a sentences lesson's 8 tile builds: 1 at A1, about half from A2 on. */
+export const typedInSentences = (level: Level) => (level === 'A1' ? 1 : 4)
+
 function sentencesLesson(u: Unit, o: LessonOptions): Ex[] {
-  const ex: Ex[] = []
-  u.sentences.forEach((s, i) => ex.push(i % 2 === 0 ? buildToEn(s, u.sentences, u.id) : buildToFa(s, u.words, u.id)))
-  pick(u.sentences, 3).forEach((s) => ex.push(chance(0.5) ? buildToFa(s, u.words, u.id) : buildToEn(s, u.sentences, u.id)))
+  const builds: { s: Sentence; toFa: boolean }[] = []
+  u.sentences.forEach((s, i) => builds.push({ s, toFa: i % 2 === 1 }))
+  pick(u.sentences, 3).forEach((s) => builds.push({ s, toFa: chance(0.5) }))
+  // Some builds become typed translations, Persian ones first: the learner writes the sentence, no tiles.
+  const order = shuffle(builds.map((_, i) => i)).sort((a, b) => Number(builds[b].toFa) - Number(builds[a].toFa))
+  const typed = new Set(order.slice(0, typedInSentences(u.level)))
+  const ex: Ex[] = builds.map(({ s, toFa }, i) =>
+    typed.has(i) ? translateEx(s, u.id) : toFa ? buildToFa(s, u.words, u.id) : buildToEn(s, u.sentences, u.id))
   ex.push(matchEx(u.words))
   const gap = fillGapEx(pickOne(u.sentences), u.words, u.id)
   if (gap) ex.push(gap)
   ex.push(...sentenceExtras(u, o))
   if (o.hasVoice) {
     const s = pickOne(u.sentences)
-    const options = optionsFor(s, u.sentences, ALL_UNITS.flatMap((x) => x.sentences))
-    const by = saidBy(s, u.id)
-    ex.push({
-      kind: 'choice', title: t('Listen, then pick the meaning'), prompt: { audio: s.fa, listen: true, ...by },
-      options: options.map((x) => ({ en: x.en })), answer: options.indexOf(s), faOptions: false, reveal: { ...show(s), voice: by.voice },
-    })
+    ex.push(listenSentenceEx(s, u.sentences, saidBy(s, u.id)))
   }
   return shuffle(ex)
 }
@@ -568,20 +700,79 @@ export function reviewLesson(refs: WordRef[], o: LessonOptions): Ex[] {
   return shuffle(ex)
 }
 
-/** A level test: words, grammar and sentences from every unit of the level. No retries. */
-export function levelTest(level: Level): Ex[] {
+/** Items in a level test: the main part, the listening part and the speaking part. */
+export const TEST_MAIN = 17
+export const TEST_LISTENING = 4
+export const TEST_SPEAKING = 3
+
+/**
+ * A level test, no retries: words, grammar and sentences from every unit of the level, then a listening part
+ * (2 dictations and 2 listen-and-pick, where recordings play) and a speaking part (3 role-play turns, said where
+ * speech recognition works, else typed).
+ */
+export function levelTest(level: Level, o: LessonOptions = { hasVoice: false }): Ex[] {
   const info = LEVELS.find((l) => l.level === level)
-  if (!info) return []
-  const ex: Ex[] = []
+  if (!info?.units.length) return []
+  const main: Ex[] = []
   for (const u of info.units) {
     const w1 = pick(u.words, 2)
-    ex.push(faToEn(w1[0], u.words), enToFa(w1[1], u.words))
+    main.push(faToEn(w1[0], u.words), enToFa(w1[1], u.words))
     const c = pickOne(u.grammar.checks)
-    ex.push({ kind: 'choice', title: c.q, prompt: {}, options: c.options.map((fa, i) => ({ fa, tr: c.optionsTr[i] })), answer: c.answer, faOptions: true, note: c.why })
+    main.push({ kind: 'choice', title: c.q, prompt: {}, options: c.options.map((fa, i) => ({ fa, tr: c.optionsTr[i] })), answer: c.answer, faOptions: true, note: c.why })
     const s = pickOne(u.sentences)
-    ex.push(chance(0.5) ? buildToEn(s, u.sentences, u.id) : buildToFa(s, u.words, u.id))
+    main.push(chance(0.5) ? buildToEn(s, u.sentences, u.id) : buildToFa(s, u.words, u.id))
   }
-  return shuffle(ex).slice(0, 20)
+  const listening = o.hasVoice ? testListening(info.units, o) : []
+  const speaking = testSpeaking(info.units, o)
+  // Without the listening part (no audio, or "can't listen now"), the main part makes up the difference.
+  const mainCount = TEST_MAIN + TEST_LISTENING - listening.length + TEST_SPEAKING - speaking.length
+  return [...shuffle(main).slice(0, mainCount), ...listening, ...speaking]
+}
+
+/** Listening part: 2 dictations (Persian, recorded short sentences), then listen-and-pick up to 4. */
+function testListening(units: readonly Unit[], o: LessonOptions): Ex[] {
+  const sentences = shuffle(units.flatMap((u) => u.sentences.map((s) => ({ s, u }))))
+  const out: Ex[] = []
+  const used = new Set<string>()
+  for (const { s, u } of sentences) {
+    if (out.length >= 2) break
+    const by = saidBy(s, u.id)
+    if (s.tiles.length > 6 || !canDictate(o, s.fa, by.voice)) continue
+    out.push(dictationEx(s, { ...by, item: sentenceKey(u.id, s.fa) }))
+    used.add(s.fa)
+  }
+  for (const { s, u } of sentences) {
+    if (out.length >= TEST_LISTENING) break
+    if (used.has(s.fa)) continue
+    out.push(listenSentenceEx(s, u.sentences, saidBy(s, u.id)))
+    used.add(s.fa)
+  }
+  return out
+}
+
+/**
+ * Speaking part: 3 turns from the level's dialogues (the line before plays first), from different units where
+ * possible; a level without dialogues uses unit sentences. Said where speech recognition works, else typed.
+ */
+function testSpeaking(units: readonly Unit[], o: LessonOptions): Ex[] {
+  const speech = !!o.canSay
+  const title = speech ? t('Speaking: say it or type it') : t('Speaking: type it')
+  const withDialogue = shuffle(units.filter((u) => (u.dialogue?.length ?? 0) >= 2))
+  if (withDialogue.length) {
+    const out: ProduceEx[] = []
+    for (let i = 0; out.length < TEST_SPEAKING && i < TEST_SPEAKING * 4; i++) {
+      const u = withDialogue[i % withDialogue.length]
+      const d = u.dialogue!
+      const at = pickOne(d.map((_, k) => k).slice(1))
+      const line = d[at]
+      if (out.some((e) => e.reveal.fa === line.fa)) continue
+      const prev = d[at - 1]
+      out.push(roleTurnEx(u, line, prev.who !== line.who ? [prev] : [], { speech, title }))
+    }
+    return out
+  }
+  return pick(units.flatMap((u) => u.sentences.map((s) => ({ s, u }))), TEST_SPEAKING)
+    .map(({ s, u }) => ({ ...translateEx(s, u.id), title, speech }))
 }
 
 export const TEST_PASS = 0.8
@@ -593,6 +784,7 @@ function hardened(ex: Ex): Ex {
       return { ...ex, prompt: { ...ex.prompt, hideTr: true, noHints: true }, options: ex.options.map((o) => (o.fa ? { ...o, hideTr: true } : o)) }
     case 'type':
     case 'speak':
+    case 'produce':
       return { ...ex, prompt: { ...ex.prompt, hideTr: true, noHints: true } }
     case 'build':
       return { ...ex, hideTr: true, tiles: ex.tiles.map((tile) => ({ key: tile.key, fa: tile.fa, en: tile.en })) }
@@ -614,7 +806,8 @@ export function hardLesson(u: Unit, o: LessonOptions): Ex[] {
     if (i % 4 === 3) return enToFa(w, u.words, { srs })
     return typeEx(w, { srs })
   })
-  u.sentences.forEach((s, i) => ex.push(i % 2 ? buildToEn(s, u.sentences, u.id) : buildToFa(s, u.words, u.id)))
+  // More typed translation than a normal lesson: 3 of the 5 sentences are typed, the other 2 built into English.
+  u.sentences.forEach((s, i) => ex.push(i % 2 ? buildToEn(s, u.sentences, u.id) : translateEx(s, u.id)))
   const gap = fillGapEx(pickOne(u.sentences), u.words, u.id)
   if (gap) ex.push(gap)
   ex.push(...sentenceExtras(u, o).filter((e) => e.kind === 'speak'))

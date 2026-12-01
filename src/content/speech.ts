@@ -7,7 +7,7 @@ import { FACTS } from './facts.ts'
 import { IDIOMS } from './idioms.ts'
 import { POEMS, SONGS } from './music.ts'
 import { APP } from '../app.ts'
-import { dialogueVoices, type VoiceId } from './speakers.ts'
+import { callVoices, dialogueVoices, type VoiceId } from './speakers.ts'
 import { NARRATOR, clipKey } from './voices.ts'
 import { TRACKS } from './tracks/index.ts'
 import { sentenceSpeaker, sentenceVoice } from './sentenceSpeakers.ts'
@@ -107,9 +107,17 @@ export function allSpeech(): SpeechItem[] {
         s.tiles.forEach((t, i) => add(t, `${at} · sentence tiles`, { tr: s.trTiles[i] }))
       }
       for (const e of u.grammar.examples) add(e.fa, `${at} · grammar${by(e)}`, { tr: e.tr, en: e.en, voice: sentenceVoice(e, u.id) })
+      // "Change it" drills: the given sentence and the model answer, in the narrator's voice.
+      for (const x of u.grammar.transforms ?? []) for (const p of [x.from, x.to]) add(p.fa, `${at} · change it`, { tr: p.tr, en: p.en })
       const voices = dialogueVoices(u)
       for (const d of u.dialogue ?? []) {
         add(d.fa, `${at} · dialogue · ${d.who}`, { tr: d.tr, en: d.en, voice: voices.get(d.who) })
+      }
+      // Ta'ârof call and response: each line in its speaker's voice; a wrong reply in the voice of whoever would answer.
+      const cv = callVoices(u)
+      for (const c of u.calls ?? []) {
+        for (const l of [c.call, c.reply]) add(l.fa, `${at} · call and response · ${l.who}`, { tr: l.tr, en: l.en, voice: cv.get(l.who) })
+        for (const w of c.wrong) add(w.fa, `${at} · call and response · wrong reply`, { tr: w.tr, en: w.en, voice: cv.get(c.reply.who) })
       }
       for (const p of u.reading?.paragraphs ?? []) add(p.fa, `${at} · reading`, { tr: p.tr, en: p.en })
     }

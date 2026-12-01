@@ -13,6 +13,7 @@ export const IT_LESSON_NAMES: Record<string, string> = {
   sentences: 'Frasi',
   dialogue: 'Dialogo',
   reading: 'Lettura',
+  calls: 'Botta e risposta',
   roleplay: 'Gioco di ruolo',
 }
 

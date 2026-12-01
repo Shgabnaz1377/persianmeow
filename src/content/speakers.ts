@@ -61,4 +61,10 @@ export function dialogueVoices(unit: Unit): Map<string, VoiceId> {
   return voices
 }
 
+/** The lines of a unit's ta'ârof calls in order (call, reply, call, reply…): one cast, so one voice each. */
+export const callLines = (unit: Unit) => (unit.calls ?? []).flatMap((c) => [c.call, c.reply])
+
+/** Voice of each speaker in a unit's ta'ârof calls, given the same way as in a dialogue. */
+export const callVoices = (unit: Unit) => dialogueVoices({ ...unit, dialogue: callLines(unit) })
+
 export const genderOfVoice = (v: VoiceId): Gender => (v[0] as Gender)

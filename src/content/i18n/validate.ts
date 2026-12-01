@@ -38,6 +38,12 @@ export function validateTranslation(units: Unit[], tr: CourseTr): string[] {
     if (t.grammar?.checks?.length !== u.grammar.checks.length) at('grammar checks count differs')
     else t.grammar.checks.forEach((c, i) => { if (!c.q?.trim() || !c.why?.trim()) at(`grammar check #${i + 1} incomplete`) })
     if (u.dialogue?.length) same('dialogue', u.dialogue, t.dialogue)
+    const tf = u.grammar.transforms ?? []
+    if (tf.length && (t.grammar?.transforms?.length !== tf.length || t.grammar.transforms.some((x) => !x.from?.trim() || !x.to?.trim())))
+      at(`grammar transforms: ${t.grammar?.transforms?.length ?? 0} translated, course has ${tf.length}`)
+    const calls = u.calls ?? []
+    if (calls.length && (t.calls?.length !== calls.length || t.calls.some((c, i) => !c.call?.trim() || !c.reply?.trim() || !c.note?.trim() || c.wrong?.length !== calls[i].wrong.length)))
+      at(`calls: ${t.calls?.length ?? 0} translated, course has ${calls.length}`)
     if (u.reading) {
       const r = t.reading
       if (!r) at('reading missing')

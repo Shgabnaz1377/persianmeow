@@ -137,10 +137,10 @@ const persian = APP.id === 'persianmeow'
     <BottomSheet :open="castOpen" labelledby="cast-title" @close="castOpen = false">
       <h2 id="cast-title" class="q-title">{{ t('The cast') }}</h2>
       <nav class="cast-links" :aria-label="t('The cast')">
+        <RouterLink class="card tile act" :to="{ name: 'music' }"><b>🎵 {{ t('Learn with music') }}</b><span class="muted small">{{ t('Song titles and sung poems.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'cast' }"><b>👥 {{ t('Characters') }}</b><span class="muted small">{{ t('Meet everyone who speaks in the dialogues.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'mistakes' }"><b>🙈 {{ t('Aria’s mistakes') }}</b><span class="muted small">{{ t('Common mistakes, and how to fix them.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'diary' }"><b>📔 {{ t('Venus’ diary') }}</b><span class="muted small">{{ t('A learner’s wins and funny moments.') }}</span></RouterLink>
-        <RouterLink class="card tile act" :to="{ name: 'music' }"><b>🎵 {{ t('Learn with music') }}</b><span class="muted small">{{ t('Song titles and sung poems.') }}</span></RouterLink>
       </nav>
     </BottomSheet>
 

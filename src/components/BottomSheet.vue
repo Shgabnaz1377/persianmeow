@@ -49,7 +49,7 @@ onBeforeUnmount(() => { if (dlg.value?.open) dlg.value.close() })
 .sheet { margin: auto auto 0; width: 100%; max-width: 560px; max-height: 88dvh; border: 0; padding: 0; border-radius: 26px 26px 0 0; background: var(--surface); color: var(--ink); box-shadow: 0 -12px 40px -20px rgba(0, 0, 0, 0.5); overflow: auto }
 .sheet[open] { animation: up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) }
 .sheet::backdrop { background: rgba(12, 21, 36, 0.5) }
-.sheet-in { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)) }
+.sheet-in { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 12px 20px calc(36px + env(safe-area-inset-bottom, 0px)) }
 .grip { width: 44px; height: 5px; border-radius: 9px; background: var(--line); align-self: center }
 .sheet-x { position: absolute; top: 10px; inset-inline-end: 10px }
 @keyframes up { from { transform: translateY(40%); opacity: 0 } to { transform: none; opacity: 1 } }

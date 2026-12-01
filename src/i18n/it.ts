@@ -919,4 +919,5 @@ export const IT: Record<string, string> = {
   "{tier} league": "Lega {tier}",
   "Which one is it?": "Qual è?",
   "What is this?": "Che cos’è?",
+  "XP today": "XP oggi",
 }

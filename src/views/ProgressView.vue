@@ -10,6 +10,9 @@ import CoachCard from '@/components/CoachCard.vue'
 import { APP } from '@/app.ts'
 import { account } from '@/lib/account.ts'
 import { t, tn } from '@/i18n/index.ts'
+import ShareButton from '@/components/ShareButton.vue'
+import { PRICES, canRepair, challengeFor, challengeProgress, completedMonths, monthKey, monthLabel } from '@/lib/motivation.ts'
+import { openShop } from '@/lib/shop.ts'
 
 const WEEKS = 12
 const days = computed(() => {
@@ -30,7 +33,16 @@ const badges = computed(() => {
   const s = badgeStats(P)
   return BADGES.map((b) => ({ id: b.id, icon: b.icon, name: b.name(), hint: b.hint(), earned: b.earned(s) }))
 })
-const badgesEarned = computed(() => badges.value.filter((b) => b.earned).length)
+/** One badge for each month whose challenge was completed, newest first. */
+const monthBadges = computed(() => completedMonths(P).reverse().map((m) => ({ id: m, name: t('{month} challenge', { month: monthLabel(m, P.settings.lang, true) }) })))
+const badgesEarned = computed(() => badges.value.filter((b) => b.earned).length + monthBadges.value.length)
+const month = monthKey(today())
+const challenge = challengeFor(month)
+const challengeHave = computed(() => Math.min(challenge.target, challengeProgress(P, month)))
+const monthName = monthLabel(month, P.settings.lang)
+const repairable = computed(() => canRepair(P, today()))
+const pep = computed(() => P.settings.motivation)
+const shareLine = computed(() => t('{n}-day streak and {xp} XP learning with {app}!', { n: P.streak, xp: P.xp, app: APP.fullName }))
 const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefined, { timeZone: 'UTC', month: 'short', day: 'numeric' })
 </script>
 
@@ -41,12 +53,12 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
         <h1>{{ t('Progress') }}</h1>
         <RouterLink v-if="account.enabled" class="chip-btn league-link" :to="{ name: 'league' }"><AppIcon name="trophy" />{{ t('League') }}</RouterLink>
       </div>
-      <CoachCard v-if="APP.id === 'persianmeow'" mini />
-      <MeowCat v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
+      <CoachCard v-if="APP.id === 'persianmeow' && pep" mini />
+      <MeowCat v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="pep && streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
     </div>
     <div class="tiles">
-      <div class="card tile"><span class="eyebrow">{{ t('Streak') }}</span><b>{{ P.streak }}</b><span class="muted small">{{ t('best {n}', { n: P.bestStreak }) }}</span><span class="muted small freeze" :title="t('Streak freezes: one is earned every 7 streak days (up to {max}) and covers one missed day.', { max: MAX_FREEZES })"><AppIcon name="snow" />{{ tn(P.freezes, '{n} freeze', '{n} freezes') }}</span></div>
-      <div class="card tile"><span class="eyebrow">{{ t('Total XP') }}</span><b>{{ P.xp }}</b><span class="muted small">{{ tn(activeDays, '{n} active day', '{n} active days') }}</span></div>
+      <div class="card tile"><span class="eyebrow">{{ t('Streak') }}</span><b>{{ P.streak }}</b><button v-if="repairable" type="button" class="repair small" @click="openShop">🩹 {{ t('Repair: {n} fish', { n: PRICES.repair }) }}</button><span v-else class="muted small">{{ t('best {n}', { n: P.bestStreak }) }}</span><span class="muted small freeze" :title="t('Streak freezes: one is earned every 7 streak days (up to {max}) and covers one missed day.', { max: MAX_FREEZES })"><AppIcon name="snow" />{{ tn(P.freezes, '{n} freeze', '{n} freezes') }}</span></div>
+      <div class="card tile"><span class="eyebrow">{{ t('Total XP') }}</span><b>{{ P.xp }}</b><span class="muted small">{{ tn(activeDays, '{n} active day', '{n} active days') }}</span><ShareButton small :text="shareLine" /></div>
       <div class="card tile"><span class="eyebrow">{{ t('Words learned') }}</span><b>{{ learnedCount() }}</b><span class="muted small">{{ t('{n} met of {total}', { n: seenCount(), total: ALL_WORDS.length }) }}</span></div>
     </div>
 
@@ -72,8 +84,21 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
       </ul>
     </FoldSection>
 
-    <FoldSection :title="t('Badges')" :badge="`${badgesEarned}/${badges.length}`">
+    <FoldSection :title="t('Badges')" :badge="`${badgesEarned}/${badges.length + monthBadges.length}`">
+      <div class="month">
+        <b><span aria-hidden="true">🎯</span> {{ t('{month} challenge', { month: monthName }) }}</b>
+        <span class="small muted">{{ challenge.kind === 'xp' ? t('Earn {n} XP this month.', { n: challenge.target }) : t('Finish {n} daily quests this month.', { n: challenge.target }) }} {{ t('Each completed month earns a badge.') }}</span>
+        <div class="m-bar">
+          <span class="meter" role="progressbar" :aria-label="t('{month} challenge', { month: monthName })" :aria-valuenow="challengeHave" aria-valuemin="0" :aria-valuemax="challenge.target"><i :style="{ width: Math.round((challengeHave / challenge.target) * 100) + '%' }"></i></span>
+          <span class="small muted">{{ challengeHave }} / {{ challenge.target }}</span>
+        </div>
+      </div>
       <ul class="badges">
+        <li v-for="m in monthBadges" :key="m.id" class="badge">
+          <span class="badge-ico" aria-hidden="true">🎯</span>
+          <b>{{ m.name }}</b>
+          <span class="small muted">{{ t('Earned') }}</span>
+        </li>
         <li v-for="b in badges" :key="b.id" class="badge" :class="{ locked: !b.earned }">
           <span class="badge-ico"><AppIcon :name="b.earned ? b.icon : 'lock'" /></span>
           <b>{{ b.name }}</b>
@@ -109,6 +134,10 @@ h1 { font-size: 1.6rem; font-weight: 800 }
 .levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px }
 .levels li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px }
 .lv { font-family: var(--f-display); font-weight: 800 }
+.repair { font: inherit; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 999px; padding: 0 6px; cursor: pointer; text-align: start; font-size: 0.78rem; line-height: 1.25 }
+.month { display: flex; flex-direction: column; gap: 4px }
+.m-bar { display: flex; align-items: center; gap: 8px }
+.m-bar .meter { flex: 1; display: block }
 .freeze { display: inline-flex; align-items: center; gap: 3px }
 .freeze .ico { color: var(--accent) }
 .note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px }

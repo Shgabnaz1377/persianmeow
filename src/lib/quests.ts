@@ -2,7 +2,8 @@ import { APP } from '@/app.ts'
 import { FACTS } from '@/content/facts.ts'
 import { t } from '@/i18n/index.ts'
 import { mulberry32 } from './random.ts'
-import { MAX_HEARTS, P, addXp, gainHeart, questToday, today, xpToday, type Progress, type QuestState } from './store.ts'
+import { MAX_HEARTS, P, addXp, countMonthQuest, earnFish, gainHeart, questToday, today, xpToday, type Progress, type QuestState } from './store.ts'
+import { FISH, startBoost } from './motivation.ts'
 
 /**
  * Daily quests: three small goals a day, like Duolingo's. "Earn your daily XP" is always one of them;
@@ -69,12 +70,29 @@ export function questRows(): QuestRow[] {
   })
 }
 
-/** Take a finished quest's reward: a heart, or QUEST_XP when hearts are full. Null if not claimable. */
-export function claimQuest(id: string): 'heart' | 'xp' | null {
+/** Marks today's all-quests bonus as taken, in the same claimed list (so it merges like a quest). */
+export const BONUS_ID = 'all'
+/** True once today's three quests were all claimed and the bonus (fish and a free double-XP boost) given. */
+export const bonusTaken = () => P.quest.day === today() && P.quest.claimed.includes(BONUS_ID)
+
+/**
+ * Take a finished quest's reward: a heart (or QUEST_XP when hearts are full) and FISH.quest fish. It counts towards
+ * the monthly challenge. Claiming the last of the day's quests also gives FISH.allQuests fish and a free
+ * 15-minute double-XP boost. Null if not claimable.
+ */
+export function claimQuest(id: string, now = Date.now()): 'heart' | 'xp' | null {
   const row = questRows().find((r) => r.quest.id === id)
   if (!row || !row.done || row.claimed) return null
-  questToday().claimed.push(id)
-  if (!P.settings.relaxed && P.hearts < MAX_HEARTS) { gainHeart(); return 'heart' }
-  addXp(QUEST_XP)
-  return 'xp'
+  const q = questToday()
+  q.claimed.push(id)
+  earnFish(FISH.quest)
+  countMonthQuest(q.day)
+  let got: 'heart' | 'xp'
+  if (!P.settings.relaxed && P.hearts < MAX_HEARTS) { gainHeart(); got = 'heart' } else { addXp(QUEST_XP); got = 'xp' }
+  if (!q.claimed.includes(BONUS_ID) && questRows().every((r) => r.claimed)) {
+    q.claimed.push(BONUS_ID)
+    earnFish(FISH.allQuests)
+    startBoost(P, now)
+  }
+  return got
 }

@@ -83,13 +83,6 @@ export const ARIA_MISTAKES: Mistake[] = [
     why: { en: 'Someone said khaste nabâshid to me and I told them I was not tired. It is a thank-you for your work, and you answer salâmat bâshid.', it: 'Mi hanno detto khaste nabâshid e ho risposto che non ero stanco. È un grazie per il lavoro, e si risponde salâmat bâshid.' },
   },
   {
-    id: 'taarof-taxi',
-    title: { en: 'The taxi that was “free”', it: 'Il taxi “gratis”' },
-    wrong: { fa: 'قابل نداره؟ مرسی!', tr: 'ghâbel nadâre? mersi!' },
-    right: { fa: 'خواهش می‌کنم، بفرمایید.', tr: 'khâhesh mikonam, befarmâyid.', meaning: { en: 'Please, here you are.', it: 'La prego, ecco a lei.' } },
-    why: { en: 'The driver said ghâbel nadâre, “it’s nothing”, and I got out without paying! It is ta’ârof, politeness. Insist and pay.', it: 'Il tassista ha detto ghâbel nadâre, “non è niente”, e io sono sceso senza pagare! È ta’ârof, cortesia. Insisti e paga.' },
-  },
-  {
     id: 'amme',
     title: { en: 'Which aunt?', it: 'Quale zia?' },
     wrong: { fa: 'خاله خورشید', tr: 'khâle Khorshid' },
@@ -170,7 +163,7 @@ export const VENUS_DIARY: DiaryEntry[] = [
   {
     id: 'ghorbunet',
     title: { en: 'The sweetest goodbye', it: 'Il saluto più dolce' },
-    text: { en: 'Khorshid ended the phone call with ghorbunet beram. Literally “may I be sacrificed for you”! It just means: love you, dear. I say it to everyone now.', it: 'Khorshid ha chiuso la telefonata con ghorbunet beram. Letteralmente “che io sia sacrificata per te”! Vuol dire solo: ti voglio bene, cara. Ora lo dico a tutti.' },
-    word: { fa: 'قربونت برم', tr: 'ghorbunet beram', meaning: { en: 'love you, dear', it: 'ti voglio bene, caro' } },
+    text: { en: 'Khorshid ended the phone call with ghorbunet beram. Literally “let me be sacrificed for you”! It means: I care about you so much, you are so dear. I say it to everyone now.', it: 'Khorshid ha chiuso la telefonata con ghorbunet beram. Letteralmente “che io sia sacrificata per te”! Vuol dire: ci tengo tanto a te, sei troppo cara. Ora lo dico a tutti.' },
+    word: { fa: 'قربونت برم', tr: 'ghorbunet beram', meaning: { en: 'let me be sacrificed for you: I care about you, you’re so dear', it: 'che io sia sacrificato per te: ci tengo a te, sei carissimo' } },
   },
 ]

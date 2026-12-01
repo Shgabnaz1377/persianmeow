@@ -18,6 +18,16 @@ test('the first-visit welcome starts a lesson', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Learn to read, speak and understand Persian/ })).toBeVisible()
   await expect(page.getByRole('radio', { name: 'English' })).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()
+  // Why are you learning, and a daily goal: both saved to settings.
+  await expect(page.getByRole('heading', { name: 'Why are you learning Persian?' })).toBeVisible()
+  await page.getByRole('radio', { name: /Travel/ }).click()
+  await expect(page.getByRole('radio', { name: /Travel/ })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Pick a daily goal' })).toBeVisible()
+  await page.getByRole('radio', { name: /Regular/ }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('bale-farsi:v1') ?? '{}').settings)
+  expect(saved).toMatchObject({ reason: 'travel', goal: 20 })
   await page.getByRole('button', { name: 'Start at A1' }).click()
   await expect(page).toHaveURL(/#\/lesson\?u=a1-greetings&k=words-1/)
   await expect(page.getByRole('button', { name: 'Check' })).toBeDisabled()
@@ -30,7 +40,8 @@ test('the first-visit welcome starts a lesson', async ({ page }) => {
 /** Get past the first-visit welcome to the path. */
 async function toPath(page: Page) {
   await page.goto('/#/')
-  await page.getByRole('button', { name: 'Next' }).click()
+  // Intro, why you learn, daily goal: the questions can be passed without an answer.
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click()
   await page.getByRole('button', { name: 'Show me the path first' }).click()
 }
 
@@ -154,6 +165,10 @@ test('a full lesson can be completed', async ({ page }) => {
     }
   }
   await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeVisible()
+  // Fish for Pishi, the streak flame and a share button on the summary.
+  await expect(page.getByText(/\+\d+ fish for Pishi/)).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Streak: 1 day.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL(/#\/alphabet/)
   expect(ignoreFonts(problems)).toEqual([])

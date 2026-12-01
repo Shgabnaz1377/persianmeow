@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
 import { P, freezeSavedToday, rollDay, streakActiveToday } from '@/lib/store.ts'
 import { account, initAccount } from '@/lib/account.ts'
@@ -13,12 +13,22 @@ import { APP } from '@/app.ts'
 import { welcomeOpen } from '@/lib/welcome.ts'
 import { fishOf, clock } from '@/lib/motivation.ts'
 import { boostMs, openShop } from '@/lib/shop.ts'
+import { canPrompt, installed, isIOS, promptInstall } from '@/lib/install.ts'
 import ShopSheet from '@/components/ShopSheet.vue'
 import MilestoneSheet from '@/components/MilestoneSheet.vue'
 // Only signed-in people can flag pronunciation, so guests never download it.
 const PronFlag = defineAsyncComponent(() => import('@/components/PronFlag.vue'))
 
 const route = useRoute()
+
+// Install button on every page: one tap puts the app on the home screen / desktop (Chrome, Edge, Android);
+// iPhone Safari has no prompt, so the button shows how to do it by hand.
+const showInstall = computed(() => !installed.value && (canPrompt.value || isIOS))
+const iosHint = ref(false)
+function install() {
+  if (canPrompt.value) void promptInstall()
+  else iosHint.value = !iosHint.value
+}
 
 // Hash routing: a plain #main link would change the route, so the skip link moves focus itself.
 function skipToMain() {
@@ -72,7 +82,7 @@ const nav = computed(() => [
 <template>
   <a href="#" class="skip" @click.prevent="skipToMain">{{ t('Skip to content') }}</a>
   <header v-if="chrome" class="top">
-    <div class="top-in" :class="{ boosting: boostMs() > 0 }">
+    <div class="top-in" :class="{ boosting: boostMs() > 0, installable: showInstall }">
       <RouterLink to="/" class="brand" :aria-label="t('{app}, home', { app: APP.fullName })">
         <MeowCat face :size="32" class="mark" />
         <span class="name" dir="ltr">{{ APP.name[0] }}<span class="name-2">{{ APP.name[1] }}</span></span>
@@ -100,6 +110,9 @@ const nav = computed(() => [
         <span class="stat hearts" :title="P.settings.relaxed ? t('Relaxed mode: no hearts') : t('Hearts left today')">
           <AppIcon name="heart" /><span>{{ P.settings.relaxed ? '∞' : P.hearts }}</span><span class="sr-only"> {{ t('hearts') }}</span>
         </span>
+        <button v-if="showInstall" type="button" class="stat install" :aria-label="t('Install the app')" :title="t('Install the app')" :aria-expanded="isIOS ? iosHint : undefined" @click="install">
+          <span aria-hidden="true">📲</span><span class="install-label">{{ t('Install') }}</span>
+        </button>
         <RouterLink v-if="account.enabled" to="/account" class="stat acct" :class="{ on: account.user }" :aria-label="account.user ? t('Account: {email}', { email: account.user.email }) : t('Sign in to save your progress')" :title="account.user ? t('Signed in as {email}', { email: account.user.email }) : t('Sign in to save your progress')">
           <span v-if="account.user" class="initial" aria-hidden="true">{{ account.user.email.charAt(0).toUpperCase() }}</span>
           <AppIcon v-else name="user" /><span v-if="!account.user" class="acct-label">{{ t('Sign in') }}</span>
@@ -107,6 +120,7 @@ const nav = computed(() => [
       </div>
     </div>
   </header>
+  <p v-if="chrome && showInstall && iosHint" class="ios-hint" role="status">📲 {{ t('In Safari, tap Share, then Add to Home Screen. Every lesson then works offline.') }}</p>
   <RouterView :key="route.fullPath + P.settings.lang" />
   <ShopSheet />
   <MilestoneSheet />
@@ -128,6 +142,8 @@ const nav = computed(() => [
 .stat.streak .frz .ico { color: var(--accent) }
 .stat.xp .ico { color: var(--accent) }
 .stat.hearts .ico { color: var(--bad) }
+.stat.install { cursor: pointer; font: inherit; font-weight: 700; font-size: 0.9rem; color: var(--accent); background: var(--accent-soft); border-color: transparent }
+.ios-hint { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--top-h)); z-index: 19; margin: 0; padding: 10px 16px; background: var(--accent-soft); color: var(--ink); font-weight: 600; text-align: center }
 .stat.fish { font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--ink); cursor: pointer; gap: 3px }
 .stat.fish:hover { border-color: var(--accent) }
 .stat.boost { background: var(--saffron-soft); border-color: var(--saffron); gap: 3px }
@@ -157,7 +173,7 @@ const nav = computed(() => [
   .name { font-size: 1.2rem }
   .stats { gap: 4px }
   .stat { padding: 3px 8px; font-size: 0.85rem }
-  .acct-label { display: none }
+  .acct-label, .install-label { display: none }
   /* Total XP lives on the Progress page; on a phone the top bar keeps the fish (and a boost timer) instead. */
   .stat.xp { display: none }
   .stat.fish { font-size: 0.85rem }
@@ -174,7 +190,7 @@ const nav = computed(() => [
   .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis }
 }
 @media (max-width: 430px) {
-  .boosting .name { display: none }
+  .boosting .name, .installable .name { display: none }
 }
 @media (max-width: 360px) {
   .name { font-size: 1.05rem }

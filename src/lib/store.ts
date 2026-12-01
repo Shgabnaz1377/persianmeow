@@ -1,4 +1,4 @@
-import { reactive, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import type { Level, Unit } from '@/content/types.ts'
 import { ALL_WORDS, LEVELS, lessonsOf, type WordRef } from '@/content/course.ts'
 import { LETTER_GROUPS } from '@/content/alphabet.ts'
@@ -12,6 +12,8 @@ export type { Lang } from '@/i18n/index.ts'
 import { detectLang, type Lang } from '@/i18n/index.ts'
 import { APP } from '@/app.ts'
 import { trackOf } from '@/content/tracks/index.ts'
+import { MILESTONE_FISH, boostLeft, cleanCount, cleanReason, isMilestone, monthKey, type Reason } from './motivation.ts'
+export type { Reason } from './motivation.ts'
 
 export interface Settings {
   mode: ScriptMode
@@ -25,6 +27,10 @@ export interface Settings {
   vowels: VowelMarks
   /** Who reads single words: the male narrator or the female voice (Persian only). */
   wordVoice: 'm' | 'f'
+  /** Khorshid's and Pishi's pep lines and the celebrations (streak milestones, streak-up flame). On by default. */
+  motivation: boolean
+  /** Why the learner is learning, asked on the first visit ('' = not said). */
+  reason: Reason
 }
 
 export interface Progress {
@@ -55,6 +61,16 @@ export interface Progress {
   quest: QuestState
   /** The one-time bonus for saving progress to an account (email, Google…) was given. */
   saveBonus: boolean
+  /** Fish 🐟 ever caught and ever spent (both only go up, so copies merge safely); the balance is the difference. */
+  fishGot: number
+  fishSpent: number
+  /** Time (ms) a double-XP boost ends; 0 or past = no boost. */
+  boostUntil: number
+  /** A streak that broke (its length) and the last day it was alive, so it can be repaired for a while. 0 = none. */
+  lostStreak: number
+  lostDay: number
+  /** Daily quests claimed per month ('YYYY-MM'), for the monthly challenge. */
+  monthQuests: Record<string, number>
   settings: Settings
 }
 
@@ -95,12 +111,24 @@ export function freshProgress(): Progress {
   return {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
     days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(), saveBonus: false,
-    settings: { mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto', wordVoice: 'm' },
+    fishGot: 0, fishSpent: 0, boostUntil: 0, lostStreak: 0, lostDay: 0, monthQuests: {},
+    settings: {
+      mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto', wordVoice: 'm',
+      motivation: true, reason: '',
+    },
   }
 }
 
 export const clampFreezes = (n: unknown) =>
   typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(MAX_FREEZES, Math.floor(n))) : 0
+
+/** A saved per-month counter made safe: only 'YYYY-MM' keys with whole positive numbers. */
+export function cleanMonthQuests(m: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (!m || typeof m !== 'object') return out
+  for (const [k, v] of Object.entries(m)) if (/^\d{4}-\d{2}$/.test(k) && cleanCount(v)) out[k] = cleanCount(v)
+  return out
+}
 
 /** Merge saved JSON onto a fresh progress object, ignoring anything malformed. */
 export function parseProgress(raw: string | null): Progress {
@@ -114,6 +142,14 @@ export function parseProgress(raw: string | null): Progress {
     p.frozeOn = Number.isFinite(p.frozeOn) ? p.frozeOn : 0
     p.quest = cleanQuest(p.quest)
     p.saveBonus = p.saveBonus === true
+    p.fishGot = cleanCount(p.fishGot)
+    p.fishSpent = Math.min(cleanCount(p.fishSpent), p.fishGot)
+    p.boostUntil = cleanCount(p.boostUntil)
+    p.lostStreak = cleanCount(p.lostStreak)
+    p.lostDay = cleanCount(p.lostDay)
+    p.monthQuests = cleanMonthQuests(p.monthQuests)
+    p.settings.motivation = p.settings.motivation !== false
+    p.settings.reason = cleanReason(p.settings.reason)
     return p
   } catch {
     return base
@@ -153,6 +189,11 @@ export function rollStreak(p: Progress, t: number) {
     p.frozeOn = t
     return
   }
+  // Remember the broken streak so it can be repaired for a couple of days (lib/motivation.ts).
+  if (p.streak > 0) {
+    p.lostStreak = p.streak
+    p.lostDay = p.lastDay
+  }
   p.streak = 0
 }
 
@@ -172,8 +213,21 @@ export const freezeSavedToday = () => P.frozeOn === today()
 export const xpToday = () => P.days[today()] ?? 0
 export const streakActiveToday = () => P.lastDay === today()
 
+/** A streak milestone just reached (7, 30, 50, 100, 365 days), for the celebration sheet; null when none is waiting. */
+export const milestone = ref<number | null>(null)
+
+/** Add fish to the learner's catch. */
+export function earnFish(n: number) {
+  P.fishGot += Math.max(0, Math.floor(n))
+}
+
+/**
+ * Add XP (doubled while a double-XP boost runs). The first XP of a day moves the streak on; a streak
+ * milestone brings fish and queues its celebration. Returns true when the streak went up.
+ */
 export function addXp(n: number) {
   const t = today()
+  if (boostLeft(P, Date.now()) > 0) n *= 2
   P.xp += n
   P.days[t] = (P.days[t] ?? 0) + n
   if (P.lastDay !== t) {
@@ -181,10 +235,21 @@ export function addXp(n: number) {
     P.lastDay = t
     P.bestStreak = Math.max(P.bestStreak, P.streak)
     if (P.streak % FREEZE_EVERY === 0) P.freezes = Math.min(MAX_FREEZES, P.freezes + 1)
+    if (isMilestone(P.streak)) {
+      earnFish(MILESTONE_FISH[P.streak])
+      milestone.value = P.streak
+    }
     return true
   }
   return false
 }
+
+/** Count a claimed daily quest towards this month's challenge. */
+export function countMonthQuest(t = today()) {
+  const m = monthKey(t)
+  P.monthQuests[m] = (P.monthQuests[m] ?? 0) + 1
+}
+
 
 export function loseHeart() {
   if (!P.settings.relaxed) P.hearts = Math.max(0, P.hearts - 1)

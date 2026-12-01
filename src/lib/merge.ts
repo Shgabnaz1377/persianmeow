@@ -1,5 +1,6 @@
 import type { Card } from './srs.ts'
-import { cleanQuest, type Progress, type QuestState } from './store.ts'
+import { cleanMonthQuests, cleanQuest, type Progress, type QuestState } from './store.ts'
+import { cleanCount, cleanReason } from './motivation.ts'
 
 /**
  * Today's quest counters from two copies: on the same day each counter keeps the higher figure and
@@ -19,6 +20,25 @@ export function mergeQuest(a: QuestState | undefined, b: QuestState | undefined)
   }
 }
 
+/** Monthly quest counts from two copies: each month keeps the higher figure. */
+export function mergeMonthQuests(a: unknown, b: unknown): Record<string, number> {
+  const x = cleanMonthQuests(a)
+  const out = cleanMonthQuests(b)
+  for (const [m, n] of Object.entries(x)) out[m] = Math.max(n, out[m] ?? 0)
+  return out
+}
+
+/**
+ * The broken streak still to repair: the copy with the later break wins; on the same break, a copy where it
+ * was already repaired (0) wins, so a repair on one device is never undone by another.
+ */
+function mergeLost(a: Progress, b: Progress): Pick<Progress, 'lostStreak' | 'lostDay'> {
+  const x = { lostStreak: cleanCount(a.lostStreak), lostDay: cleanCount(a.lostDay) }
+  const y = { lostStreak: cleanCount(b.lostStreak), lostDay: cleanCount(b.lostDay) }
+  if (x.lostDay !== y.lostDay) return x.lostDay > y.lostDay ? x : y
+  return x.lostStreak <= y.lostStreak ? x : y
+}
+
 /** The card that has seen more practice; on a tie, the one due later (the more advanced). */
 function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
   if (!a) return b
@@ -32,10 +52,13 @@ function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
  * finished lessons and passed tests are united, each review card keeps its most-practised copy,
  * daily XP keeps the higher figure per day, and the streak comes from whichever copy was active last.
  * Streak freezes keep the higher count, and the latest day a freeze saved the streak.
- * Daily-quest counters are merged by mergeQuest.
+ * Daily-quest counters are merged by mergeQuest, monthly quest counts by mergeMonthQuests.
+ * Fish caught and fish spent each keep the higher count (they only go up, so nothing is spent twice
+ * or created from nothing), the double-XP boost keeps the later end time, and a lost streak waiting
+ * for repair is merged by mergeLost.
  * Settings and today's hearts stay as they are on this device, except the language: a device still
  * on the starting language takes the one saved with the account, so the learner's language follows
- * their login to every device.
+ * their login to every device. Why they learn is kept from the account when this device has none.
  */
 export function mergeProgress(local: Progress, remote: Progress, startLang?: Progress['settings']['lang']): Progress {
   const days: Progress['days'] = { ...remote.days }
@@ -49,9 +72,11 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
 
   const latest = local.lastDay >= remote.lastDay ? local : remote
   const lang = local.settings.lang === startLang && remote.settings?.lang ? remote.settings.lang : local.settings.lang
+  const reason = cleanReason(local.settings.reason) || cleanReason(remote.settings?.reason)
+  const fishGot = Math.max(cleanCount(local.fishGot), cleanCount(remote.fishGot))
   return {
     ...local,
-    settings: { ...local.settings, lang },
+    settings: { ...local.settings, lang, reason },
     xp: Math.max(local.xp, remote.xp, Object.values(days).reduce((n, x) => n + x, 0)),
     streak: latest.streak,
     lastDay: latest.lastDay,
@@ -61,6 +86,11 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
     quest: mergeQuest(local.quest, remote.quest),
     // Once given on any device, the save-your-progress bonus is never given again.
     saveBonus: !!(local.saveBonus || remote.saveBonus),
+    fishGot,
+    fishSpent: Math.min(fishGot, Math.max(cleanCount(local.fishSpent), cleanCount(remote.fishSpent))),
+    boostUntil: Math.max(cleanCount(local.boostUntil), cleanCount(remote.boostUntil)),
+    ...mergeLost(local, remote),
+    monthQuests: mergeMonthQuests(local.monthQuests, remote.monthQuests),
     days,
     done: { ...remote.done, ...local.done },
     passed: { ...remote.passed, ...local.passed },
@@ -70,6 +100,10 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
 
 /** True when two progress documents hold the same learning state (settings and hearts aside). */
 export function sameLearning(a: Progress, b: Progress): boolean {
-  const pick = (p: Progress) => JSON.stringify([p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, !!p.saveBonus, cleanQuest(p.quest), p.days, p.done, p.passed, p.cards])
+  const pick = (p: Progress) => JSON.stringify([
+    p.xp, p.streak, p.lastDay, p.bestStreak, p.freezes ?? 0, p.frozeOn ?? 0, !!p.saveBonus, cleanQuest(p.quest), p.days, p.done, p.passed, p.cards,
+    cleanCount(p.fishGot), cleanCount(p.fishSpent), cleanCount(p.boostUntil), cleanCount(p.lostStreak), cleanCount(p.lostDay),
+    cleanMonthQuests(p.monthQuests), cleanReason(p.settings?.reason),
+  ])
   return pick(a) === pick(b)
 }

@@ -4,4 +4,10 @@
     <string name="title_activity_main">Bego Ciao</string>
     <string name="package_name">com.shabnazghaffari.begociao</string>
     <string name="custom_url_scheme">com.shabnazghaffari.begociao</string>
+    <!-- Home-screen widget (StreakWidget); the app sends its own captions too. -->
+    <string name="widget_description">روزهای پیاپی، XP امروز و کلمهٔ ایتالیایی روز</string>
+    <string name="widget_streak">روز پیاپی</string>
+    <string name="widget_xp">XP امروز</string>
+    <string name="widget_word">کلمهٔ روز</string>
+    <string name="widget_empty">بگو چائو را باز کن</string>
 </resources>

@@ -919,4 +919,5 @@ export const FA_BEGO: Record<string, string> = {
   "{tier} league": "لیگ {tier}",
   "Which one is it?": "کدام است؟",
   "What is this?": "این چیست؟",
+  "XP today": "XP امروز",
 }

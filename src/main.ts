@@ -4,6 +4,7 @@ import App from './App.vue'
 import { router } from './router.ts'
 import { isNative } from './lib/platform.ts'
 import { syncReminder } from './lib/reminders.ts'
+import { pushWidget, startWidgetSync } from './lib/widget.ts'
 // Fonts are served from this site, not Google Fonts, so no visitor data goes to Google (GDPR).
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import '@fontsource/lexend/400.css'
@@ -24,7 +25,12 @@ if (isNative) {
   })
   // Daily reminder: reschedule at start and on every return to the app, so today's is skipped once practised.
   void syncReminder()
-  void NativeApp.addListener('resume', () => void syncReminder())
+  // Home-screen widget: rewritten when progress changes, and on return (a new day means new XP and a new word).
+  startWidgetSync()
+  void NativeApp.addListener('resume', () => {
+    void syncReminder()
+    void pushWidget()
+  })
 } else if ('serviceWorker' in navigator && import.meta.env.PROD) {
   // Web: cache the whole app so every lesson works offline, and update quietly in the background.
   void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget colours: the app's own (src/styles/base.css). Dark versions in values-night. -->
+<resources>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_ink">#13213A</color>
+    <color name="widget_muted">#55667E</color>
+    <color name="widget_accent">#0A7B7A</color>
+    <color name="widget_track">#D6EFEE</color>
+</resources>

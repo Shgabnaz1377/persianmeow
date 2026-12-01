@@ -4,4 +4,10 @@
     <string name="title_activity_main">PersianMeow</string>
     <string name="package_name">com.shabnazghaffari.persianmeow</string>
     <string name="custom_url_scheme">com.shabnazghaffari.persianmeow</string>
+    <!-- Home-screen widget (StreakWidget); the app sends its own captions in the learner's language. -->
+    <string name="widget_description">Your streak, today\'s XP and the Persian word of the day</string>
+    <string name="widget_streak">Day streak</string>
+    <string name="widget_xp">XP today</string>
+    <string name="widget_word">Word of the day</string>
+    <string name="widget_empty">Open PersianMeow to start</string>
 </resources>

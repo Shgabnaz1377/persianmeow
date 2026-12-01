@@ -44,6 +44,10 @@ const startLabel = computed(() => {
   if (unitDone(unit.value)) return t('Practise again')
   return unitProgress(unit.value) > 0 ? t('Continue') : t('Start')
 })
+/** After the unit: a checkpoint review, or the hard-mode replay that turns it gold. */
+function goExtra(which: 'check' | 'hard') {
+  if (unit.value) router.push({ name: 'lesson', query: { u: unit.value.id, [which]: '1' } })
+}
 function go(key: string) {
   const [u, k] = key.split('/')
   router.push({ name: 'lesson', query: { u, k } })
@@ -57,7 +61,7 @@ function go(key: string) {
     <section class="card head">
       <div class="head-row">
         <div class="head-text">
-          <h1>{{ unit.title }} <FaText :fa="unit.fa" :tr="unit.tr" size="sm" inline keep-tr class="u-fa" /></h1>
+          <h1>{{ unit.title }} <FaText :fa="unit.fa" :tr="unit.tr" size="sm" inline keep-tr class="u-fa" /> <span v-if="P.gold[unit.id]" class="chip gold-chip"><AppIcon name="trophy" />{{ t('Gold') }}</span></h1>
           <p class="muted small">{{ unit.can }}</p>
         </div>
         <span class="head-side">
@@ -68,6 +72,10 @@ function go(key: string) {
       <ol class="nodes">
         <StarNode v-for="(l, i) in lessons" :key="l.key" :state="state(l.key)" :number="faNum(i + 1)" :label="P.done[l.key] ? t('{name}, finished', { name: l.name }) : l.name" @go="go(l.key)">{{ l.name }}</StarNode>
       </ol>
+      <div v-if="unitDone(unit)" class="after">
+        <button type="button" class="chip-btn" @click="goExtra('check')"><AppIcon name="review" /> {{ t('Checkpoint review') }}</button>
+        <button type="button" class="chip-btn hard" :class="{ won: P.gold[unit.id] }" @click="goExtra('hard')"><AppIcon name="trophy" /> {{ P.gold[unit.id] ? t('Hard mode again') : t('Hard mode: go for gold') }}</button>
+      </div>
     </section>
 
     <FoldSection :title="t('Tip')" open>
@@ -142,6 +150,12 @@ function go(key: string) {
 .head h1 { font-size: 1.5rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px }
 .u-fa :deep(.fa) { color: var(--accent) }
 .head-side { display: flex; align-items: center; gap: 8px; flex: none }
+.after { display: flex; flex-wrap: wrap; gap: 8px }
+.after .chip-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem }
+.after .ico { width: 16px; height: 16px }
+.after .hard { border-color: var(--saffron); color: var(--ink); background: var(--saffron-soft) }
+.gold-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--saffron-bright); color: #3a2600; font-size: 0.8rem; font-weight: 800 }
+.gold-chip .ico { width: 14px; height: 14px }
 .nodes { list-style: none; margin: 0; padding: 4px 0 0; display: flex; justify-content: space-between; gap: 4px }
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px }
 .list li, .words li { display: flex; align-items: center; gap: 12px }

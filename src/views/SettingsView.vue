@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { P, exportProgress, importProgress, resetProgress } from '@/lib/store.ts'
+import { P, exportProgress, importProgress, paused, resetProgress, setPaused, type Pause } from '@/lib/store.ts'
+import { canRecognize } from '@/lib/recognize.ts'
 import { clipCount, faVoice } from '@/lib/speech.ts'
 import { account } from '@/lib/account.ts'
 import { LANGS, t } from '@/i18n/index.ts'
@@ -29,6 +30,12 @@ const keyRows = computed(() => [
   ["'", t('a short catch in the voice (glottal stop)')],
   ['-e / -ye', t('the ezâfe, linking words: ketâb-e man, “my book”')],
 ])
+
+/** "Can't listen / speak now": on for the next hour, then back by itself. */
+function togglePause(what: Pause, e: Event) {
+  setPaused(what, (e.target as HTMLInputElement).checked)
+}
+const untilTime = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 const backup = ref('')
 const backupMsg = ref('')
@@ -110,6 +117,12 @@ function restore() {
       <label class="check"><input id="relaxed" v-model="P.settings.relaxed" type="checkbox" /> {{ t('Relaxed mode: no hearts, mistakes cost nothing') }}</label>
       <label class="check"><input id="sfx" v-model="P.settings.sfx" type="checkbox" /> {{ t('Sound effects') }}</label>
       <label class="check"><input id="autoplay" v-model="P.settings.autoplay" type="checkbox" /> {{ t('Read Persian aloud automatically') }}</label>
+      <label class="check"><input id="no-listen" type="checkbox" :checked="paused('listen')" @change="togglePause('listen', $event)" /> {{ t("Can't listen now: no listening exercises for an hour") }}</label>
+      <p v-if="paused('listen')" class="muted small">{{ t('Listening exercises come back at {time}.', { time: untilTime(P.settings.noListenUntil) }) }}</p>
+      <template v-if="canRecognize()">
+        <label class="check"><input id="no-speak" type="checkbox" :checked="paused('speak')" @change="togglePause('speak', $event)" /> {{ t("Can't speak now: no speaking exercises for an hour") }}</label>
+        <p v-if="paused('speak')" class="muted small">{{ t('Speaking exercises come back at {time}.', { time: untilTime(P.settings.noSpeakUntil) }) }}</p>
+      </template>
       <template v-if="APP.id === 'persianmeow'">
         <p class="eyebrow">{{ t('Voice for single words') }}</p>
         <div class="seg" role="radiogroup" :aria-label="t('Voice for single words')">

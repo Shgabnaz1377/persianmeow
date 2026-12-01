@@ -383,6 +383,39 @@ test('the weekly league asks guests to sign in and fits one phone screen', async
   expect(ignoreFonts(problems)).toEqual([])
 })
 
+test('a friend invite asks guests to sign in first, then comes back to it', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/friend/abcd-2345')
+  await expect(page.getByRole('heading', { name: 'A friend invited you' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in to follow your friend' })).toBeVisible()
+  expect(await fitsScreen(page)).toBe(true)
+  await page.getByRole('link', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/#\/account\?next=(\/|%2F)friend(\/|%2F)abcd-2345/)
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
+test('a broken invite link says so', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.goto('/#/friend/nope')
+  await expect(page.getByRole('heading', { name: 'This invite link is not complete.' })).toBeVisible()
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
+test('the league and invite pages stay quiet when every server call fails', async ({ page }) => {
+  const problems = watchConsole(page)
+  // Nothing outside the app answers (Supabase, if this build has it, included).
+  await page.route((url) => !/^https?:\/\/localhost(:\d+)?\//.test(url.href), (route) => route.abort())
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/friend/ABCD2345')
+  await expect(page.getByRole('heading', { name: 'A friend invited you' })).toBeVisible()
+  await page.goto('/#/league')
+  await expect(page.getByRole('heading', { name: 'Weekly league' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'Friends' })).toHaveCount(0)
+  expect(await fitsScreen(page)).toBe(true)
+  expect(ignoreFonts(problems).filter((p) => !/net::ERR_FAILED/.test(p))).toEqual([])
+})
+
 test('Alphabet fits one phone screen: the path, letter tabs, and a sheet for each letter', async ({ page }) => {
   const problems = watchConsole(page)
   await page.setViewportSize({ width: 390, height: 844 })

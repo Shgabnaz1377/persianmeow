@@ -7,7 +7,7 @@ export type LegalDoc = 'privacy' | 'terms'
 interface Section { h: string; p: string[] }
 interface Text { title: string; updated: string; intro: string; sections: Section[] }
 
-export const LEGAL_UPDATED = '2026-11-30'
+export const LEGAL_UPDATED = '2026-12-01'
 export const CONTACT_EMAIL = 'ghaffarishabnaz@gmail.com'
 const OWNER = 'Shabnaz Ghaffari'
 
@@ -29,7 +29,8 @@ const en = (app: string): Record<LegalDoc, Text> => ({
         'If you continue with Google, Apple or Facebook, that company tells us your name and email address (Apple can hide your email behind a relay address) and confirms it is you; we never see your password there, and we do not receive your contacts, posts or anything else.',
         'Your progress is copied to your account so it follows you to other devices.',
         'If you press "sounds wrong?" on a word, we store your note, the word and when you sent it, so a native speaker can fix it.',
-        'The weekly league is off unless you join it. If you join, we store the nickname you choose and the XP you earn each week, and other league members see your nickname and weekly XP on the board (never your name or email). When you leave the league (League → Leave the league), your nickname and weekly XP are erased and no longer shown to anyone.',
+        'The weekly league is off unless you join it. If you join, we store the nickname you choose and the XP you earn each week, and other league members see your nickname and weekly XP on the board (never your name or email). To group learners into boards we also store your league tier (Bronze to Lapis), which board you are on this week and your place at the end of last week. When you leave the league (League → Leave the league), your nickname and weekly XP are erased and no longer shown to anyone.',
+        'Friends: your account has a random friend code. Anyone you give your code or invite link to can follow you; nobody can find you by your name or email. When you follow someone, we store that you follow them; they are not told. The people who follow you see only your league nickname, your weekly XP and your streak on their friends board, and only while you are in the league. You can hide yourself from all friends (Account → Show me on my friends’ boards), make a new code so old links stop working (League → Friends → New code), and unfollow anyone from your friends board. Deleting your account deletes your code and every follow, yours and other people’s.',
         'We use this only to run your account, sync your progress, fix the course and see how many people learn and how often. The owner can see the list of learners, with their name, email and progress, to look after the app.',
       ] },
       { h: 'Who else handles it', p: [
@@ -103,7 +104,8 @@ const it = (app: string): Record<LegalDoc, Text> => ({
         "Se continui con Google, Apple o Facebook, quella società ci comunica nome e indirizzo email (Apple può nascondere l'email dietro un indirizzo di inoltro) e conferma che sei tu; non vediamo mai la tua password lì e non riceviamo contatti, post o altro.",
         'I progressi vengono copiati nel tuo account, così ti seguono su altri dispositivi.',
         'Se premi "suona male?" su una parola, conserviamo la tua nota, la parola e la data, così un madrelingua può correggerla.',
-        "La classifica settimanale è spenta finché non ti unisci. Se ti unisci, conserviamo il soprannome che scegli e i punti XP che guadagni ogni settimana, e gli altri partecipanti vedono in classifica il tuo soprannome e i tuoi XP della settimana (mai nome o email). Quando esci dalla classifica (Classifica → Esci dalla classifica), soprannome e XP settimanali vengono cancellati e nessuno li vede più.",
+        "La classifica settimanale è spenta finché non ti unisci. Se ti unisci, conserviamo il soprannome che scegli e i punti XP che guadagni ogni settimana, e gli altri partecipanti vedono in classifica il tuo soprannome e i tuoi XP della settimana (mai nome o email). Per dividere gli studenti in gironi conserviamo anche la tua lega (da Bronzo a Lapislazzuli), il girone di questa settimana e il posto in cui hai chiuso la settimana scorsa. Quando esci dalla classifica (Classifica → Esci dalla classifica), soprannome e XP settimanali vengono cancellati e nessuno li vede più.",
+        "Amici: il tuo account ha un codice amico casuale. Chi riceve da te il codice o il link di invito può seguirti; nessuno può trovarti per nome o email. Quando segui qualcuno, conserviamo che lo segui; a lui non viene detto. Chi ti segue vede nella sua classifica amici solo il tuo soprannome, i tuoi XP della settimana e la tua serie, e solo finché sei in classifica. Puoi nasconderti a tutti gli amici (Account → Mostrami nelle classifiche dei miei amici), creare un nuovo codice così i vecchi link smettono di funzionare (Classifica → Amici → Nuovo codice) e smettere di seguire chiunque dalla tua classifica amici. Eliminando l'account si cancellano il codice e tutti i follow, tuoi e degli altri verso di te.",
         "Usiamo questi dati solo per gestire l'account, sincronizzare i progressi, correggere il corso e capire quante persone studiano e quanto spesso. La titolare vede l'elenco degli studenti, con nome, email e progressi, per curare l'app.",
       ] },
       { h: 'Chi altro li tratta', p: [

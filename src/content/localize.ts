@@ -36,6 +36,7 @@ const FA_LESSON_NAMES: Record<string, string> = {
   sentences: 'جمله‌ها',
   dialogue: 'گفت‌وگو',
   reading: 'خواندن',
+  roleplay: 'نقش‌آفرینی',
 }
 
 let applied: Lang | null = null

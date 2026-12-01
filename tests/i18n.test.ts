@@ -89,6 +89,7 @@ describe.runIf(APP.id === 'persianmeow')('Italian course', () => {
           let answer: unknown = 'done'
           if (ex.kind === 'choice') answer = ex.answer
           if (ex.kind === 'type') answer = ex.accepted[0]
+          if (ex.kind === 'produce') answer = ex.forms[0]
           if (ex.kind === 'build') {
             const used = new Set<number>()
             answer = ex.target.map((t) => { const i = ex.tiles.findIndex((x, j) => !used.has(j) && x.key === t); used.add(i); return i })

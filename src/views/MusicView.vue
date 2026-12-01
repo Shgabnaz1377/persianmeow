@@ -14,10 +14,10 @@ import SpeakButton from '@/components/SpeakButton.vue'
  * listen. Sung poems: classical verses, in full.
  */
 /**
- * The synthetic voice misreads classical poetry (old vowels and forms) even with vowel marks, so poem
- * lines have no play button until they are recorded by a person (manifest "person" clips).
+ * Poem lines are read by a person (manifest "person" clips, scripts/import-poem-voice.ts): the synthetic voice
+ * misreads classical poetry even with vowel marks. Set to false to hide the play buttons again.
  */
-const POEM_AUDIO = false
+const POEM_AUDIO = true
 const L = <T,>(o: { en: T; it: T }) => (lang() === 'it' ? o.it : o.en)
 const tab = ref<'songs' | 'poems'>('songs')
 

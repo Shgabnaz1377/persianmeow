@@ -64,7 +64,7 @@ function nodeLabel(u: Unit, s: NodeState) {
 /* ---------- The winding path ---------- */
 
 const W = 300 // path width in px; nodes wind left and right of its centre
-const STEP = 118
+const STEP = 134 // room for a two-line label under a node before the next one
 const TOP = 58
 const AMP = 82
 const pos = (i: number) => {
@@ -257,6 +257,7 @@ function testA1() {
       <div class="w-foot">
         <button type="button" class="btn ghost sm" @click="step = 3"><AppIcon name="arrow" class="back-ico" /> {{ t('Back') }}</button>
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i></span>
+        <span class="btn ghost sm w-pad" aria-hidden="true"><AppIcon name="arrow" /> {{ t('Back') }}</span>
       </div>
     </div>
   </main>
@@ -362,7 +363,7 @@ function testA1() {
 .sw.track { min-width: 0 }
 .sw.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent) }
 .sw.locked:not(.on) { color: var(--muted) }
-.sw-code { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; white-space: nowrap; line-height: 1.2 }
+.sw-code { min-height: 1.26rem; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; white-space: nowrap; line-height: 1.2 }
 .sw.track .sw-code { font-size: 0.92rem }
 .sw-ico { width: 15px; height: 15px }
 .sw-bar { height: 4px; border-radius: 9px; background: var(--sunk); overflow: hidden }
@@ -414,7 +415,8 @@ function testA1() {
 @keyframes halo { 0% { transform: scale(0.92); opacity: 0.7 } 100% { transform: scale(1.18); opacity: 0 } }
 
 /* ---------- The unit sheet ---------- */
-.s-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-inline-end: 36px }
+/* The Persian name moves under the title when both don't fit, instead of squeezing into a narrow column. */
+.s-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; padding-inline-end: 36px }
 .s-head h2 { font-size: 1.45rem; font-weight: 800 }
 .s-prog { display: flex; flex-direction: column; gap: 6px }
 .s-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 4px }
@@ -449,6 +451,7 @@ function testA1() {
 [dir='rtl'] .fwd { transform: none }
 [dir='rtl'] .back-ico { transform: scaleX(-1) }
 .dots { display: flex; gap: 6px }
+.w-pad { visibility: hidden } /* keeps the dots centred when there is no Next button */
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line) }
 .dots i.on { width: 22px; border-radius: 9px; background: var(--accent) }
 

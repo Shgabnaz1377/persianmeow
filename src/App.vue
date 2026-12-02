@@ -129,7 +129,7 @@ const nav = computed(() => [
 
 <style scoped>
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; height: var(--top-h); background: var(--bg); border-bottom: 1px solid var(--line) }
-.top-in { height: 100%; max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)) }
+.top-in { height: 100%; max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)) }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); flex: none }
 .mark { background: var(--accent); border-radius: 10px; padding: 1px }
 .name-2 { color: var(--accent) }
@@ -154,15 +154,19 @@ const nav = computed(() => [
 .initial { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--lapis); color: var(--lapis-ink); font-size: 0.8rem; font-weight: 700 }
 
 /* Wide screens: the tabs sit in the top bar. */
-.tabs { display: flex; gap: 2px; min-width: 0 }
+.tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none }
+.tabs::-webkit-scrollbar { display: none }
 .tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.94rem; white-space: nowrap }
 .tab-ico { display: inline-flex }
 .tab:hover { background: var(--sunk); color: var(--ink) }
 .tab.on { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
 
-@media (min-width: 721px) and (max-width: 980px) {
-  .name, .brand-fa { display: none }
-  .tabs { overflow-x: auto; scrollbar-width: none }
+/* Not quite wide enough for everything: drop the extras before anything can overlap. */
+@media (max-width: 1280px) {
+  .brand-fa, .acct-label, .install-label { display: none }
+}
+@media (min-width: 721px) and (max-width: 1180px) {
+  .name { display: none }
   .tab { padding: 8px 10px }
 }
 

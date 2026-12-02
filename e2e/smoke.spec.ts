@@ -30,6 +30,9 @@ test('the first-visit welcome starts a lesson', async ({ page }) => {
   expect(saved).toMatchObject({ reason: 'travel', goal: 20 })
   await page.getByRole('button', { name: 'Start at A1' }).click()
   await expect(page).toHaveURL(/#\/lesson\?u=a1-greetings&k=words-1/)
+  // A new word is met on a card first (shown and played), before anything asks for it.
+  await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('button', { name: 'Check' })).toBeDisabled()
   await page.locator('.choice').first().click()
   await page.getByRole('button', { name: 'Check' }).click()
@@ -202,6 +205,8 @@ test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('/#/unit/b2-news')
   await expect(page.locator('main h1').first()).toBeVisible()
   await page.goto('/#/lesson?u=a1-food&k=words-1')
+  await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible()
   await context.setOffline(false)
   expect(ignoreFonts(problems).filter((p) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(p))).toEqual([])

@@ -50,7 +50,13 @@ describe('picture exercises', () => {
       const n = wordsFor(u, l.kind).filter((w) => pictureOf(w, u.id)).length
       const ex = unitLesson(u, l.kind, { hasVoice: false })
       const pics = ex.filter((e) => e.kind === 'choice' && (e.prompt.emoji || e.options.some((o) => o.emoji)))
-      expect(pics.length, l.key).toBe(n >= 3 ? 2 : 0)
+      expect(pics.length, l.key).toBe(n >= 3 ? 1 : 0)
+      // Naming a picture is recall now: a pictured word is recalled from its picture (and meaning).
+      for (const e of ex) {
+        if (e.kind !== 'produce' || !e.word) continue
+        const w = wordsFor(u, l.kind).find((x) => x.fa === e.reveal.fa)!
+        expect(e.prompt.emoji, l.key).toBe(pictureOf(w, u.id))
+      }
     }
   })
   it('need at least 3 pictured words', () => {

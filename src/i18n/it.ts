@@ -940,6 +940,8 @@ export const IT: Record<string, string> = {
   "Practise the {n} item you missed lately.": "Ripassa l’{n} elemento che hai sbagliato di recente.",
   "Practise the {n} items you missed lately.": "Ripassa i {n} elementi che hai sbagliato di recente.",
   "Say this out loud": "Dillo ad alta voce",
+  "Say it in Persian, or type it": "Dillo in persiano, o scrivilo",
+  "Listen, then say it": "Ascolta, poi ripeti",
   "Skip this one": "Salta questo",
   "Speaking exercises come back at {time}.": "Gli esercizi di pronuncia tornano alle {time}.",
   "Speech checking is not working right now.": "Il controllo della pronuncia ora non funziona.",

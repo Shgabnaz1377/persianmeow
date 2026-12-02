@@ -940,6 +940,8 @@ export const FA_BEGO: Record<string, string> = {
   "Practise the {n} item you missed lately.": "{n} موردی را که اخیراً اشتباه کردی تمرین کن.",
   "Practise the {n} items you missed lately.": "{n} موردی را که اخیراً اشتباه کردی تمرین کن.",
   "Say this out loud": "این را بلند بگو",
+  "Say it in Persian, or type it": "به ایتالیایی بگو، یا بنویسش",
+  "Listen, then say it": "گوش کن، بعد تکرار کن",
   "Skip this one": "از این یکی رد شو",
   "Speaking exercises come back at {time}.": "تمرین‌های گفتاری ساعت {time} برمی‌گردند.",
   "Speech checking is not working right now.": "بررسی گفتار الان کار نمی‌کند.",

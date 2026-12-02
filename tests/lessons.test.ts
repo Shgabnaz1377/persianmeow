@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ALL_UNITS, ALL_WORDS, lessonsOf } from '@/content/course.ts'
 import {
-  checkpointLesson, dictationEx, fillGapEx, grade, hardLesson, mistakeItems, mistakesLesson, speakEx, trueFalseEx, unitLesson,
+  checkpointLesson, dictationEx, enToFa, fillGapEx, grade, hardLesson, mistakeItems, mistakesLesson, speakEx, trueFalseEx, unitLesson,
   type Ex, type LessonOptions,
 } from '@/lib/exercises.ts'
 import { gradeDictation, gradeSpoken, normFinglish } from '@/lib/grade.ts'
@@ -111,10 +111,13 @@ describe('new exercise kinds', () => {
     }
   })
   it('wrong word options carry their meaning, for "explain the wrong pick"', () => {
-    const ex = unitLesson(u, 'words-1', { hasVoice: false }).find((e) => e.kind === 'choice' && e.faOptions)
-    if (!ex || ex.kind !== 'choice') throw new Error('expected a Persian-options choice')
+    const ex = enToFa(u.words[0], u.words)
     expect(ex.glosses).toHaveLength(ex.options.length)
     ex.glosses!.forEach((g, i) => expect(g?.fa).toBe(ex.options[i].fa))
+    // The meaning picked in a words lesson carries its word too.
+    const meaning = unitLesson(u, 'words-1', { hasVoice: false }).find((e) => e.kind === 'choice' && !!e.glosses && !e.faOptions)
+    if (!meaning || meaning.kind !== 'choice') throw new Error('expected a meaning choice')
+    meaning.glosses!.forEach((g, i) => { expect(g?.en).toBe(meaning.options[i].en); expect(g?.fa).toBeTruthy() })
   })
   it('lessons add dictation and speaking only with audio (and speech checking)', () => {
     const kinds = (o: LessonOptions) => ALL_UNITS.slice(0, 6).flatMap((x) => [...unitLesson(x, 'words-1', o), ...unitLesson(x, 'sentences', o)])

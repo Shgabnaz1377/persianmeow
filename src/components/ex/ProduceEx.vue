@@ -84,6 +84,7 @@ async function listen() {
   </ol>
   <div class="cue">
     <span v-if="ex.role" class="chip saffron you">{{ t('You are {who}', { who: ex.role }) }}</span>
+    <span v-if="ex.prompt.emoji" class="pic" aria-hidden="true">{{ ex.prompt.emoji }}</span>
     <p class="say">“{{ ex.prompt.en }}”</p>
   </div>
   <div v-if="canMic" class="mic-row">
@@ -100,7 +101,8 @@ async function listen() {
     id="type-answer"
     ref="input"
     class="type-in"
-    rows="2"
+    :class="{ word: ex.word }"
+    :rows="ex.word ? 1 : 2"
     dir="auto"
     :lang="APP.target"
     :placeholder="t('Type it in Persian or Finglish')"
@@ -124,6 +126,7 @@ async function listen() {
 .before :deep(.spk) { width: 36px; height: 36px; border-radius: 10px }
 .cue { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; text-align: center }
 .say { font-size: 1.2rem; font-weight: 700; margin: 0 }
+.pic { font-size: 3.6rem; line-height: 1 }
 .mic-row { display: flex; flex-direction: column; align-items: center; gap: 8px }
 .mic { display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer }
 .mic .ico { width: 22px; height: 22px }
@@ -132,6 +135,7 @@ async function listen() {
 .heard { font-size: 1.05rem; margin: 0 }
 .heard bdi { font-size: 1.2rem; font-weight: 600 }
 .type-in { width: 100%; font-size: 1.15rem; padding: 14px 16px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); min-height: 88px; resize: vertical }
+.type-in.word { min-height: 0 }
 .type-in:focus { border-color: var(--lapis); outline: none }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent) } }
 @media (prefers-reduced-motion: reduce) { .mic.on { animation: none } }

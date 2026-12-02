@@ -8,8 +8,8 @@ import { VOWELS_KEY } from '@/content/vowels.ts'
 import { vowelsLesson } from '@/lib/vowelsLesson.ts'
 import { provideFaLevel } from '@/lib/vowelMarks.ts'
 import {
-  alphabetLesson, checkpointLesson, grade, hardLesson, levelTest, mistakesLesson, reviewLesson, unitLesson,
-  GOLD_MAX_MISTAKES, HARD_XP, TEST_PASS, type Answer, type Ex, type Grade, type Heard, type Shown,
+  alphabetLesson, checkpointLesson, grade, hardLesson, hardened, levelTest, mistakesLesson, reviewLesson, unitLesson, withoutListening,
+  withoutSpeaking, GOLD_MAX_MISTAKES, HARD_XP, TEST_PASS, type Answer, type Ex, type Grade, type Heard, type Shown,
 } from '@/lib/exercises.ts'
 import {
   P, addXp, bumpQuest, dueWords, earnFish, gainHeart, hasSeen, loseHeart, outOfHearts, paused, recordCard, rollDay, setPaused, today, unitDone,
@@ -70,6 +70,7 @@ let queue: Ex[] = []
 const opts = {
   hasVoice: hasVoice() && !paused('listen'), seen: hasSeen, canHear: hasClip, canSay: canRecognize() && !paused('speak'),
   role: typeof q.role === 'string' ? q.role : undefined,
+  box: (key: string) => P.cards[key]?.box,
 }
 
 if (mistakesRound) {
@@ -215,7 +216,7 @@ function check() {
 }
 
 const isListening = (ex: Ex) => (ex.kind === 'choice' && !!ex.prompt.listen) || (ex.kind === 'type' && !!ex.dictation)
-const isSpeaking = (ex: Ex) => ex.kind === 'speak'
+const isSpeaking = (ex: Ex) => ex.kind === 'speak' || (ex.kind === 'produce' && !!ex.word && ex.speech)
 
 /** Skip the current exercise without penalty (it no longer counts towards the session). */
 function skipCurrent() {
@@ -224,15 +225,26 @@ function skipCurrent() {
   next()
 }
 
-/** "Can't listen now" / "Can't speak now": switch those exercises off for an hour, here and in later lessons. */
+/**
+ * "Can't listen now" / "Can't speak now": switch those exercises off for an hour, here and in later lessons.
+ * Words to hear or say turn into typed ones (lib/exercises.ts withoutListening / withoutSpeaking); the rest go.
+ */
 function cantDo(what: Pause) {
   setPaused(what, true)
-  const drop = what === 'listen' ? isListening : isSpeaking
+  const o = { ...opts, hasVoice: what === 'listen' ? false : opts.hasVoice, canSay: what === 'speak' ? false : opts.canSay }
+  const swap = (ex: Ex) => {
+    const x = what === 'listen' ? withoutListening(ex, o) : withoutSpeaking(ex, o)
+    return x && x !== ex && hard ? hardened(x) : x
+  }
   const before = queue.length
-  queue = queue.filter((ex) => !drop(ex))
+  queue = queue.map(swap).filter((ex): ex is Ex => !!ex)
   total.value = Math.max(1, total.value - (before - queue.length))
   stopSpeech()
-  skipCurrent()
+  const now = current.value && !result.value ? swap(current.value) : null
+  if (now) {
+    queue.unshift(now)
+    next()
+  } else skipCurrent()
 }
 
 function onMatchComplete() {
@@ -361,8 +373,8 @@ const showAnswer = computed(() => {
   if (!g.ok) return true
   if (ex.kind === 'choice' && ex.alwaysReveal) return true
   if (ex.kind === 'choice') return !!ex.prompt.listen || !!ex.prompt.digit || !ex.prompt.fa
-  // A produced sentence always shows the model, even when it was right.
-  if (ex.kind === 'produce') return true
+  // A produced sentence or word, and a word said out loud, always show the model, even when right.
+  if (ex.kind === 'produce' || ex.kind === 'speak') return true
   return ex.kind === 'build' && ex.to === 'en'
 })
 const reveal = computed(() => {
@@ -439,7 +451,6 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <MeowCat :mood="result ? (result.ok ? 'happy' : 'sad') : 'think'" :size="58" class="ask-cat" />
           <h1 class="kicker">
             {{ current.title }}
-            <span v-if="current.kind === 'choice' && current.isNew" class="chip saffron">{{ t('New word') }}</span>
           </h1>
         </div>
         <ChoiceEx v-if="current.kind === 'choice'" :key="'c' + renderKey" ref="choiceRef" v-model="(answer as number | null)" :ex="current" :locked="!!result" />

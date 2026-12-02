@@ -101,7 +101,8 @@ describe('typed translation', () => {
       const typed = produced(ex).length
       expect(typed, u.id).toBe(typedInSentences(u.level))
       expect(ex.filter((e) => e.kind === 'build').length + typed, u.id).toBe(8)
-      expect(produced(hardLesson(u, { hasVoice: false })).length, u.id).toBe(3)
+      // Hard mode: 3 typed sentences (word recall items are counted apart).
+      expect(produced(hardLesson(u, { hasVoice: false })).filter((e) => !e.word).length, u.id).toBe(3)
     }
   })
 })

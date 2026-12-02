@@ -415,7 +415,8 @@ function testA1() {
 @keyframes halo { 0% { transform: scale(0.92); opacity: 0.7 } 100% { transform: scale(1.18); opacity: 0 } }
 
 /* ---------- The unit sheet ---------- */
-.s-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-inline-end: 36px }
+/* The Persian name moves under the title when both don't fit, instead of squeezing into a narrow column. */
+.s-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px; padding-inline-end: 36px }
 .s-head h2 { font-size: 1.45rem; font-weight: 800 }
 .s-prog { display: flex; flex-direction: column; gap: 6px }
 .s-acts { display: flex; flex-direction: column; gap: 10px; margin-top: 4px }

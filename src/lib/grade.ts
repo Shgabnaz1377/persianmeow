@@ -124,6 +124,8 @@ export function normFinglish(s: string): string {
 /** Persian script compared without spaces or ZWNJ (learners type می‌خواهم as میخواهم or می خواهم). */
 const squashFa = (s: string) => normFa(s).replace(/\s+/g, '')
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u
+/** A word in script, compared like squashFa; a lone را (the object marker, which normFa drops) keeps its letters. */
+const squashWord = (s: string) => squashFa(s) || normFa(s.replace(/را/g, 'ر ا')).replace(/\s+/g, '')
 
 /** Typos forgiven in a typed or heard answer of this length. */
 const slack = (n: number) => (n >= 12 ? Math.max(2, Math.floor(n / 10)) : n >= 4 ? 1 : 0)
@@ -149,9 +151,46 @@ export function gradeDictation(answer: string, fa: string, tr: string): TypedRes
  * `heard` may hold several alternatives, one per line; any of them passing is enough.
  */
 export function gradeSpoken(heard: string, targets: string[]): boolean {
-  const wants = targets.map(squashFa).filter(Boolean)
-  return String(heard ?? '').split('\n').map(squashFa).filter(Boolean)
+  const wants = targets.map(squashWord).filter(Boolean)
+  return String(heard ?? '').split('\n').map(squashWord).filter(Boolean)
     .some((h) => wants.some((w) => h === w || lev(h, w) <= Math.max(1, Math.floor(w.length / 4))))
+}
+
+/* ---------- Recalled words: a word said or typed from its meaning ---------- */
+
+/** A form with its ezâfe dropped: Finglish ketâb-e / hafte-ye → ketâb / hafte, script هفته‌ی → هفته. */
+const noEzafe = (form: string) => (ARABIC_SCRIPT.test(form)
+  ? form.replace(/\u200Cی(?=\s|$)/g, '')
+  : form.replace(/-y?e(?=\s|$)/g, ''))
+
+/**
+ * Grade a word recalled from its meaning. Persian: script or Finglish (hats, ezâfe, hyphens, spaces and
+ * vowel marks ignored); Italian: the word itself, with or without its article (normIt). One typo is forgiven in
+ * a word of 4+ letters (two from 12), more when speech recognition heard it; `answer` may hold several
+ * recognition alternatives, one per line. A forgiven typo comes back as the form to show.
+ */
+export function gradeWord(answer: string, forms: string[], opts: { heard?: boolean; target?: 'fa' | 'it' } = {}): TypedResult {
+  const italian = opts.target === 'it'
+  const tries = String(answer ?? '').split('\n').map((x) => x.trim()).filter(Boolean)
+  let best: { form: string; d: number; n: number } | null = null
+  for (const alt of tries) {
+    const script = ARABIC_SCRIPT.test(alt)
+    const a = italian ? normIt(alt) : script ? squashWord(alt) : normFinglish(alt)
+    if (!a) continue
+    for (const form of forms) {
+      if (!form || (!italian && ARABIC_SCRIPT.test(form) !== script)) continue
+      for (const variant of italian ? [form] : [form, noEzafe(form)]) {
+        const f = italian ? normIt(variant) : script ? squashWord(variant) : normFinglish(variant)
+        if (!f) continue
+        const d = a === f ? 0 : lev(a, f)
+        if (!best || d < best.d) best = { form, d, n: f.length }
+      }
+    }
+  }
+  if (!best) return { ok: false }
+  if (best.d === 0) return { ok: true }
+  const allowed = opts.heard ? Math.max(1, Math.floor(best.n / 4)) : slack(best.n)
+  return best.d <= allowed ? { ok: true, typo: best.form } : { ok: false }
 }
 
 /* ---------- Produced answers: said or typed sentences (role-play, typed translation) ---------- */

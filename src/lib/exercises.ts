@@ -2,7 +2,7 @@ import type { DialogueLine, Level, Phrase, Sentence, Unit, Word } from '@/conten
 import { ALL_UNITS, ALL_WORDS, LEVELS, type LessonKind, type WordRef, unitById, wordByKey, wordsFor } from '@/content/course.ts'
 import { LETTERS, LETTER_GROUPS, letterByFa, letterForms, type Letter } from '@/content/alphabet.ts'
 import { stripPunct } from '@/content/validate.ts'
-import { acceptedForms, diffWords, gradeDictation, gradeProduced, gradeSpoken, gradeTyped, type WordDiff } from './grade.ts'
+import { acceptedForms, diffWords, gradeDictation, gradeProduced, gradeSpoken, gradeTyped, gradeWord, type WordDiff } from './grade.ts'
 import { sentenceKey } from './mistakes.ts'
 import { SPOKEN_SHOWN } from '@/content/spoken/index.ts'
 import { APP } from '@/app.ts'
@@ -59,7 +59,6 @@ export interface ChoiceEx {
   note?: string
   /** Spaced-review card this exercise updates. */
   srs?: string
-  isNew?: boolean
   /** What each option means (a word's Persian and meaning), shown when that option was picked wrongly. */
   glosses?: (Shown | undefined)[]
   /** Show the reveal even after a right answer (true/false, fill the gap). */
@@ -136,6 +135,8 @@ export interface CardEx {
   dialogue?: DialogueLine[]
   /** The unit the dialogue belongs to, so each speaker gets their own voice. */
   unitId?: string
+  /** A new word met for the first time: shown big (with its picture, if any) and played. */
+  word?: Shown
 }
 
 /** A line someone else says before the learner's turn in a role-play. */
@@ -169,6 +170,10 @@ export interface ProduceEx {
   role?: string
   note?: string
   item?: string
+  /** Word recall: a single word from its meaning (or picture), graded leniently (grade.ts gradeWord). */
+  word?: boolean
+  /** Spaced-review card this exercise updates (word recall). */
+  srs?: string
 }
 
 export type Ex = ChoiceEx | MatchEx | BuildEx | TypeEx | CardEx | SpeakEx | ProduceEx
@@ -205,6 +210,10 @@ export function grade(ex: Ex, answer: Answer): Grade {
     case 'produce': {
       const heard = typeof answer === 'object' && answer !== null && !Array.isArray(answer) ? answer.heard : undefined
       const typed = heard ?? (typeof answer === 'string' && answer !== 'done' ? answer : '')
+      if (ex.word) {
+        const w = gradeWord(typed, ex.forms, { heard: heard !== undefined, target: APP.target })
+        return w.typo && heard === undefined ? { ok: true, note: t('Watch the spelling: “{w}”.', { w: w.typo }) } : { ok: w.ok }
+      }
       const r = gradeProduced(typed, ex.forms, { heard: heard !== undefined })
       return { ok: r.ok, diff: r.diff }
     }
@@ -243,7 +252,7 @@ const srsKey = (u: Unit, w: Word) => `${u.id}:${w.fa}`
 
 /* ---------- Word exercises ---------- */
 
-export function faToEn(w: Word, pool: readonly Word[], opts: { srs?: string; isNew?: boolean } = {}): ChoiceEx {
+export function faToEn(w: Word, pool: readonly Word[], opts: { srs?: string } = {}): ChoiceEx {
   const options = optionsFor(w, pool)
   return {
     kind: 'choice', title: t('What does this mean?'), prompt: { fa: w.fa, tr: w.tr, audio: w.fa },
@@ -343,6 +352,80 @@ export function pictureExercises(u: Unit, words: readonly Word[]): ChoiceEx[] {
   const [a, b] = pictured
   return [pickPictureEx(a, pictured, u.id, { srs: srsKey(u, a) }), namePictureEx(b, pictured, u.id, { srs: srsKey(u, b) })]
     .filter((e): e is ChoiceEx => !!e)
+}
+
+/* ---------- Word recall: say or type the word ---------- */
+
+/** A new word, met before anything asks for it: big, with its picture where it has one, and played. */
+export function newWordCard(w: Word, unitId: string): CardEx {
+  return { kind: 'card', title: t('New word'), word: { ...show(w), emoji: pictureOf(w, unitId) } }
+}
+
+const meaningKey = (s: string) => s.trim().toLowerCase()
+
+/**
+ * Every form a recalled word counts in: the word, its everyday spoken form and its Finglish (Persian), and any
+ * other course word given exactly this meaning (مرسی and ممنون both answer "thank you"). The word comes first.
+ */
+export function wordForms(w: Word): string[] {
+  const words = ALL_WORDS.map((r) => r.word)
+  const want = meaningKey(w.en)
+  const same = words.filter((x) => x.fa !== w.fa && [x.en, ...(x.alt ?? [])].some((m) => meaningKey(m) === want))
+  // An everyday spoken form that the course teaches as its own word, with another meaning ("I want (spoken)"
+  // next to "I want (written)"), is not this word.
+  const own = (x: Word) => producedForms(x).filter((f) => f === x.fa || f === x.tr || !words.some((y) => y.fa === f && meaningKey(y.en) !== meaningKey(x.en)))
+  return [...new Set([...own(w), ...same.flatMap(own)])]
+}
+
+/**
+ * Recall: the meaning (and the picture, where the word has one) is shown, and the learner says the word (speech
+ * recognition, where it works) or types it (script or Finglish; Italian in Bego Ciao). The word is shown and
+ * played afterwards (LessonView, as for every produced answer).
+ */
+export function recallEx(w: Word, unitId: string, opts: { srs?: string; speech?: boolean } = {}): ProduceEx {
+  const speech = !!opts.speech
+  return {
+    kind: 'produce', title: speech ? t('Say it in Persian, or type it') : t('Type this in Persian'),
+    prompt: { en: w.en, emoji: pictureOf(w, unitId) }, forms: wordForms(w), reveal: show(w), speech, word: true,
+    note: w.note, srs: opts.srs,
+  }
+}
+
+/** Listen and say: the word's recording plays, and the learner repeats it (speech recognition). */
+export function listenSayEx(w: Word, opts: { srs?: string } = {}): SpeakEx {
+  return { ...speakEx(w, opts), title: t('Listen, then say it'), prompt: { audio: w.fa, listen: true } }
+}
+
+/**
+ * A word produced once more: heard and repeated where speech recognition works, else heard and typed
+ * (dictation), else recalled from its meaning again. It is never left out for want of a microphone or audio.
+ */
+export function wordAgainEx(w: Word, unitId: string, o: LessonOptions, srs?: string): Ex {
+  if (canSayIt(o, w.fa)) return listenSayEx(w, { srs })
+  if (canDictate(o, w.fa)) return dictationEx(w, { srs })
+  return recallEx(w, unitId, { srs, speech: !!o.canSay })
+}
+
+/** Recall of the word behind a review key, if it is a course word. */
+const recallOf = (srs: string, o: LessonOptions) => {
+  const r = wordByKey.get(srs)
+  return r ? recallEx(r.word, r.unit.id, { srs, speech: !!o.canSay }) : null
+}
+
+/** "Can't listen now": a heard word becomes recall from its meaning; other listening items are left out (null). */
+export function withoutListening(ex: Ex, o: LessonOptions): Ex | null {
+  const listens = (ex.kind === 'choice' && !!ex.prompt.listen) || (ex.kind === 'type' && !!ex.dictation) || (ex.kind === 'speak' && !!ex.prompt.listen)
+  if (!listens) return ex
+  return ex.kind !== 'choice' && ex.srs ? recallOf(ex.srs, o) : null
+}
+
+/** "Can't speak now": a word to say becomes a dictation (or typed recall); a recall is typed; sentences to say are left out. */
+export function withoutSpeaking(ex: Ex, o: LessonOptions): Ex | null {
+  if (ex.kind === 'produce' && ex.word && ex.speech) return { ...ex, speech: false, title: t('Type this in Persian') }
+  if (ex.kind !== 'speak') return ex
+  const r = ex.srs ? wordByKey.get(ex.srs) : undefined
+  if (!r) return null
+  return canDictate(o, r.word.fa) ? dictationEx(r.word, { srs: ex.srs }) : recallEx(r.word, r.unit.id, { srs: ex.srs })
 }
 
 /* ---------- Sentence exercises ---------- */
@@ -555,6 +638,8 @@ export interface LessonOptions {
   seen?: (key: string) => boolean
   /** Role-play: the part the learner picked (else one is given). */
   role?: string
+  /** A word's spaced-review box (srs.ts), if it has a card: well-known words are recalled in review rounds. */
+  box?: (key: string) => number | undefined
 }
 
 export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
@@ -577,27 +662,41 @@ export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
   }
 }
 
+/** How many of a lesson's words are produced once more (heard and said, heard and typed, or recalled again). */
+export const wordsAgain = (level: Level, n: number) => Math.min(n, level === 'A1' ? Math.max(2, Math.ceil(n / 3)) : Math.max(4, Math.ceil((n * 2) / 3)))
+
+/**
+ * A words lesson. Each word is met (a card with its picture and recording, if it is new), recognised once
+ * (pick its meaning), then recalled: its meaning or picture is shown and the learner says or types it. After
+ * that, practice in any order: matching pairs, the meaning typed in English, a picture, a number, listening
+ * (A1), and some words produced once more. From A2 most of the lesson is produced, not picked.
+ */
 function wordsLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
   const words = wordsFor(u, kind)
   const pool = u.words
-  const intro = words.map((w) => faToEn(w, pool, { srs: srsKey(u, w), isNew: o.seen ? !o.seen(srsKey(u, w)) : false }))
-  const rest: Ex[] = [
-    ...pick(words, 2).map((w) => enToFa(w, pool, { srs: srsKey(u, w) })),
-    matchEx(words.length >= 4 ? words : pool),
-    typeEx(pickOne(words), {}),
-  ]
-  const lw = pickOne(words)
-  rest.push(o.hasVoice ? listenEx(lw, pool, { srs: srsKey(u, lw) }) : enToFa(lw, pool, { srs: srsKey(u, lw) }))
+  const a1 = u.level === 'A1'
+  const speech = !!o.canSay
+  const key = (w: Word) => srsKey(u, w)
+  const recall = (w: Word) => recallEx(w, u.id, { srs: key(w), speech })
+  // Meet, recognise, recall: each word is recalled one word later, so its card is never just above it.
+  const first: Ex[] = []
+  words.forEach((w, i) => {
+    if (o.seen && !o.seen(key(w))) first.push(newWordCard(w, u.id))
+    first.push(faToEn(w, pool, { srs: key(w) }))
+    if (i > 0) first.push(recall(words[i - 1]))
+  })
+  if (words.length) first.push(recall(words[words.length - 1]))
+  const rest: Ex[] = [matchEx(words.length >= 4 ? words : pool), typeEx(pickOne(words), {})]
+  if (a1 && o.hasVoice) {
+    const lw = pickOne(words)
+    rest.push(listenEx(lw, pool, { srs: key(lw) }))
+  }
   const digits = words.filter((w) => w.digit)
-  if (digits.length) pick(digits, 2).forEach((w) => rest.push(digitEx(w, pool)))
-  const tw = pickOne(words)
-  rest.push(trueFalseEx(tw, pool, { srs: srsKey(u, tw) }))
-  const dw = shuffle(words).find((w) => canDictate(o, w.fa))
-  if (dw) rest.push(dictationEx(dw, { srs: srsKey(u, dw) }))
-  const sw = shuffle(words).find((w) => w !== dw && canSayIt(o, w.fa))
-  if (sw) rest.push(speakEx(sw, { srs: srsKey(u, sw) }))
-  rest.push(...pictureExercises(u, words))
-  return [...intro, ...shuffle(rest)]
+  if (digits.length) rest.push(digitEx(pickOne(digits), pool))
+  // One picture to pick; naming a picture is part of recall (its prompt shows the picture).
+  rest.push(...pictureExercises(u, words).slice(0, 1))
+  for (const w of pick(words, wordsAgain(u.level, words.length))) rest.push(wordAgainEx(w, u.id, o, key(w)))
+  return [...first, ...shuffle(rest)]
 }
 
 function grammarLesson(u: Unit): Ex[] {
@@ -683,18 +782,28 @@ function readingLesson(u: Unit): Ex[] {
 
 /* ---------- Review, practice and level tests ---------- */
 
-/** A review round over the given words (due cards first, chosen by the caller). */
+/**
+ * A review round over the given words (due cards first, chosen by the caller). Well-known words (box 2+) are
+ * produced: recalled from their meaning, or heard and said. Weaker words take turns: one in three is picked
+ * (meaning, word or by ear), the others recalled or produced once more.
+ */
 export function reviewLesson(refs: WordRef[], o: LessonOptions): Ex[] {
   if (!refs.length) return []
   const pool = refs.map((r) => r.word)
+  const speech = !!o.canSay
+  let weak = 0
   const ex: Ex[] = refs.map((r, i) => {
     const w = r.word
+    const recall = () => recallEx(w, r.unit.id, { srs: r.key, speech })
+    if ((o.box?.(r.key) ?? 0) >= 2) return i % 3 === 2 ? wordAgainEx(w, r.unit.id, o, r.key) : recall()
+    const n = weak++
+    if (n % 3 === 1) return recall()
+    if (n % 3 === 2) return wordAgainEx(w, r.unit.id, o, r.key)
     const others = r.unit.words.length >= 4 ? r.unit.words : pool
-    const kind = i % 4
-    if (kind === 0) return faToEn(w, others, { srs: r.key })
-    if (kind === 1) return enToFa(w, others, { srs: r.key })
-    if (kind === 2) return o.hasVoice ? listenEx(w, others, { srs: r.key }) : typeEx(w, { srs: r.key })
-    return typeEx(w, { srs: r.key })
+    const pickKind = Math.floor(n / 3) % 3
+    if (pickKind === 0) return faToEn(w, others, { srs: r.key })
+    if (pickKind === 1) return enToFa(w, others, { srs: r.key })
+    return o.hasVoice ? listenEx(w, others, { srs: r.key }) : typeEx(w, { srs: r.key })
   })
   if (refs.length >= 4) ex.push(matchEx(pool))
   return shuffle(ex)
@@ -778,7 +887,7 @@ function testSpeaking(units: readonly Unit[], o: LessonOptions): Ex[] {
 export const TEST_PASS = 0.8
 
 /** Hard mode: no Finglish anywhere, and no tap-a-word meanings. */
-function hardened(ex: Ex): Ex {
+export function hardened(ex: Ex): Ex {
   switch (ex.kind) {
     case 'choice':
       return { ...ex, prompt: { ...ex.prompt, hideTr: true, noHints: true }, options: ex.options.map((o) => (o.fa ? { ...o, hideTr: true } : o)) }
@@ -796,14 +905,14 @@ function hardened(ex: Ex): Ex {
 }
 
 /**
- * Hard mode, for a finished unit: mostly typed answers (meanings, dictation) and sentence building,
+ * Hard mode, for a finished unit: mostly typed or said answers (words recalled, meanings, dictation) and sentence building,
  * with no Finglish hints. Finishing it turns the unit gold (LessonView).
  */
 export function hardLesson(u: Unit, o: LessonOptions): Ex[] {
   const ex: Ex[] = pick(u.words, 8).map((w, i) => {
     const srs = srsKey(u, w)
     if (i % 3 === 2 && canDictate(o, w.fa)) return dictationEx(w, { srs })
-    if (i % 4 === 3) return enToFa(w, u.words, { srs })
+    if (i % 2 === 0) return recallEx(w, u.id, { srs, speech: !!o.canSay })
     return typeEx(w, { srs })
   })
   // More typed translation than a normal lesson: 3 of the 5 sentences are typed, the other 2 built into English.

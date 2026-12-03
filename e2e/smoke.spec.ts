@@ -289,13 +289,13 @@ test('reading a new "Did you know?" fact earns a heart', async ({ page }) => {
   await page.evaluate(() => {
     const k = Object.keys(localStorage).find((x) => x.endsWith(':v1'))
     const p = k ? JSON.parse(localStorage.getItem(k)!) : null
-    if (p) { p.hearts = 2; p.heartsDay = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); localStorage.setItem(k!, JSON.stringify(p)) }
+    if (p) { p.hearts = 2; p.heartsDay = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); p.settings = { ...p.settings, relaxed: false, relaxedV2: true }; localStorage.setItem(k!, JSON.stringify(p)) }
   })
   await page.goto('/#/practice')
   await page.getByRole('link', { name: /Did you know\?/ }).click()
   await expect(page).toHaveURL(/#\/did-you-know/)
   await expect(page.getByRole('heading', { name: 'Did you know?' })).toBeVisible()
-  await expect(page.getByText(/\+1 heart!|Hearts are full/)).toBeVisible({ timeout: 8000 })
+  await expect(page.getByText('+1 heart!')).toBeVisible({ timeout: 8000 })
   await page.getByRole('button', { name: 'Next fact' }).click()
   await expect(page.getByText(/1 of \d+ read/)).toBeVisible()
   expect(ignoreFonts(problems)).toEqual([])
@@ -304,10 +304,10 @@ test('reading a new "Did you know?" fact earns a heart', async ({ page }) => {
 test('daily quests open from Practice and a finished one can be claimed', async ({ page }) => {
   const problems = watchConsole(page)
   await page.goto('/#/')
-  // Today's XP already meets the daily goal, with a heart to win back.
+  // Today's XP already meets the daily goal, with hearts switched on and a heart to win back.
   await page.evaluate(() => {
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)
-    localStorage.setItem('bale-farsi:v1', JSON.stringify({ v: 1, hearts: 2, heartsDay: day, days: { [day]: 40 }, xp: 40, lastDay: day, streak: 1 }))
+    localStorage.setItem('bale-farsi:v1', JSON.stringify({ v: 1, hearts: 2, heartsDay: day, days: { [day]: 40 }, xp: 40, lastDay: day, streak: 1, settings: { relaxed: false, relaxedV2: true } }))
   })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/practice')
@@ -332,7 +332,7 @@ test('Pishi acts out an idiom and learning it earns a heart', async ({ page }) =
   await page.evaluate(() => {
     const k = Object.keys(localStorage).find((x) => x.endsWith(':v1'))
     const p = k ? JSON.parse(localStorage.getItem(k)!) : null
-    if (p) { p.hearts = 2; p.heartsDay = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); localStorage.setItem(k!, JSON.stringify(p)) }
+    if (p) { p.hearts = 2; p.heartsDay = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); p.settings = { ...p.settings, relaxed: false, relaxedV2: true }; localStorage.setItem(k!, JSON.stringify(p)) }
   })
   await page.goto('/#/practice')
   await page.getByRole('link', { name: /Persian idioms/ }).click()
@@ -341,7 +341,7 @@ test('Pishi acts out an idiom and learning it earns a heart', async ({ page }) =
   await expect(page.getByRole('heading', { name: /Word for word/ })).toBeVisible({ timeout: 8000 })
   await page.getByRole('button', { name: 'Skip to the meaning' }).click()
   await expect(page.getByRole('heading', { name: /What it really means/ })).toBeVisible()
-  await expect(page.getByText(/\+1 heart!|Hearts are full/)).toBeVisible()
+  await expect(page.getByText('+1 heart!')).toBeVisible()
   await expect(page.getByText(/1 of \d+ learned/)).toBeVisible()
   await expect(page.getByText('Rude: only with close friends.')).toHaveCount(0)
   expect(ignoreFonts(problems)).toEqual([])

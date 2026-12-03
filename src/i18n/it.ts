@@ -1090,4 +1090,7 @@ export const IT: Record<string, string> = {
   "More words": "Altre parole",
   "More {level} words": "Altre parole {level}",
   "{n} to review": "{n} da ripassare",
+  "Pishi": "Pishi",
+  "You are (Italian words change with it)": "Sei (le parole italiane cambiano di conseguenza)",
+  "Coffee at the bar, Italian holidays and greetings, the courses of a meal and table manners, gestures, dialects and regions.": "Il caffè al bar, le feste e gli auguri, le portate di un pasto e le buone maniere a tavola, i gesti, i dialetti e le regioni.",
 }

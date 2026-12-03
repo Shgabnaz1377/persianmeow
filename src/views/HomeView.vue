@@ -294,7 +294,7 @@ function testA1() {
       </div>
       <span class="chip" :class="doneIn(group) === group.units.length ? 'accent' : ''">{{ doneIn(group) }}/{{ group.units.length }}</span>
     </header>
-    <VocabBar v-if="APP.id === 'persianmeow' && group.level && groupOpen(group)" :level="group.level" class="wrap-in vocab-bar" />
+    <VocabBar v-if="group.level && groupOpen(group)" :level="group.level" class="wrap-in vocab-bar" />
 
     <div ref="scroller" class="path-scroll">
       <div class="path" :style="{ width: W + 'px', height: pathHeight + 'px' }">

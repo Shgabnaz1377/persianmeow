@@ -8,6 +8,9 @@
  * so a word's place in its file (as a fraction of the file) says how common it is.
  *
  * Loaded lazily (LessonView, the home path counts), like the dictionary itself.
+ *
+ * Bego Ciao: the Italian dictionary (src/courses/begociao/dictionary/) is written one file per level, so a word's
+ * level is its file's, and a word the units teach is matched without its article (la casa = casa).
  */
 import type { Level, Word } from './types.ts'
 import { DICTIONARY_FILES } from './dictionary/index.ts'
@@ -16,9 +19,15 @@ import { dictKey } from './dictionary/rules.ts'
 import { ALL_UNITS } from './course.ts'
 import { VOCAB_IT } from './i18n/it/vocab.ts'
 import { VOCAB_LEVELS } from './vocabLevels.ts'
+import { APP_ID } from '../app.ts'
+import { BEGO_DICTIONARY_FILES } from '../courses/begociao/dictionary/index.ts'
 
-/** Most new words a level's vocabulary track takes (the rest move to the next level). */
-const LEVEL_MAX: Record<Level, number> = { A1: 340, A2: 630, B1: 960, B2: Infinity }
+const BEGO = APP_ID === 'begociao'
+
+/** Most new words a level's vocabulary track takes (the rest move to the next level). Bego's files are sized by hand. */
+const LEVEL_MAX: Record<Level, number> = BEGO
+  ? { A1: Infinity, A2: Infinity, B1: Infinity, B2: Infinity }
+  : { A1: 340, A2: 630, B1: 960, B2: Infinity }
 
 export interface VocabWord {
   /** Spaced-review key: 'v:' + Persian (no vowel marks) + '=' + English. */
@@ -29,16 +38,21 @@ export interface VocabWord {
   it?: string
 }
 
-const bare = (fa: string) => fa.replace(/[ً-ٰٟ‌ ]/g, '')
+const bare = BEGO
+  ? (it: string) => it.toLowerCase().trim().replace(/^(?:il|lo|la|i|gli|le|un|uno|una)\s+|^(?:l|un)['’]\s*/, '').replace(/[\s’']/g, '')
+  : (fa: string) => fa.replace(/[ً-ٰٟ‌ ]/g, '')
 
 /** Persian words the units already teach (vowel marks and ZWNJ ignored). */
 const taught = new Set(ALL_UNITS.flatMap((u) => u.words.map((w) => bare(w.fa))))
 
-const ranked = Object.entries(DICTIONARY_FILES).flatMap(([name, src]) => {
+const ranked = Object.entries(BEGO ? BEGO_DICTIONARY_FILES : DICTIONARY_FILES).flatMap(([name, src]) => {
   const { entries } = parseDictionary(src, name)
   return entries.map((e, i) => ({ e, rank: i / entries.length, file: name, i }))
 })
 ranked.sort((a, b) => a.rank - b.rank || a.file.localeCompare(b.file) || a.i - b.i)
+
+/** A word's level: judged word by word in PersianMeow, its file's level in Bego Ciao. */
+const levelOf = (k: string, file: string): string | undefined => (BEGO ? file.toUpperCase() : VOCAB_LEVELS[k])
 
 const LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2']
 
@@ -47,10 +61,10 @@ export const VOCAB: VocabWord[] = (() => {
   const seenKey = new Set<string>()
   const seenFa = new Set<string>()
   const out: VocabWord[] = []
-  for (const { e } of ranked) {
+  for (const { e, file } of ranked) {
     const k = dictKey(e)
     const fa = bare(e.fa)
-    const level = VOCAB_LEVELS[k]
+    const level = levelOf(k, file)
     // One meaning per Persian word: a second sense would be a confusing duplicate in a choice exercise.
     if (seenKey.has(k) || seenFa.has(fa) || taught.has(fa) || !LEVELS.includes(level as Level)) continue
     seenKey.add(k)

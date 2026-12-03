@@ -7,6 +7,8 @@ import { mistakeItems } from '@/lib/exercises.ts'
 import { QUEST_XP, bonusTaken, claimQuest, questRows } from '@/lib/quests.ts'
 import { BOOST_MS, FISH, challengeFor, challengeProgress, monthKey, monthLabel } from '@/lib/motivation.ts'
 import { APP } from '@/app.ts'
+import { APP_FACTS } from '@/content/facts.ts'
+import { APP_IDIOMS } from '@/content/idioms.ts'
 import { t, tn } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
@@ -52,13 +54,14 @@ const mistakeCount = computed(() => {
 })
 const reviewOpen = ref(false)
 const wotd = wordOfTheDay()
+/** The cast (characters, songs, Aria and Venus) is PersianMeow's own. */
 const persian = APP.id === 'persianmeow'
 </script>
 
 <template>
   <main class="wrap page practice">
     <h1 class="sr-only">{{ t('Practice') }}</h1>
-    <CoachCard v-if="persian && P.settings.motivation" />
+    <CoachCard v-if="P.settings.motivation" />
 
     <div class="today">
       <button type="button" class="card tile goal" :aria-label="t('Daily quests') + ', ' + t('{n} of {total} done', { n: questsDone, total: rows.length })" @click="questsOpen = true">
@@ -93,23 +96,19 @@ const persian = APP.id === 'persianmeow'
         <b>{{ t('Quick play') }}</b>
         <span class="muted small">{{ t('3-second challenge, or listen & repeat.') }}</span>
       </RouterLink>
-      <!-- PersianMeow: Speaking opens a sheet with "Talk about yourself" too, so Practice stays one screen. -->
-      <button v-if="persian" type="button" class="card tile act" @click="speakOpen = true">
+      <!-- Speaking opens a sheet with "Talk about yourself" too, so Practice stays one screen. -->
+      <button type="button" class="card tile act" @click="speakOpen = true">
         <span class="a-ico accent"><AppIcon name="mic" /></span>
         <b>{{ t('Speaking') }}</b>
         <span class="muted small">{{ t('Record and compare, or talk about yourself.') }}</span>
       </button>
-      <RouterLink v-else class="card tile act" :to="{ name: 'speak' }">
-        <span class="a-ico accent"><AppIcon name="mic" /></span>
-        <b>{{ t('Speaking') }}</b>
-        <span class="muted small">{{ t('Listen, record yourself, compare.') }}</span>
-      </RouterLink>
-      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'facts' }">
+      <!-- Each app reads its own facts and idioms (Persian ones in PersianMeow, Italian ones in Bego Ciao). -->
+      <RouterLink v-if="APP_FACTS.length" class="card tile act" :to="{ name: 'facts' }">
         <span class="a-ico accent" aria-hidden="true">💡</span>
         <b>{{ t('Did you know?') }}</b>
         <span class="muted small">{{ t('Fun facts and words. Read one, win a heart.') }}</span>
       </RouterLink>
-      <RouterLink v-if="persian" class="card tile act" :to="{ name: 'idioms' }">
+      <RouterLink v-if="APP_IDIOMS.length" class="card tile act" :to="{ name: 'idioms' }">
         <span class="a-ico saffron" aria-hidden="true">😼</span>
         <b>{{ t('Persian idioms') }}</b>
         <span class="muted small">{{ t('Pishi acts out sayings. Learn one, win a heart.') }}</span>

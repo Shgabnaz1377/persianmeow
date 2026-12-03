@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import type { Level } from '@/content/types.ts'
 import { ALL_WORDS, LEVELS } from '@/content/course.ts'
-import { APP } from '@/app.ts'
 import { P } from '@/lib/store.ts'
 import { isLearned } from '@/lib/srs.ts'
 import { buildIndex, searchRows, translateUrl, type Indexed, type SearchRow } from '@/lib/wordSearch.ts'
@@ -18,18 +17,19 @@ const level = ref<Level | 'all' | 'dict'>('all')
 const onlyMine = ref(false)
 const limit = ref(PAGE)
 
-/** The dictionary (PersianMeow only) is a separate chunk, fetched when the page opens. */
-const hasDictionary = APP.id === 'persianmeow'
+/**
+ * The dictionary is a separate chunk, fetched when the page opens: Persian → English in PersianMeow,
+ * Italian → Persian in Bego Ciao (src/content/dictionary/forApp.ts picks it).
+ */
 const dictCount = ref(0)
-const loading = ref(hasDictionary)
+const loading = ref(true)
 const loadFailed = ref(false)
 const index = shallowRef<Indexed[]>(buildIndex(ALL_WORDS, []))
 
 onMounted(async () => {
-  if (!hasDictionary) return
   try {
-    const { DICTIONARY } = await import('@/content/dictionary/index.ts')
-    index.value = buildIndex(ALL_WORDS, DICTIONARY)
+    const { loadDictionary } = await import('@/content/dictionary/forApp.ts')
+    index.value = buildIndex(ALL_WORDS, await loadDictionary())
     dictCount.value = index.value.filter((r) => r.row.dict).length
   } catch {
     loadFailed.value = true
@@ -38,7 +38,7 @@ onMounted(async () => {
   }
 })
 
-const levels = computed(() => ['all', ...LEVELS.map((x) => x.level), ...(hasDictionary ? ['dict'] : [])] as const)
+const levels = computed(() => ['all', ...LEVELS.map((x) => x.level), 'dict'] as const)
 const levelLabel = (l: string) => (l === 'all' ? t('All') : l === 'dict' ? t('Dictionary') : l)
 
 const keep = (r: SearchRow) =>

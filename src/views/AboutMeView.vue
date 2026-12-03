@@ -16,10 +16,12 @@ import FaText from '@/components/FaText.vue'
 import RecordCompare from '@/components/RecordCompare.vue'
 
 /**
- * Talk about yourself (PersianMeow): choose what is true for you, read your own paragraph in written
- * and spoken Persian, then practise it line by line (lib/aboutMe.ts builds the sentences).
+ * Talk about yourself: choose what is true for you, read your own paragraph in written and spoken Persian
+ * (PersianMeow) or in Italian with its pronunciation in Persian letters (Bego Ciao), then practise it line by
+ * line (lib/aboutMe.ts builds the sentences).
  */
-const available = APP.id === 'persianmeow'
+/** Persian has a spoken form next to the written one; Italian is said as written. */
+const spokenForm = APP.target === 'fa'
 
 /** The highest level open to the learner: later sentences unlock with it. */
 const reached = computed<Level>(() => {
@@ -42,6 +44,7 @@ function onTabKey(e: KeyboardEvent) {
 /* ---------- Choosing ---------- */
 
 const SLOT_LABEL: Record<string, () => string> = {
+  gender: () => t('You are (Italian words change with it)'),
   from: () => t('Where are you from?'),
   live: () => t('Where do you live?'),
   job: () => t('What do you do?'),
@@ -97,9 +100,12 @@ const FORMS: { id: Form; label: () => string }[] = [
   { id: 'spoken', label: () => t('Spoken') },
   { id: 'tr', label: () => t('Finglish') },
   { id: 'meaning', label: () => t('Meaning') },
-]
-const paragraph = computed(() => open.value.map((l) => (form.value === 'fa' ? l.fa : form.value === 'spoken' ? l.sfa : form.value === 'tr' ? `${l.tr} / ${l.str}` : meaningOf(l, lang()))).join(' '))
-const rtl = computed(() => form.value === 'fa' || form.value === 'spoken')
+].filter((f) => spokenForm || f.id !== 'spoken') as { id: Form; label: () => string }[]
+const paragraph = computed(() => open.value.map((l) => (form.value === 'fa' ? l.fa : form.value === 'spoken' ? l.sfa : form.value === 'tr' ? (spokenForm ? `${l.tr} / ${l.str}` : l.tr) : meaningOf(l, lang()))).join(' '))
+/** The paragraph in the language being learned (not its pronunciation or meaning). */
+const targetForm = computed(() => form.value === 'fa' || form.value === 'spoken')
+/** Persian runs right to left: the target text in PersianMeow; the pronunciation and meaning in Bego Ciao. */
+const rtl = computed(() => (APP.targetDir === 'rtl' ? targetForm.value : !targetForm.value))
 
 /** The course words in a line, each with its own recording (the whole line usually has none). */
 function wordsOf(l: Line) {
@@ -195,149 +201,143 @@ onBeforeUnmount(() => { stopSpeech(); stopHearing() })
     </header>
     <h1>{{ t('Talk about yourself') }}</h1>
 
-    <section v-if="!available" class="card block">
-      <p>{{ t('This is not available in this app yet.') }}</p>
+    <p class="muted small intro">{{ t('Choose what is true for you and get your own paragraph in Persian, written and spoken. More sentences open as you reach new levels.') }}</p>
+
+    <div class="tabs" role="tablist" :aria-label="t('Talk about yourself')">
+      <button
+        v-for="x in TABS" :id="`me-tab-${x}`" :key="x" type="button" role="tab" class="tab" :aria-selected="tab === x"
+        :aria-controls="`me-panel-${x}`" :tabindex="tab === x ? 0 : -1" @click="x === 'practise' && tab !== 'practise' ? startPractice() : (tab = x)" @keydown="onTabKey"
+      >
+        {{ tabLabel(x) }}
+      </button>
+    </div>
+
+    <!-- Choose -->
+    <section v-show="tab === 'choose'" id="me-panel-choose" class="panel" role="tabpanel" aria-labelledby="me-tab-choose">
+      <div v-for="g in groups" :key="g.level" class="card group" :class="{ locked: !g.open }">
+        <h2 class="g-title"><span class="lv">{{ g.level }}</span> {{ LEVEL_NOTE[g.level]() }}</h2>
+        <p v-if="!g.open" class="muted small lock-note"><AppIcon name="lock" /> {{ t('Opens when you reach {level}.', { level: g.level }) }}</p>
+        <template v-else>
+          <template v-if="g.level === 'A1'">
+            <label class="field">
+              <span class="f-label">{{ t('Your name') }}</span>
+              <input :value="P.me.name" :maxlength="NAME_MAX" autocomplete="given-name" @input="setName('name', ($event.target as HTMLInputElement).value)" />
+            </label>
+            <label class="field">
+              <span class="f-label">{{ t('Your name in Persian letters (optional)') }}</span>
+              <input :value="P.me.nameFa" :maxlength="NAME_MAX" lang="fa" dir="rtl" @input="setName('nameFa', ($event.target as HTMLInputElement).value)" />
+            </label>
+          </template>
+          <template v-for="s in g.slots" :key="s.id">
+            <fieldset v-if="s.kind === 'many'" class="field">
+              <legend class="f-label">{{ SLOT_LABEL[s.id]() }}</legend>
+              <div class="chips">
+                <button
+                  v-for="op in s.options" :key="op.id" type="button" class="chip-btn"
+                  :class="{ on: P.me.picks[s.id]?.includes(op.id) }" :aria-pressed="!!P.me.picks[s.id]?.includes(op.id)"
+                  :disabled="!P.me.picks[s.id]?.includes(op.id) && (P.me.picks[s.id]?.length ?? 0) >= MAX_MANY"
+                  @click="toggleMany(s.id, op.id)"
+                >
+                  {{ lang() === 'it' ? op.it : op.en }}
+                </button>
+              </div>
+            </fieldset>
+            <label v-else class="field" :class="{ count: s.kind === 'count' }">
+              <span class="f-label">{{ SLOT_LABEL[s.id]() }}</span>
+              <select :value="P.me.picks[s.id]?.[0] ?? ''" @change="setOne(s.id, ($event.target as HTMLSelectElement).value)">
+                <option value="">{{ t('Not saying') }}</option>
+                <option v-for="op in s.options" :key="op.id" :value="op.id">{{ optionLabel(s, op) }}</option>
+              </select>
+            </label>
+          </template>
+        </template>
+      </div>
+      <button type="button" class="btn primary" :disabled="!open.length" @click="tab = 'read'">{{ t('See your paragraph') }}</button>
     </section>
 
-    <template v-else>
-      <p class="muted small intro">{{ t('Choose what is true for you and get your own paragraph in Persian, written and spoken. More sentences open as you reach new levels.') }}</p>
+    <!-- Your paragraph -->
+    <section v-show="tab === 'read'" id="me-panel-read" class="panel" role="tabpanel" aria-labelledby="me-tab-read">
+      <p v-if="!open.length" class="card muted">{{ t('Choose a few things about yourself first.') }}</p>
+      <template v-else>
+        <div class="forms" role="radiogroup" :aria-label="t('Show the paragraph as')">
+          <button v-for="f in FORMS" :key="f.id" type="button" role="radio" class="chip-btn" :class="{ on: form === f.id }" :aria-checked="form === f.id" @click="form = f.id">{{ f.label() }}</button>
+        </div>
+        <p class="card whole" :lang="targetForm ? APP.target : rtl ? 'fa' : undefined" :dir="rtl ? 'rtl' : 'ltr'" :class="{ fa: rtl }">{{ paragraph }}</p>
+        <p class="muted small">{{ t('Each sentence is built from your choices, so only its words have recordings: tap a word to hear it.') }}</p>
+        <ol class="lines">
+          <li v-for="l in open" :key="l.id" class="card line">
+            <FaText :fa="l.fa" :tr="l.tr" size="md" />
+            <p v-if="spokenForm" class="spoken small"><span class="muted">{{ t('Spoken:') }}</span> <bdi lang="fa" dir="rtl" class="s-fa">{{ l.sfa }}</bdi> <span class="muted">({{ l.str }})</span></p>
+            <p class="mean">{{ meaningOf(l, lang()) }}</p>
+            <div class="words">
+              <button
+                v-for="w in wordsOf(l)" :key="w.key" type="button" class="word" :disabled="!w.clip"
+                :aria-label="t('Play {word}', { word: w.tr }) + ', ' + w.en" @click="speak(w.fa)"
+              >
+                <bdi :lang="APP.target" :dir="APP.targetDir">{{ w.fa }}</bdi> <span class="w-tr">{{ w.tr }}</span><AppIcon v-if="w.clip" name="speaker" />
+              </button>
+              <button v-if="lineClip(l)" type="button" class="word whole-clip" @click="speak(lineClip(l))"><AppIcon name="speaker" /> {{ t('Whole sentence') }}</button>
+            </div>
+          </li>
+        </ol>
+        <p v-if="lockedCount" class="muted small"><AppIcon name="lock" /> {{ tn(lockedCount, '{n} more sentence opens at a higher level.', '{n} more sentences open at a higher level.') }}</p>
+        <button type="button" class="btn primary" @click="startPractice">{{ t('Practise saying it') }}</button>
+      </template>
+    </section>
 
-      <div class="tabs" role="tablist" :aria-label="t('Talk about yourself')">
-        <button
-          v-for="x in TABS" :id="`me-tab-${x}`" :key="x" type="button" role="tab" class="tab" :aria-selected="tab === x"
-          :aria-controls="`me-panel-${x}`" :tabindex="tab === x ? 0 : -1" @click="x === 'practise' && tab !== 'practise' ? startPractice() : (tab = x)" @keydown="onTabKey"
-        >
-          {{ tabLabel(x) }}
-        </button>
+    <!-- Practise -->
+    <section v-show="tab === 'practise'" id="me-panel-practise" class="panel" role="tabpanel" aria-labelledby="me-tab-practise">
+      <p v-if="!open.length" class="card muted">{{ t('Choose a few things about yourself first.') }}</p>
+      <div v-else-if="finished" class="card done">
+        <h2>{{ t('Well spoken!') }}</h2>
+        <p class="muted">{{ t('You said {n} of {total} sentences about yourself. Say the whole paragraph once a day and it becomes yours.', { n: right, total: open.length }) }}</p>
+        <div class="row">
+          <button type="button" class="btn primary" @click="startPractice">{{ t('Practise again') }}</button>
+          <RouterLink class="btn ghost" :to="{ name: 'practice' }">{{ t('Back to practice') }}</RouterLink>
+        </div>
       </div>
-
-      <!-- Choose -->
-      <section v-show="tab === 'choose'" id="me-panel-choose" class="panel" role="tabpanel" aria-labelledby="me-tab-choose">
-        <div v-for="g in groups" :key="g.level" class="card group" :class="{ locked: !g.open }">
-          <h2 class="g-title"><span class="lv">{{ g.level }}</span> {{ LEVEL_NOTE[g.level]() }}</h2>
-          <p v-if="!g.open" class="muted small lock-note"><AppIcon name="lock" /> {{ t('Opens when you reach {level}.', { level: g.level }) }}</p>
-          <template v-else>
-            <template v-if="g.level === 'A1'">
-              <label class="field">
-                <span class="f-label">{{ t('Your name') }}</span>
-                <input :value="P.me.name" :maxlength="NAME_MAX" autocomplete="given-name" @input="setName('name', ($event.target as HTMLInputElement).value)" />
-              </label>
-              <label class="field">
-                <span class="f-label">{{ t('Your name in Persian letters (optional)') }}</span>
-                <input :value="P.me.nameFa" :maxlength="NAME_MAX" lang="fa" dir="rtl" @input="setName('nameFa', ($event.target as HTMLInputElement).value)" />
-              </label>
-            </template>
-            <template v-for="s in g.slots" :key="s.id">
-              <fieldset v-if="s.kind === 'many'" class="field">
-                <legend class="f-label">{{ SLOT_LABEL[s.id]() }}</legend>
-                <div class="chips">
-                  <button
-                    v-for="op in s.options" :key="op.id" type="button" class="chip-btn"
-                    :class="{ on: P.me.picks[s.id]?.includes(op.id) }" :aria-pressed="!!P.me.picks[s.id]?.includes(op.id)"
-                    :disabled="!P.me.picks[s.id]?.includes(op.id) && (P.me.picks[s.id]?.length ?? 0) >= MAX_MANY"
-                    @click="toggleMany(s.id, op.id)"
-                  >
-                    {{ lang() === 'it' ? op.it : op.en }}
-                  </button>
-                </div>
-              </fieldset>
-              <label v-else class="field" :class="{ count: s.kind === 'count' }">
-                <span class="f-label">{{ SLOT_LABEL[s.id]() }}</span>
-                <select :value="P.me.picks[s.id]?.[0] ?? ''" @change="setOne(s.id, ($event.target as HTMLSelectElement).value)">
-                  <option value="">{{ t('Not saying') }}</option>
-                  <option v-for="op in s.options" :key="op.id" :value="op.id">{{ optionLabel(s, op) }}</option>
-                </select>
-              </label>
-            </template>
+      <div v-else-if="current" class="stage">
+        <p class="count muted small">{{ t('{n} of {total}', { n: step + 1, total: open.length }) }}</p>
+        <div class="card prompt">
+          <p class="mean big">{{ meaningOf(current, lang()) }}</p>
+          <template v-if="stage !== 'say'">
+            <FaText :fa="current.fa" :tr="current.tr" size="lg" keep-tr />
+            <p v-if="spokenForm" class="spoken"><span class="muted small">{{ t('Spoken:') }}</span> <bdi lang="fa" dir="rtl" class="s-fa">{{ current.sfa }}</bdi> <span class="muted small">({{ current.str }})</span></p>
+            <div class="words">
+              <button v-for="w in wordsOf(current)" :key="w.key" type="button" class="word" :disabled="!w.clip" :aria-label="t('Play {word}', { word: w.tr }) + ', ' + w.en" @click="speak(w.fa)">
+                <bdi :lang="APP.target" :dir="APP.targetDir">{{ w.fa }}</bdi><AppIcon v-if="w.clip" name="speaker" />
+              </button>
+            </div>
           </template>
+          <p v-else class="muted small">{{ t('Now say it in Persian, without looking.') }}</p>
         </div>
-        <button type="button" class="btn primary" :disabled="!open.length" @click="tab = 'read'">{{ t('See your paragraph') }}</button>
-      </section>
 
-      <!-- Your paragraph -->
-      <section v-show="tab === 'read'" id="me-panel-read" class="panel" role="tabpanel" aria-labelledby="me-tab-read">
-        <p v-if="!open.length" class="card muted">{{ t('Choose a few things about yourself first.') }}</p>
-        <template v-else>
-          <div class="forms" role="radiogroup" :aria-label="t('Show the paragraph as')">
-            <button v-for="f in FORMS" :key="f.id" type="button" role="radio" class="chip-btn" :class="{ on: form === f.id }" :aria-checked="form === f.id" @click="form = f.id">{{ f.label() }}</button>
-          </div>
-          <p class="card whole" :lang="rtl ? 'fa' : undefined" :dir="rtl ? 'rtl' : 'ltr'" :class="{ fa: rtl }">{{ paragraph }}</p>
-          <p class="muted small">{{ t('Each sentence is built from your choices, so only its words have recordings: tap a word to hear it.') }}</p>
-          <ol class="lines">
-            <li v-for="l in open" :key="l.id" class="card line">
-              <FaText :fa="l.fa" :tr="l.tr" size="md" />
-              <p class="spoken small"><span class="muted">{{ t('Spoken:') }}</span> <bdi lang="fa" dir="rtl" class="s-fa">{{ l.sfa }}</bdi> <span class="muted">({{ l.str }})</span></p>
-              <p class="mean">{{ meaningOf(l, lang()) }}</p>
-              <div class="words">
-                <button
-                  v-for="w in wordsOf(l)" :key="w.key" type="button" class="word" :disabled="!w.clip"
-                  :aria-label="t('Play {word}', { word: w.tr }) + ', ' + w.en" @click="speak(w.fa)"
-                >
-                  <bdi lang="fa" dir="rtl">{{ w.fa }}</bdi> <span class="w-tr">{{ w.tr }}</span><AppIcon v-if="w.clip" name="speaker" />
-                </button>
-                <button v-if="lineClip(l)" type="button" class="word whole-clip" @click="speak(lineClip(l))"><AppIcon name="speaker" /> {{ t('Whole sentence') }}</button>
-              </div>
-            </li>
-          </ol>
-          <p v-if="lockedCount" class="muted small"><AppIcon name="lock" /> {{ tn(lockedCount, '{n} more sentence opens at a higher level.', '{n} more sentences open at a higher level.') }}</p>
-          <button type="button" class="btn primary" @click="startPractice">{{ t('Practise saying it') }}</button>
+        <button v-if="stage === 'read'" type="button" class="btn primary" @click="stage = 'say'">{{ t('Hide it and say it') }}</button>
+
+        <template v-else-if="stage === 'say'">
+          <button v-if="canHear" type="button" class="mic" :class="{ on: listening }" :aria-pressed="listening" @click="listen">
+            <AppIcon name="mic" /><span>{{ listening ? t('Listening…') : t('Tap and speak') }}</span>
+          </button>
+          <p v-if="problem" class="small muted" role="status">{{ problem }}</p>
+          <form class="typed" @submit.prevent="checkTyped">
+            <label for="me-typed" class="small muted">{{ canHear ? t('Or type it, in Persian or Finglish:') : t('Type it, in Persian or Finglish:') }}</label>
+            <span class="inline">
+              <input id="me-typed" v-model="typed" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <button type="submit" class="btn primary sm" :disabled="!typed.trim()">{{ t('Check') }}</button>
+            </span>
+          </form>
+          <button type="button" class="linkish small" @click="showAnswer">{{ t('Show me') }}</button>
         </template>
-      </section>
 
-      <!-- Practise -->
-      <section v-show="tab === 'practise'" id="me-panel-practise" class="panel" role="tabpanel" aria-labelledby="me-tab-practise">
-        <p v-if="!open.length" class="card muted">{{ t('Choose a few things about yourself first.') }}</p>
-        <div v-else-if="finished" class="card done">
-          <h2>{{ t('Well spoken!') }}</h2>
-          <p class="muted">{{ t('You said {n} of {total} sentences about yourself. Say the whole paragraph once a day and it becomes yours.', { n: right, total: open.length }) }}</p>
-          <div class="row">
-            <button type="button" class="btn primary" @click="startPractice">{{ t('Practise again') }}</button>
-            <RouterLink class="btn ghost" :to="{ name: 'practice' }">{{ t('Back to practice') }}</RouterLink>
-          </div>
-        </div>
-        <div v-else-if="current" class="stage">
-          <p class="count muted small">{{ t('{n} of {total}', { n: step + 1, total: open.length }) }}</p>
-          <div class="card prompt">
-            <p class="mean big">{{ meaningOf(current, lang()) }}</p>
-            <template v-if="stage !== 'say'">
-              <FaText :fa="current.fa" :tr="current.tr" size="lg" keep-tr />
-              <p class="spoken"><span class="muted small">{{ t('Spoken:') }}</span> <bdi lang="fa" dir="rtl" class="s-fa">{{ current.sfa }}</bdi> <span class="muted small">({{ current.str }})</span></p>
-              <div class="words">
-                <button v-for="w in wordsOf(current)" :key="w.key" type="button" class="word" :disabled="!w.clip" :aria-label="t('Play {word}', { word: w.tr }) + ', ' + w.en" @click="speak(w.fa)">
-                  <bdi lang="fa" dir="rtl">{{ w.fa }}</bdi><AppIcon v-if="w.clip" name="speaker" />
-                </button>
-              </div>
-            </template>
-            <p v-else class="muted small">{{ t('Now say it in Persian, without looking.') }}</p>
-          </div>
-
-          <button v-if="stage === 'read'" type="button" class="btn primary" @click="stage = 'say'">{{ t('Hide it and say it') }}</button>
-
-          <template v-else-if="stage === 'say'">
-            <button v-if="canHear" type="button" class="mic" :class="{ on: listening }" :aria-pressed="listening" @click="listen">
-              <AppIcon name="mic" /><span>{{ listening ? t('Listening…') : t('Tap and speak') }}</span>
-            </button>
-            <p v-if="problem" class="small muted" role="status">{{ problem }}</p>
-            <form class="typed" @submit.prevent="checkTyped">
-              <label for="me-typed" class="small muted">{{ canHear ? t('Or type it, in Persian or Finglish:') : t('Type it, in Persian or Finglish:') }}</label>
-              <span class="inline">
-                <input id="me-typed" v-model="typed" autocomplete="off" autocapitalize="off" spellcheck="false" />
-                <button type="submit" class="btn primary sm" :disabled="!typed.trim()">{{ t('Check') }}</button>
-              </span>
-            </form>
-            <button type="button" class="linkish small" @click="showAnswer">{{ t('Show me') }}</button>
-          </template>
-
-          <template v-else>
-            <p v-if="result !== null" class="verdict" :class="result ? 'ok' : 'bad'" role="status">{{ result ? t('Yes, that’s it!') : t('Not quite. Compare with the sentence above.') }}</p>
-            <p v-if="firstHeard" class="small">{{ t('Heard:') }} <bdi lang="fa" dir="rtl">{{ firstHeard }}</bdi></p>
-            <RecordCompare :key="step" :text="lineClip(current)" />
-            <p v-if="!lineClip(current)" class="muted small center">{{ t('There is no recording of this whole sentence: play its words above, then listen to your own take.') }}</p>
-            <button type="button" class="btn primary next" @click="next">{{ step + 1 >= open.length ? t('Finish') : t('Next') }}</button>
-          </template>
-        </div>
-      </section>
-    </template>
+        <template v-else>
+          <p v-if="result !== null" class="verdict" :class="result ? 'ok' : 'bad'" role="status">{{ result ? t('Yes, that’s it!') : t('Not quite. Compare with the sentence above.') }}</p>
+          <p v-if="firstHeard" class="small">{{ t('Heard:') }} <bdi :lang="APP.target" :dir="APP.targetDir">{{ firstHeard }}</bdi></p>
+          <RecordCompare :key="step" :text="lineClip(current)" />
+          <p v-if="!lineClip(current)" class="muted small center">{{ t('There is no recording of this whole sentence: play its words above, then listen to your own take.') }}</p>
+          <button type="button" class="btn primary next" @click="next">{{ step + 1 >= open.length ? t('Finish') : t('Next') }}</button>
+        </template>
+      </div>
+    </section>
   </main>
 </template>
 

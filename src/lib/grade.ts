@@ -127,6 +127,10 @@ const ARABIC_SCRIPT = /\p{Script=Arabic}/u
 /** A word in script, compared like squashFa; a lone را (the object marker, which normFa drops) keeps its letters. */
 const squashWord = (s: string) => squashFa(s) || normFa(s.replace(/را/g, 'ر ا')).replace(/\s+/g, '')
 
+/** Latin-script text (Italian) compared without case, accents, spaces or punctuation. */
+export const squashLatin = (s: string) =>
+  String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]/gu, '')
+
 /** Typos forgiven in a typed or heard answer of this length. */
 const slack = (n: number) => (n >= 12 ? Math.max(2, Math.floor(n / 10)) : n >= 4 ? 1 : 0)
 
@@ -137,6 +141,16 @@ const slack = (n: number) => (n >= 12 ? Math.max(2, Math.floor(n / 10)) : n >= 4
 export function gradeDictation(answer: string, fa: string, tr: string): TypedResult {
   if (!String(answer ?? '').trim()) return { ok: false }
   const script = ARABIC_SCRIPT.test(answer)
+  // Bego Ciao: `fa` is Italian (Latin letters) and `tr` its pronunciation in Persian letters, so the
+  // answer is compared with whichever of the two is written in the same script as the answer.
+  if (fa && !ARABIC_SCRIPT.test(fa)) {
+    const a = script ? squashFa(answer) : squashLatin(answer)
+    const want = script ? squashFa(tr) : squashLatin(fa)
+    if (!a || !want) return { ok: false }
+    if (a === want) return { ok: true }
+    if (lev(a, want) <= slack(want.length)) return { ok: true, typo: script ? tr : fa }
+    return { ok: false }
+  }
   const a = script ? squashFa(answer) : normFinglish(answer)
   const want = script ? squashFa(fa) : normFinglish(tr)
   if (!a || !want) return { ok: false }
@@ -151,8 +165,10 @@ export function gradeDictation(answer: string, fa: string, tr: string): TypedRes
  * `heard` may hold several alternatives, one per line; any of them passing is enough.
  */
 export function gradeSpoken(heard: string, targets: string[]): boolean {
-  const wants = targets.map(squashWord).filter(Boolean)
-  return String(heard ?? '').split('\n').map(squashWord).filter(Boolean)
+  // Italian targets (Bego Ciao): case, accents, apostrophes and punctuation do not count either.
+  const squash = targets.some((x) => /\p{Script=Latin}/u.test(x) && !ARABIC_SCRIPT.test(x)) ? squashLatin : squashWord
+  const wants = targets.map(squash).filter(Boolean)
+  return String(heard ?? '').split('\n').map(squash).filter(Boolean)
     .some((h) => wants.some((w) => h === w || lev(h, w) <= Math.max(1, Math.floor(w.length / 4))))
 }
 

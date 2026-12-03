@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { IDIOMS } from '@/content/idioms.ts'
+import { APP_IDIOMS as IDIOMS } from '@/content/idioms.ts'
 import { P, MAX_HEARTS, learnIdiom } from '@/lib/store.ts'
 import { lang, t } from '@/i18n/index.ts'
 import { meow } from '@/lib/sfx.ts'
@@ -17,7 +17,10 @@ import SpeakButton from '@/components/SpeakButton.vue'
  *   3 meaning: Pishi nods at what it really means (a new idiom earns a heart here)
  *   4 example: an example sentence, said aloud
  * "Skip to the meaning" jumps straight to 4. Unlearned idioms come first; rude ones only on request.
+ * Each app has its own (APP_IDIOMS): Persian sayings in PersianMeow, Italian modi di dire in Bego Ciao,
+ * where "like" is the closest Persian saying (Bego's Persian UI words "Persian idioms" as Italian ones).
  */
+const hasRude = IDIOMS.some((d) => d.rude)
 const showRude = ref(false)
 // Sorted once on open, so learning one doesn't reshuffle the list under you.
 const order = [...IDIOMS].sort((a, b) => Number(!!P.idioms[a.id]) - Number(!!P.idioms[b.id]))
@@ -94,7 +97,7 @@ function prev() { i.value = (i.value - 1 + list.value.length) % list.value.lengt
         {{ t('{n} of {total} learned', { n: learned, total: IDIOMS.length }) }} ·
         <AppIcon name="heart" class="h" /> {{ P.settings.relaxed ? '∞' : `${P.hearts}/${MAX_HEARTS}` }}
       </p>
-      <label class="check small"><input v-model="showRude" type="checkbox" /> {{ t('Show the rude ones too') }}</label>
+      <label v-if="hasRude" class="check small"><input v-model="showRude" type="checkbox" /> {{ t('Show the rude ones too') }}</label>
     </header>
 
     <article :key="idiom.id" class="card idiom">

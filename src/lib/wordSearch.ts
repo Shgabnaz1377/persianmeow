@@ -68,6 +68,11 @@ function index(row: SearchRow): Indexed {
   return { row, fa, tr, en, latin, persian }
 }
 
+/** Italian articles a dictionary noun carries and a course word may leave out (la casa = casa). */
+const IT_ARTICLE = /^(?:il|lo|la|i|gli|le|un|uno|una)\s+|^(?:l|un)['’]\s*/i
+/** The word as compared between course and dictionary: Persian folded; Italian folded without its article. */
+export const sameWord = (fa: string) => (isPersianQuery(fa) ? foldFa(fa) : foldFa(foldLatin(fa.trim().replace(IT_ARTICLE, ''))))
+
 /**
  * Join course words and the dictionary. A dictionary entry with the same Persian and an overlapping
  * meaning as a course word is folded into it (the course row keeps its level and gains the example).
@@ -77,10 +82,10 @@ export function buildIndex(course: WordRef[], dictionary: DictEntry[]): Indexed[
     index({ key: r.key, fa: r.word.fa, tr: r.word.tr, en: r.word.en, alt: r.word.alt, level: r.unit.level, cardKey: r.key, dict: false }),
   )
   const byFa = new Map<string, Indexed[]>()
-  for (const r of rows) byFa.set(r.fa, [...(byFa.get(r.fa) ?? []), r])
+  for (const r of rows) byFa.set(sameWord(r.row.fa), [...(byFa.get(sameWord(r.row.fa)) ?? []), r])
   dictionary.forEach((e, i) => {
     const d = index({ key: `dict:${i}`, fa: e.fa, tr: e.tr, en: e.en, alt: e.alt, pos: e.pos, stem: e.stem, ex: e.ex, dict: true })
-    const same = (byFa.get(d.fa) ?? []).filter((c) => c.en.some((m) => d.en.includes(m)))
+    const same = (byFa.get(sameWord(e.fa)) ?? []).filter((c) => c.en.some((m) => d.en.includes(m)))
     if (same.length) {
       for (const c of same) {
         c.row.ex ??= e.ex

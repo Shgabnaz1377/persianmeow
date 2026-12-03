@@ -35,7 +35,7 @@ test('the fish shop refills hearts, repairs a lost streak and starts double XP; 
   const problems = watchConsole(page)
   await page.setViewportSize({ width: 390, height: 844 })
   // A 12-day streak that broke two days ago (one day missed), 300 fish, 1 heart left.
-  await seed(page, (day) => ({ xp: 400, streak: 12, bestStreak: 12, lastDay: day - 2, hearts: 1, heartsDay: day, fishGot: 300, fishSpent: 0 }), '/#/practice')
+  await seed(page, (day) => ({ xp: 400, streak: 12, bestStreak: 12, lastDay: day - 2, hearts: 1, heartsDay: day, fishGot: 300, fishSpent: 0, settings: { relaxed: false, relaxedV2: true } }), '/#/practice')
   await expect(page.getByText(/Your 12-day streak broke/)).toBeVisible()
   expect(await fitsScreen(page)).toBe(true)
   await page.goto('/#/progress')

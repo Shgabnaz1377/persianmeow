@@ -30,7 +30,10 @@ test('the first-visit welcome starts a lesson', async ({ page }) => {
   expect(saved).toMatchObject({ reason: 'travel', goal: 20 })
   await page.getByRole('button', { name: 'Start at A1' }).click()
   await expect(page).toHaveURL(/#\/lesson\?u=a1-greetings&k=words-1/)
-  // A new word is met on a card first (shown and played), before anything asks for it.
+  // New words are met on cards first (shown and played); a word is asked about only after the next card,
+  // so the question never sits right under its own card.
+  await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('button', { name: 'Check' })).toBeDisabled()

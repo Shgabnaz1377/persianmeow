@@ -50,3 +50,15 @@ export const NARRATOR: VoiceId = APP.target === 'it' ? 'f' : 'm'
  */
 export const clipKey = (text: string, voice: VoiceId = NARRATOR) =>
   voice === NARRATOR ? audioKey(text) : audioKey(`${voice}|${text}`)
+
+/**
+ * Real-speed listening (src/content/listening/) is recorded faster than the course's clear, slow voice:
+ * this SSML prosody rate, as people really talk.
+ */
+export const LISTENING_RATE = '+12%'
+
+/**
+ * The audio file name of a real-speed listening line. Its own namespace ("fast|"), so a line whose text is
+ * also a slow course clip (the same words in the same voice) never shares or overwrites that recording.
+ */
+export const listeningKey = (text: string, voice: VoiceId) => audioKey(`fast|${voice}|${text}`)

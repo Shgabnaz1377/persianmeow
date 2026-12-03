@@ -8,7 +8,8 @@ import { IDIOMS } from './idioms.ts'
 import { POEMS, SONGS } from './music.ts'
 import { APP } from '../app.ts'
 import { callVoices, dialogueVoices, type VoiceId } from './speakers.ts'
-import { NARRATOR, clipKey } from './voices.ts'
+import { LISTENING_RATE, NARRATOR, clipKey, listeningKey } from './voices.ts'
+import { LISTENING, listeningVoices } from './listening/index.ts'
 import { TRACKS } from './tracks/index.ts'
 import { sentenceSpeaker, sentenceVoice } from './sentenceSpeakers.ts'
 import { DICTIONARY } from './dictionary/index.ts'
@@ -39,6 +40,8 @@ export interface SpeechItem {
   where: string
   tr?: string
   en?: string
+  /** SSML prosody rate when it is not the normal one: real-speed listening lines (LISTENING_RATE). */
+  rate?: string
 }
 
 /** Short lines Pishi says on screen, in the language being learned. */
@@ -55,7 +58,7 @@ export function allSpeech(): SpeechItem[] {
   const add = (text: string, where: string, extra: Partial<SpeechItem> = {}) => {
     const t = text.trim()
     const voice = extra.voice ?? NARRATOR
-    const key = clipKey(t, voice)
+    const key = extra.key ?? clipKey(t, voice)
     if (!t || out.has(key)) return
     out.set(key, { text: t, where, ...extra, voice, key })
   }
@@ -121,6 +124,17 @@ export function allSpeech(): SpeechItem[] {
       }
       for (const p of u.reading?.paragraphs ?? []) add(p.fa, `${at} · reading`, { tr: p.tr, en: p.en })
     }
+  }
+  // Real-speed listening: every line in its speaker's voice, recorded faster, under its own key (listeningKey),
+  // and the key phrases in the narrator's ordinary voice.
+  for (const p of LISTENING) {
+    const at = `Listening · ${p.level} · ${p.title}`
+    const voices = listeningVoices(p)
+    for (const l of p.lines) {
+      const voice = voices.get(l.who)!
+      add(l.fa, `${at} · ${l.who}`, { tr: l.tr, en: l.en, voice, key: listeningKey(l.fa.trim(), voice), rate: LISTENING_RATE })
+    }
+    for (const ph of p.phrases) add(ph.fa, `${at} · key phrases`, { tr: ph.tr, en: ph.en })
   }
   if (INCLUDE_DICTIONARY_AUDIO && APP.id === 'persianmeow') {
     for (const e of DICTIONARY) {

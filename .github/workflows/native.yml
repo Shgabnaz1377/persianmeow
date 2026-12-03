@@ -119,7 +119,8 @@ jobs:
         shell: bash
         run: |
           ls out
-          yml="out/$APP$([ "$RUNNER_OS" = Linux ] && echo -linux).yml"
+          suffix=""; if [ "$RUNNER_OS" = Linux ]; then suffix=-linux; fi
+          yml="out/$APP$suffix.yml"
           cat "$yml"
           grep -q "^version: 1\.0\.$BUILD_NUMBER\$" "$yml"
           if [ "$RUNNER_OS" = Linux ]; then

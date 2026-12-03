@@ -106,11 +106,11 @@ function go(key: string) {
       <RichText :html="unit.tip" class="tip-text" />
     </FoldSection>
 
-    <FoldSection>
-      <template #title>{{ t('Grammar') }}: {{ unit.grammar.title }}</template>
-      <RichText :html="unit.grammar.body" />
+    <FoldSection v-for="(g, gi) in [unit.grammar, ...(unit.grammar2 ? [unit.grammar2] : [])]" :key="gi">
+      <template #title>{{ t('Grammar') }}: {{ g.title }}</template>
+      <RichText :html="g.body" />
       <ul class="list">
-        <li v-for="(e, i) in unit.grammar.examples" :key="i">
+        <li v-for="(e, i) in g.examples" :key="i">
           <CastFace v-if="said(e)" :name="said(e)!.name" kind="avatar" :text="e.fa" :voice="said(e)!.gender" />
           <SpeakButton :text="e.fa" :voice="said(e)?.gender" />
           <span class="col"><FaText :fa="e.fa" :tr="e.tr" inline keep-tr /><span class="muted small">{{ e.en }}</span></span>

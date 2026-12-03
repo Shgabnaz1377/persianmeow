@@ -33,6 +33,7 @@ const FA_LESSON_NAMES: Record<string, string> = {
   'words-1': 'کلمه‌ها ۱',
   'words-2': 'کلمه‌ها ۲',
   grammar: 'دستور زبان',
+  'grammar-2': 'دستور زبان بیشتر',
   sentences: 'جمله‌ها',
   dialogue: 'گفت‌وگو',
   reading: 'خواندن',
@@ -60,6 +61,12 @@ function restore(u: Unit, o: Unit) {
   u.grammar.body = o.grammar.body
   copyPhrases(u.grammar.examples, o.grammar.examples)
   u.grammar.checks.forEach((c, i) => { c.q = o.grammar.checks[i].q; c.why = o.grammar.checks[i].why })
+  if (u.grammar2 && o.grammar2) {
+    u.grammar2.title = o.grammar2.title
+    u.grammar2.body = o.grammar2.body
+    copyPhrases(u.grammar2.examples, o.grammar2.examples)
+    u.grammar2.checks.forEach((c, i) => { c.q = o.grammar2!.checks[i].q; c.why = o.grammar2!.checks[i].why })
+  }
   if (u.dialogue && o.dialogue) u.dialogue.forEach((d, i) => { d.en = o.dialogue![i].en })
   u.grammar.transforms?.forEach((x, i) => { x.from.en = o.grammar.transforms![i].from.en; x.to.en = o.grammar.transforms![i].to.en })
   u.calls?.forEach((c, i) => {
@@ -98,6 +105,13 @@ function translate(u: Unit, tr: CourseTr[string] | undefined) {
   u.grammar.body = tr.grammar.body
   overlay(u.grammar.examples, tr.grammar.examples)
   u.grammar.checks.forEach((c, i) => { if (tr.grammar.checks[i]) { c.q = tr.grammar.checks[i].q; c.why = tr.grammar.checks[i].why } })
+  const g2 = tr.grammar2
+  if (u.grammar2 && g2) {
+    u.grammar2.title = g2.title
+    u.grammar2.body = g2.body
+    overlay(u.grammar2.examples, g2.examples)
+    u.grammar2.checks.forEach((c, i) => { if (g2.checks[i]) { c.q = g2.checks[i].q; c.why = g2.checks[i].why } })
+  }
   if (u.dialogue && tr.dialogue) u.dialogue.forEach((d, i) => { if (tr.dialogue![i]?.fa === d.fa) d.en = tr.dialogue![i].it })
   u.grammar.transforms?.forEach((x, i) => { const t = tr.grammar.transforms?.[i]; if (t) { x.from.en = t.from; x.to.en = t.to } })
   u.calls?.forEach((c, i) => {

@@ -25,16 +25,9 @@ export interface UnitTr {
   words: PhraseTr[]
   /** Same order as the unit's sentences. */
   sentences: PhraseTr[]
-  grammar: {
-    title: string
-    body: string
-    /** Same order as grammar.examples. */
-    examples: PhraseTr[]
-    /** Same order as grammar.checks: question and explanation only (options are Persian and stay). */
-    checks: { q: string; why: string }[]
-    /** Same order as grammar.transforms: the meaning of the given and of the changed sentence. */
-    transforms?: { from: string; to: string }[]
-  }
+  grammar: GrammarTr
+  /** The second grammar point (Unit.grammar2), when the unit has one. */
+  grammar2?: GrammarTr
   /** Same order as the unit's dialogue lines (speaker names stay). */
   dialogue?: PhraseTr[]
   /** Same order as the unit's ta'ârof calls: meanings of the call, the reply and the wrong replies, and the note. */
@@ -49,3 +42,15 @@ export interface UnitTr {
 }
 
 export type CourseTr = Record<string, UnitTr>
+
+/** A grammar point, translated. */
+export interface GrammarTr {
+  title: string
+  body: string
+  /** Same order as grammar.examples. */
+  examples: PhraseTr[]
+  /** Same order as grammar.checks: question and explanation only (options are Persian and stay). */
+  checks: { q: string; why: string }[]
+  /** Same order as grammar.transforms: the meaning of the given and of the changed sentence. */
+  transforms?: { from: string; to: string }[]
+}

@@ -10,6 +10,7 @@ export const IT_LESSON_NAMES: Record<string, string> = {
   'words-1': 'Parole 1',
   'words-2': 'Parole 2',
   grammar: 'Grammatica',
+  'grammar-2': 'Altra grammatica',
   sentences: 'Frasi',
   dialogue: 'Dialogo',
   reading: 'Lettura',

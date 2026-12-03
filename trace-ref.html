@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#f4f4f4"><div id=g style="display:grid;grid-template-columns:repeat(4,400px);gap:2px"></div>
+<script type=module>
+import { TRACE_LETTERS, ROAD, DOT_R } from '/src/content/tracing.ts'
+const font = new URLSearchParams(location.search).get('font') ?? '1'
+const only = new URLSearchParams(location.search).get('l'); for (const l of TRACE_LETTERS.filter(x => !only || only.includes(x.fa))) {
+  const d = document.createElement('div')
+  const strokes = l.strokes.map((s, i) => `<path d="${s}" fill=none stroke="#fff" stroke-width=${ROAD} stroke-linecap=round stroke-linejoin=round style="filter:drop-shadow(0 2px 2px #0003)"/>`).join('')
+  const lines = l.strokes.map((s, i) => `<path d="${s}" fill=none stroke="${['#e33','#36c','#3a3'][i]}" stroke-width=3 marker-end="url(#ar)"/>`).join('')
+  const dots = l.dots.map(([x, y], i) => `<circle cx=${x} cy=${y} r=${DOT_R} fill=#fff stroke=#888 /><text x=${x} y=${y+5} font-size=14 text-anchor=middle>${i+1}</text>`).join('')
+  d.innerHTML = `<svg width=400 height=400 viewBox="-10 0 320 320" style="background:#fff"><defs><marker id=ar viewBox="0 0 10 10" refX=5 refY=5 markerWidth=5 markerHeight=5 orient=auto-start-reverse><path d="M0 0L10 5L0 10z" fill=#e33 /></marker></defs>
+  <line x1=-10 x2=320 y1=190 y2=190 stroke=#fcc />
+  ${font === '1' ? `<text x=150 y=200 text-anchor=middle font-size=430 font-family="Sakkal Majalla" fill="#0002">${l.fa}</text>` : ''}
+  ${strokes}${lines}${dots}<text x=0 y=310 font-size=24 font-family="Sakkal Majalla">${l.fa}</text></svg>`
+  g.append(d)
+}
+document.title = 'ready'
+</script></body></html>

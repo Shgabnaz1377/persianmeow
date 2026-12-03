@@ -190,6 +190,7 @@ describe('the fish shop', () => {
     expect(fishOf(P)).toBe(1000 - PRICES.freeze)
   })
   it('refills hearts, but not when they are full or in relaxed mode', () => {
+    P.settings.relaxed = false
     earnFish(1000)
     expect(blocked('hearts')).toBe('full')
     P.hearts = 1

@@ -151,10 +151,11 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {
-              // Pronunciation clips: cached as they are played, so words you have heard work offline.
+              // Pronunciation clips: cached as they are played, and a unit's clips are saved when it is opened
+              // (src/lib/offlineAudio.ts), so its lessons have sound offline. About 40 units' worth.
               urlPattern: ({ url }) => url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3'),
               handler: 'CacheFirst',
-              options: { cacheName: `${appId}-audio`, rangeRequests: true, expiration: { maxEntries: 2000, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
+              options: { cacheName: `${appId}-audio`, rangeRequests: true, expiration: { maxEntries: 8000, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
             },
           ],
         },

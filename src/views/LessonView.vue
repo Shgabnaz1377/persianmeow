@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { saveUnitAudio } from '@/lib/offlineAudio.ts'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Level } from '@/content/types.ts'
@@ -50,6 +51,8 @@ rollDay()
 /* ---------- What this session is ---------- */
 const q = route.query
 const unit = typeof q.u === 'string' ? unitById.get(q.u) : undefined
+// Website: save the unit's recordings for offline use (also when the lesson is opened straight from the path).
+if (unit) void saveUnitAudio(unit)
 const kind = (typeof q.k === 'string' ? q.k : '') as LessonKind
 const alpha = typeof q.alpha === 'string' ? Number(q.alpha) : NaN
 const testLevel = (typeof q.test === 'string' ? q.test : '') as Level
@@ -446,7 +449,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <button type="button" class="icon-btn" :aria-label="t('Quit')" @click="askQuit"><AppIcon name="x" /></button>
         <div class="progress" role="progressbar" :aria-label="t('{title} progress', { title })" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress"><i :style="{ width: progress + '%' }"></i></div>
         <span v-if="boostMs() > 0" class="stat boost" :title="t('Double XP is on')"><span aria-hidden="true">⚡</span>2×</span>
-        <span v-if="usesHearts" class="stat hearts" :title="t('Hearts left today')"><AppIcon name="heart" />{{ P.settings.relaxed ? '∞' : P.hearts }}</span>
+        <span v-if="usesHearts && !P.settings.relaxed" class="stat hearts" :title="t('Hearts left today')"><AppIcon name="heart" />{{ P.hearts }}</span>
         <span v-else class="chip lapis">{{ mode === 'test' ? t('Test') : t('Review') }}</span>
       </div>
     </header>

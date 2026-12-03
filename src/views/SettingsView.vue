@@ -89,6 +89,8 @@ function restore() {
         </template>
       </div>
       <p class="muted small">{{ t('Finglish is Persian written in English letters, like salâm for hello. Keep it on while you learn the alphabet. Switch to script only once you can read, so you stop leaning on it.') }}</p>
+      <label class="check"><input id="fadeTr" v-model="P.settings.fadeTr" type="checkbox" /> {{ t('Hide the Finglish of words I know well') }}</label>
+      <p class="muted small">{{ t('Words you have got right over several days lose their Finglish: tap it to see it again.') }}</p>
       <template v-if="APP.target === 'fa'">
         <p class="eyebrow">{{ t('Vowel marks') }}</p>
         <div class="seg" role="radiogroup" :aria-label="t('Vowel marks')">
@@ -116,6 +118,7 @@ function restore() {
       <p class="muted small">{{ isNative ? (APP.id === 'persianmeow' ? t('A check-in from Khorshid, your coach, once a day, skipped on days you have already practised.') : t('A nudge from Pishi once a day, skipped on days you have already practised.')) : t('Reminders work in the Android and iPhone app.') }}</p>
       <p v-if="reminderNote" class="small" role="status">{{ reminderNote }}</p>
       <label class="check"><input id="relaxed" v-model="P.settings.relaxed" type="checkbox" /> {{ t('Relaxed mode: no hearts, mistakes cost nothing') }}</label>
+      <p class="muted small">{{ t('On by default. Turn it off to play with five hearts a day.') }}</p>
       <label class="check"><input id="sfx" v-model="P.settings.sfx" type="checkbox" /> {{ t('Sound effects') }}</label>
       <label class="check"><input id="motivation" v-model="P.settings.motivation" type="checkbox" /> {{ t('Motivational messages') }}</label>
       <p class="muted small">{{ APP.id === 'persianmeow' ? t('Khorshid’s and Pishi’s pep lines, and the streak celebrations.') : t('Pishi’s pep lines and the streak celebrations.') }}</p>

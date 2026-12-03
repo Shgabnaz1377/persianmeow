@@ -73,6 +73,8 @@ function clipFor(text: string, voice?: VoiceId): string | null {
   return CLIPS.has(narrator) ? narrator : null
 }
 export const hasClip = (text: string, voice?: VoiceId) => clipFor(text, voice) !== null
+/** The URL of the clip that would play for this text, or null (used to save a unit's audio for offline). */
+export const clipUrlOf = (text: string, voice?: VoiceId) => { const k = clipFor(text, voice); return k ? clipUrl(k) : null }
 /** Can this exact text be read aloud? */
 export const canSpeak = (text: string, voice?: VoiceId) => !!text && (hasClip(text, voice) || !!faVoice.value)
 /** Can the app read Persian aloud at all (used to include listening exercises)? */

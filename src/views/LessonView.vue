@@ -7,6 +7,7 @@ import { LETTER_GROUPS } from '@/content/alphabet.ts'
 import { VOWELS_KEY } from '@/content/vowels.ts'
 import { vowelsLesson } from '@/lib/vowelsLesson.ts'
 import { provideFaLevel } from '@/lib/vowelMarks.ts'
+import { vocabLesson } from '@/lib/vocabLesson.ts'
 import {
   alphabetLesson, checkpointLesson, grade, hardLesson, hardened, levelTest, mistakesLesson, reviewLesson, unitLesson, withoutListening,
   withoutSpeaking, GOLD_MAX_MISTAKES, HARD_XP, TEST_PASS, type Answer, type Ex, type Grade, type Heard, type Shown,
@@ -61,6 +62,8 @@ const checkpoint = q.check === '1' && !!unit
 const mistakesRound = q.mistakes === '1'
 /** Started from the welcome screen: a pass offers the next level's test straight away. */
 const placement = q.place === '1'
+/** "More words": the level's vocabulary track (new words plus its due ones). */
+const vocabLevel = APP.id === 'persianmeow' ? (['A1', 'A2', 'B1', 'B2'] as Level[]).find((l) => l === q.vocab) : undefined
 const mode: Mode = q.review || checkpoint || mistakesRound ? 'review' : testLevel ? 'test' : 'lesson'
 
 let doneKey = ''
@@ -73,7 +76,10 @@ const opts = {
   box: (key: string) => P.cards[key]?.box,
 }
 
-if (mistakesRound) {
+if (vocabLevel) {
+  queue = vocabLesson(vocabLevel, P.cards, today(), opts)
+  title = `${vocabLevel} · ${t('More words')}`
+} else if (mistakesRound) {
   queue = mistakesLesson(mistakeKeys(P.mistakes), opts)
   title = t('Your mistakes')
 } else if (checkpoint && unit) {
@@ -104,7 +110,7 @@ if (mistakesRound) {
 }
 const usesHearts = mode === 'lesson'
 // Vowel marks follow the level being studied (A1 on, A2 single words, B1+ off).
-provideFaLevel(unit?.level ?? (testLevel || null))
+provideFaLevel(unit?.level ?? (testLevel || vocabLevel || null))
 // No tap-a-word meanings in hard mode and level tests.
 provide(HINTS_OFF, hard || mode === 'test')
 /** Exercises in this session; skipped ones ("can't listen now") are taken off. */
@@ -194,7 +200,8 @@ function check() {
     if (mode === 'review') bumpQuest('reviewed')
   }
   const itemKey = ('srs' in ex && ex.srs) || ('item' in ex && ex.item) || ''
-  if (itemKey && !g.ok) noteMistake(P.mistakes, itemKey)
+  // Vocabulary-track words are reviewed in their own rounds, not in "Your mistakes".
+  if (itemKey && !g.ok && !itemKey.startsWith('v:')) noteMistake(P.mistakes, itemKey)
   else if (itemKey && mistakesRound) clearMistake(P.mistakes, itemKey)
   if (g.ok) {
     correct.value++

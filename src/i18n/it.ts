@@ -1087,4 +1087,7 @@ export const IT: Record<string, string> = {
   "Every version is built from the same open code.": "Ogni versione è costruita dallo stesso codice aperto.",
   "See all files": "Vedi tutti i file",
   "Apps for Android, Windows, Mac and Linux": "App per Android, Windows, Mac e Linux",
+  "More words": "Altre parole",
+  "More {level} words": "Altre parole {level}",
+  "{n} to review": "{n} da ripassare",
 }

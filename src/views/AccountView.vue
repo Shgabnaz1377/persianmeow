@@ -15,6 +15,7 @@ import { LANGS, t } from '@/i18n/index.ts'
 import { P } from '@/lib/store.ts'
 import { friends, loadMyCode, setVisible } from '@/lib/friends.ts'
 import { rememberReturn } from '@/lib/returnTo.ts'
+import { classes, leaveClass, teacherName } from '@/lib/classes.ts'
 
 const route = useRoute()
 
@@ -25,6 +26,13 @@ async function onVisible(e: Event) {
   const el = e.target as HTMLInputElement
   visibleErr.value = (await setVisible(el.checked)) ?? ''
   el.checked = friends.visible
+}
+// Classes the learner is in as a student: leave one (with a confirmation).
+const leaving = ref('')
+const leaveErr = ref('')
+async function leave(id: string) {
+  leaveErr.value = (await leaveClass(id)) ?? ''
+  leaving.value = ''
 }
 const router = useRouter()
 /** Sent here by the guest limit: say why, and go back to the lesson after signing in. */
@@ -235,6 +243,25 @@ const statusText = computed(() => {
         </div>
       </section>
 
+      <!-- Classes: teach (saved accounts only), and the classes this learner is in. -->
+      <section v-if="!account.user.anon && classes.available !== false" class="card block classes">
+        <h2>{{ t('Classes') }}</h2>
+        <ul v-if="classes.mine.length" class="my-classes">
+          <li v-for="c in classes.mine" :key="c.class_id">
+            <span><b>{{ c.class_name }}</b> <span class="muted small">· {{ t('Teacher: {teacher}', { teacher: teacherName(c.teacher_name) }) }}</span></span>
+            <button v-if="leaving !== c.class_id" type="button" class="linkish small" @click="leaving = c.class_id">{{ t('Leave') }}</button>
+            <span v-else class="row">
+              <span class="small">{{ t('Leave {name}? Your teacher will no longer see your progress.', { name: c.class_name }) }}</span>
+              <button type="button" class="btn danger sm" @click="leave(c.class_id)">{{ t('Leave') }}</button>
+              <button type="button" class="btn ghost sm" @click="leaving = ''">{{ t('Stay') }}</button>
+            </span>
+          </li>
+        </ul>
+        <p v-else class="muted small">{{ t('Got a class link from your teacher? Open it to join.') }}</p>
+        <p v-if="leaveErr" class="err small" role="alert">{{ leaveErr }}</p>
+        <RouterLink class="btn ghost sm teach-btn" :to="{ name: 'teach' }"><AppIcon name="book" />{{ t('I teach: create a class') }}</RouterLink>
+      </section>
+
       <!-- A name-only guest: save the progress with Google / an email, for a bonus. -->
       <section v-if="account.user.anon" class="card block save">
         <h2>{{ t('Save your progress') }}</h2>
@@ -388,6 +415,9 @@ h1 { font-size: 1.7rem; font-weight: 800 }
 .more summary { cursor: pointer; font-weight: 700 }
 .linkish { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; align-self: flex-start }
 .err { color: var(--bad) }
+.my-classes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px }
+.my-classes li { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; overflow-wrap: anywhere }
+.teach-btn { align-self: flex-start }
 .check { display: inline-flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; cursor: pointer }
 .check input { accent-color: var(--accent); width: 17px; height: 17px; flex: none; margin-top: 2px }
 </style>

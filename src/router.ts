@@ -17,6 +17,9 @@ export const router = createRouter({
     { path: '/progress', name: 'progress', component: () => import('./views/ProgressView.vue') },
     { path: '/league', name: 'league', component: () => import('./views/LeagueView.vue') },
     { path: '/friend/:code', name: 'friend', component: () => import('./views/FriendView.vue'), props: true },
+    { path: '/join/:code', name: 'join', component: () => import('./views/JoinView.vue'), props: true },
+    { path: '/teach', name: 'teach', component: () => import('./views/TeachView.vue') },
+    { path: '/class/:id', name: 'class', component: () => import('./views/ClassView.vue'), props: true },
     { path: '/account', name: 'account', component: () => import('./views/AccountView.vue') },
     { path: '/review', name: 'review', component: () => import('./views/ReviewView.vue') },
     { path: '/admin', name: 'admin', component: () => import('./views/AdminView.vue') },
@@ -42,12 +45,12 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-// Guests get one free lesson, then sign up to go on; the owner page needs a signed-in account.
+// Guests get one free lesson, then sign up to go on; the owner page and a class page need a signed-in account.
 router.beforeEach(async (to) => {
-  if (to.name !== 'lesson' && to.name !== 'admin' && to.name !== 'review') return true
+  if (to.name !== 'lesson' && to.name !== 'admin' && to.name !== 'review' && to.name !== 'class') return true
   await accountReady()
   if (to.name === 'lesson' && needsAccount()) return { name: 'account', query: { gate: '1', next: to.fullPath } }
-  if ((to.name === 'admin' || to.name === 'review') && account.enabled && !account.user) return { name: 'account', query: { next: to.fullPath } }
+  if ((to.name === 'admin' || to.name === 'review' || to.name === 'class') && account.enabled && !account.user) return { name: 'account', query: { next: to.fullPath } }
   return true
 })
 

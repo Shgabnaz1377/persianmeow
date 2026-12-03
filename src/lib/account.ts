@@ -366,6 +366,11 @@ export async function exportMyData(): Promise<{ data?: object; error?: string }>
   if (err) return { error: friendly(err.message) }
   // The people you follow (only there once the friends SQL has run; otherwise left out).
   const follows = await sb.from('follows').select('followee, created_at').eq('follower', u.id)
+  // Classes you are in and classes you teach (only there once the classes SQL has run).
+  const [inClasses, teaching] = await Promise.all([
+    sb.from('class_members').select('class_id, joined_at').eq('user_id', u.id),
+    sb.from('classes').select('id, name, code, app, archived, created_at').eq('teacher', u.id),
+  ])
   return {
     data: {
       exported: new Date().toISOString(),
@@ -378,6 +383,8 @@ export async function exportMyData(): Promise<{ data?: object; error?: string }>
       progress: progress.data,
       pronunciation_reports: feedback.data,
       following: follows.error ? null : follows.data,
+      classes_joined: inClasses.error ? null : inClasses.data,
+      classes_taught: teaching.error ? null : teaching.data,
       this_device: JSON.parse(JSON.stringify(P)),
     },
   }

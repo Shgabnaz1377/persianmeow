@@ -23,6 +23,7 @@ import MeowCat from '@/components/MeowCat.vue'
 import FaText from '@/components/FaText.vue'
 import VocabBar from '@/components/VocabBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
+import HomeworkCard from '@/components/HomeworkCard.vue'
 
 const router = useRouter()
 const next = computed(() => nextLesson())
@@ -270,6 +271,8 @@ function testA1() {
         <RouterLink :to="{ name: 'quick', query: { mode: 'guess' } }">{{ t('3-second challenge') }}</RouterLink></span>
       <button type="button" class="icon-btn" :aria-label="t('Hide this')" @click="dismissInstagram"><AppIcon name="x" /></button>
     </section>
+
+    <HomeworkCard />
 
     <nav ref="switcher" class="switch" :aria-label="t('Levels')">
       <button

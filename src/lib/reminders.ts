@@ -44,7 +44,7 @@ watch(reminder, () => {
  * The rotating lines: [title, body]. The day number picks one, so a reschedule keeps the same line for a day.
  * In PersianMeow the reminder comes from Khorshid, the cast's coach; Bego Ciao keeps Pishi.
  */
-const lines = (): [string, string][] => APP.id === 'persianmeow' ? [
+export const reminderLines = (): [string, string][] => APP.id === 'persianmeow' ? [
   [t('Khorshid: time for Persian'), t('I watch your progress every single day. Five minutes today?')],
   [t('Khorshid: your daily check-in'), t('A few words today, and they stay with you tomorrow.')],
   [t('Khorshid: ready?'), t('Your review words are waiting. One short lesson, and you are done.')],
@@ -58,12 +58,16 @@ const lines = (): [string, string][] => APP.id === 'persianmeow' ? [
   [t('Ready for some words?'), t('Your review words are waiting. Pishi already warmed them up.')],
 ]
 
+/** The line for a reminder that can still save an n-day streak (n may be the '{n}' placeholder, for web reminders). */
+export const streakLine = (n: number | string): [string, string] =>
+  [t('Keep your {n}-day streak', { n }), APP.id === 'persianmeow' ? t('Khorshid is watching: one short lesson keeps it going.') : t('Pishi is waiting: one short lesson keeps it going.')]
+
 /** The notifications to schedule from now on. Only the first mentions the streak: it is the one that can still save it. */
 export function reminderNotifications(now = new Date()) {
-  const all = lines()
+  const all = reminderLines()
   return reminderDates(now, reminder.time, streakActiveToday(), DAYS).map((at, i) => {
     const [title, body] = i === 0 && P.streak > 0
-      ? [t('Keep your {n}-day streak', { n: P.streak }), APP.id === 'persianmeow' ? t('Khorshid is watching: one short lesson keeps it going.') : t('Pishi is waiting: one short lesson keeps it going.')]
+      ? streakLine(P.streak)
       : all[dayNumber(at) % all.length]
     return { id: IDS[i], title, body, schedule: { at, allowWhileIdle: true }, isExactNotification: false }
   })

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -110,6 +111,8 @@ export default defineConfig(({ mode }) => {
             fileName: 'sitemap.xml',
             source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${app.url}</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>${appId === 'persianmeow' ? `<url><loc>${app.url}learn-persian/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>` : ''}</urlset>\n`,
           })
+          // Web reminders: the push and notification-click handlers, loaded into the service worker (importScripts below).
+          this.emitFile({ type: 'asset', fileName: 'push-sw.js', source: readFileSync(new URL('./src/sw/push.js', import.meta.url), 'utf8') })
         },
       },
       VitePWA({
@@ -149,6 +152,8 @@ export default defineConfig(({ mode }) => {
           // Bego Ciao lives in a subfolder of PersianMeow's site; PersianMeow's worker must leave it alone.
           navigateFallbackDenylist: appId === 'persianmeow' ? [/\/begociao(\/|$)/, /\/learn-persian(\/|$)/] : [],
           cleanupOutdatedCaches: true,
+          // Daily web reminders (src/sw/push.js): adds push handlers only; the caching above is unchanged.
+          importScripts: ['push-sw.js'],
           runtimeCaching: [
             {
               // Pronunciation clips: cached as they are played, so words you have heard work offline.

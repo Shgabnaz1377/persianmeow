@@ -1,0 +1,47 @@
+name: Web reminders
+
+# Sends the daily reminder to website and iPhone home-screen learners (scripts/send-reminders.mjs).
+# Does nothing, and stays green, until the owner has set it up: repo variables SUPABASE_URL, VAPID_PUBLIC_KEY,
+# VAPID_SUBJECT and secrets SUPABASE_SERVICE_ROLE_KEY, VAPID_PRIVATE_KEY (see the PR that added this file).
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+    steps:
+      - name: Set up yet?
+        id: ready
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && [ -n "$VAPID_PUBLIC_KEY" ] && [ -n "$VAPID_PRIVATE_KEY" ] && [ -n "$VAPID_SUBJECT" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Web reminders are not set up yet (variables or secrets missing). Skipping."
+          fi
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/checkout@v4
+      - if: steps.ready.outputs.ok == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: steps.ready.outputs.ok == 'true'
+        run: node scripts/send-reminders.mjs

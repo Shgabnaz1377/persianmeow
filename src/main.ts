@@ -4,6 +4,7 @@ import App from './App.vue'
 import { router } from './router.ts'
 import { isDesktopApp, isNative, platform } from './lib/platform.ts'
 import { syncReminder } from './lib/reminders.ts'
+import { startWebReminders } from './lib/webPush.ts'
 import { pushWidget, startWidgetSync } from './lib/widget.ts'
 // Fonts are served from this site, not Google Fonts, so no visitor data goes to Google (GDPR).
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
@@ -37,3 +38,5 @@ if (isNative) {
   // Web (not the desktop app, which already has every file on disk): cache the whole app so every lesson works offline, and update quietly in the background.
   void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
 }
+// Daily reminder on the website and the iPhone home-screen app (Web Push): keep this browser's subscription current.
+if (!isNative && !isDesktopApp) startWebReminders()

@@ -319,9 +319,14 @@ export async function setName(name: string): Promise<string | null> {
   return null
 }
 
+/** Work that must run while still signed in, just before signing out (e.g. forgetting this device's web reminder). */
+const signOutHooks: (() => Promise<void>)[] = []
+export const beforeSignOut = (fn: () => Promise<void>) => { signOutHooks.push(fn) }
+
 export async function signOut() {
   if (!sb) return
   if (account.user) await push()
+  await Promise.all(signOutHooks.map((fn) => fn().catch(() => {})))
   await sb.auth.signOut()
   writeOwner(null)
   // The next person on this device starts clean; this learner's progress is safe in the cloud.
@@ -362,6 +367,8 @@ export async function exportMyData(): Promise<{ data?: object; error?: string }>
     sb.from('progress').select('data, updated_at').eq('user_id', u.id).maybeSingle(),
     sb.from('pron_feedback').select('kind, clip_key, fa, tr, verdict, suggested_tr, comment, status, created_at').eq('user_id', u.id),
   ])
+  // Devices with the daily web reminder on (only there once the web reminders SQL has run; otherwise left out).
+  const reminders = await sb.from('push_subs').select('time, tz, lang, app, last_practice_day, last_sent_day, created_at, updated_at').eq('user_id', u.id)
   const err = profile.error ?? progress.error ?? feedback.error
   if (err) return { error: friendly(err.message) }
   // The people you follow (only there once the friends SQL has run; otherwise left out).
@@ -378,6 +385,7 @@ export async function exportMyData(): Promise<{ data?: object; error?: string }>
       progress: progress.data,
       pronunciation_reports: feedback.data,
       following: follows.error ? null : follows.data,
+      web_reminders: reminders.error ? null : reminders.data,
       this_device: JSON.parse(JSON.stringify(P)),
     },
   }

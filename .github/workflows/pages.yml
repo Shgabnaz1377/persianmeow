@@ -23,6 +23,8 @@ jobs:
       VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       # Sign-in buttons shown (repo variable AUTH_PROVIDERS, e.g. "google"); each must be switched on in Supabase.
       VITE_AUTH_PROVIDERS: ${{ vars.AUTH_PROVIDERS }}
+      # Public VAPID key for daily web reminders (repo variable VAPID_PUBLIC_KEY; the private key is a secret used only by reminders.yml).
+      VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

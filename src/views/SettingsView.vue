@@ -3,13 +3,15 @@ import { computed, ref } from 'vue'
 import { P, exportProgress, importProgress, paused, resetProgress, setPaused, type Pause } from '@/lib/store.ts'
 import { canRecognize } from '@/lib/recognize.ts'
 import { clipCount, faVoice } from '@/lib/speech.ts'
-import { account } from '@/lib/account.ts'
+import { GUEST_SIGNIN, account } from '@/lib/account.ts'
 import { LANGS, t } from '@/i18n/index.ts'
 import InstallCard from '@/components/InstallCard.vue'
 import FoldSection from '@/components/FoldSection.vue'
 import { APP } from '@/app.ts'
 import { isNative } from '@/lib/platform.ts'
 import { reminder, reminderNote, setReminder } from '@/lib/reminders.ts'
+import { setWebReminder, webReminder, webReminderBusy } from '@/lib/webPush.ts'
+import { isIOS } from '@/lib/install.ts'
 import { parseTime } from '@/lib/reminderTime.ts'
 import { reasonOptions } from '@/lib/welcome.ts'
 
@@ -53,9 +55,33 @@ async function copyBackup() {
 }
 async function toggleReminder(e: Event) {
   const box = e.target as HTMLInputElement
-  await setReminder(box.checked)
+  if (isNative) await setReminder(box.checked)
+  else await setWebReminder(box.checked)
   box.checked = reminder.on // permission refused: show it off again
 }
+/** The switch works in the phone apps, and on the web once push is possible here (or to turn an old one off). */
+const canRemind = computed(() => isNative || (!webReminderBusy.value && (webReminder.value === 'ready' || reminder.on)))
+/** One line under the switch: what it does here, or why it cannot. */
+const reminderHint = computed(() => {
+  const app = APP.fullName
+  switch (webReminder.value) {
+    case 'native':
+    case 'ready':
+      return APP.id === 'persianmeow' ? t('A check-in from Khorshid, your coach, once a day, skipped on days you have already practised.') : t('A nudge from Pishi once a day, skipped on days you have already practised.')
+    case 'ios-install':
+      return t('On iPhone and iPad, reminders need iOS 16.4 or later and {app} on your Home Screen: in Safari tap Share, then Add to Home Screen, open it from there and turn the reminder on.', { app })
+    case 'unsupported':
+      return t('This browser cannot show reminders. Try Chrome, Edge, Firefox or Safari, or the Android and iPhone app.')
+    case 'denied':
+      return t('Notifications are blocked for this site. Allow them in your browser settings, then try again.')
+    case 'desktop':
+      return t('Reminders work on the website and in the Android and iPhone app.')
+    case 'signin':
+      return ''
+    default:
+      return t('Reminders work in the Android and iPhone app.')
+  }
+})
 function setReminderTime(e: Event) {
   const input = e.target as HTMLInputElement
   if (parseTime(input.value)) reminder.time = input.value
@@ -110,10 +136,14 @@ function restore() {
         </template>
       </div>
       <div class="reminder">
-        <label class="check"><input id="reminder" type="checkbox" :checked="reminder.on" :disabled="!isNative" @change="toggleReminder" /> {{ t('Daily reminder') }}</label>
-        <input id="reminder-time" type="time" :value="reminder.time" :aria-label="t('Reminder time')" :disabled="!isNative || !reminder.on" @change="setReminderTime" />
+        <label class="check"><input id="reminder" type="checkbox" :checked="reminder.on" :disabled="!canRemind" @change="toggleReminder" /> {{ t('Daily reminder') }}</label>
+        <input id="reminder-time" type="time" :value="reminder.time" :aria-label="t('Reminder time')" :disabled="!canRemind || !reminder.on" @change="setReminderTime" />
       </div>
-      <p class="muted small">{{ isNative ? (APP.id === 'persianmeow' ? t('A check-in from Khorshid, your coach, once a day, skipped on days you have already practised.') : t('A nudge from Pishi once a day, skipped on days you have already practised.')) : t('Reminders work in the Android and iPhone app.') }}</p>
+      <p v-if="reminderHint" class="muted small">{{ reminderHint }}</p>
+      <p v-if="webReminder === 'signin'" class="muted small">
+        <RouterLink to="/account">{{ t('Sign in') }}</RouterLink> {{ GUEST_SIGNIN ? t('to get a daily reminder on this device. Just a name is enough.') : t('to get a daily reminder on this device.') }}
+      </p>
+      <p v-if="(webReminder === 'ready' || webReminder === 'signin') && !isIOS" class="muted small">{{ t('On iPhone and iPad, reminders work when {app} is opened from the Home Screen (iOS 16.4 or later).', { app: APP.fullName }) }}</p>
       <p v-if="reminderNote" class="small" role="status">{{ reminderNote }}</p>
       <label class="check"><input id="relaxed" v-model="P.settings.relaxed" type="checkbox" /> {{ t('Relaxed mode: no hearts, mistakes cost nothing') }}</label>
       <label class="check"><input id="sfx" v-model="P.settings.sfx" type="checkbox" /> {{ t('Sound effects') }}</label>

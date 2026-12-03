@@ -7,7 +7,7 @@ export type LegalDoc = 'privacy' | 'terms'
 interface Section { h: string; p: string[] }
 interface Text { title: string; updated: string; intro: string; sections: Section[] }
 
-export const LEGAL_UPDATED = '2026-12-01'
+export const LEGAL_UPDATED = '2026-12-03'
 export const CONTACT_EMAIL = 'ghaffarishabnaz@gmail.com'
 const OWNER = 'Shabnaz Ghaffari'
 
@@ -28,6 +28,7 @@ const en = (app: string): Record<LegalDoc, Text> => ({
         'You can also start with just a name: we then store only that name, a random account number and when you joined, and your progress is saved under it on this device. If you sign out or clear the app before adding an email, that progress cannot be recovered.',
         'If you continue with Google, Apple or Facebook, that company tells us your name and email address (Apple can hide your email behind a relay address) and confirms it is you; we never see your password there, and we do not receive your contacts, posts or anything else.',
         'Your progress is copied to your account so it follows you to other devices.',
+        'If you turn on the daily reminder on the website (or in the iPhone Home Screen app), we store, for that browser: the address your browser gave us for notifications, your reminder time and time zone, your language, the last day you practised, your streak and the day we last reminded you, so we can send one reminder a day and skip days you have practised. Turning the reminder off, signing out or deleting your account erases it.',
         'If you press "sounds wrong?" on a word, we store your note, the word and when you sent it, so a native speaker can fix it.',
         'The weekly league is off unless you join it. If you join, we store the nickname you choose and the XP you earn each week, and other league members see your nickname and weekly XP on the board (never your name or email). To group learners into boards we also store your league tier (Bronze to Lapis), which board you are on this week and your place at the end of last week. When you leave the league (League → Leave the league), your nickname and weekly XP are erased and no longer shown to anyone.',
         'Friends: your account has a random friend code. Anyone you give your code or invite link to can follow you; nobody can find you by your name or email. When you follow someone, we store that you follow them; they are not told. The people who follow you see only your league nickname, your weekly XP and your streak on their friends board, and only while you are in the league. You can hide yourself from all friends (Account → Show me on my friends’ boards), make a new code so old links stop working (League → Friends → New code), and unfollow anyone from your friends board. Deleting your account deletes your code and every follow, yours and other people’s.',
@@ -36,6 +37,7 @@ const en = (app: string): Record<LegalDoc, Text> => ({
       { h: 'Who else handles it', p: [
         'Supabase (servers in the European Union) stores accounts and synced progress for us.',
         'Google, Apple and Facebook (Meta) handle the sign-in only when you choose them, under their own privacy policies.',
+        'Web reminders are sent from GitHub Actions and delivered by your browser’s push service (Google for Chrome and Edge on Android, Apple for Safari, Mozilla for Firefox, Microsoft for Edge on Windows); they see only that a notification goes to your browser.',
         'GitHub Pages serves the app; like any web server it sees your IP address when you open the app. Fonts, pictures and recordings come from the app itself, not from Google or other sites.',
         'Tips are paid on Ko-fi, under Ko-fi’s own privacy policy; we see only the name and message you choose to leave there.',
         'Nobody else receives your data, and none of it is sold.',
@@ -103,6 +105,7 @@ const it = (app: string): Record<LegalDoc, Text> => ({
         "Puoi anche iniziare solo con un nome: allora conserviamo solo quel nome, un numero di account casuale e la data di inizio, e i progressi restano legati a quell'account su questo dispositivo. Se esci o cancelli l'app prima di aggiungere un'email, quei progressi non si possono recuperare.",
         "Se continui con Google, Apple o Facebook, quella società ci comunica nome e indirizzo email (Apple può nascondere l'email dietro un indirizzo di inoltro) e conferma che sei tu; non vediamo mai la tua password lì e non riceviamo contatti, post o altro.",
         'I progressi vengono copiati nel tuo account, così ti seguono su altri dispositivi.',
+        "Se attivi il promemoria giornaliero sul sito (o nell'app aggiunta alla schermata Home dell'iPhone), per quel browser conserviamo: l'indirizzo che il browser ci dà per le notifiche, l'ora e il fuso orario del promemoria, la lingua, l'ultimo giorno in cui hai fatto pratica, la tua serie e il giorno dell'ultimo promemoria, così mandiamo un solo promemoria al giorno e saltiamo i giorni in cui hai già studiato. Spegnendo il promemoria, uscendo dall'account o eliminandolo, questi dati vengono cancellati.",
         'Se premi "suona male?" su una parola, conserviamo la tua nota, la parola e la data, così un madrelingua può correggerla.',
         "La classifica settimanale è spenta finché non ti unisci. Se ti unisci, conserviamo il soprannome che scegli e i punti XP che guadagni ogni settimana, e gli altri partecipanti vedono in classifica il tuo soprannome e i tuoi XP della settimana (mai nome o email). Per dividere gli studenti in gironi conserviamo anche la tua lega (da Bronzo a Lapislazzuli), il girone di questa settimana e il posto in cui hai chiuso la settimana scorsa. Quando esci dalla classifica (Classifica → Esci dalla classifica), soprannome e XP settimanali vengono cancellati e nessuno li vede più.",
         "Amici: il tuo account ha un codice amico casuale. Chi riceve da te il codice o il link di invito può seguirti; nessuno può trovarti per nome o email. Quando segui qualcuno, conserviamo che lo segui; a lui non viene detto. Chi ti segue vede nella sua classifica amici solo il tuo soprannome, i tuoi XP della settimana e la tua serie, e solo finché sei in classifica. Puoi nasconderti a tutti gli amici (Account → Mostrami nelle classifiche dei miei amici), creare un nuovo codice così i vecchi link smettono di funzionare (Classifica → Amici → Nuovo codice) e smettere di seguire chiunque dalla tua classifica amici. Eliminando l'account si cancellano il codice e tutti i follow, tuoi e degli altri verso di te.",
@@ -111,6 +114,7 @@ const it = (app: string): Record<LegalDoc, Text> => ({
       { h: 'Chi altro li tratta', p: [
         "Supabase (server nell'Unione europea) conserva per noi account e progressi.",
         "Google, Apple e Facebook (Meta) gestiscono l'accesso solo quando li scegli tu, secondo le loro informative.",
+        "I promemoria sul web partono da GitHub Actions e li consegna il servizio di notifiche del tuo browser (Google per Chrome ed Edge su Android, Apple per Safari, Mozilla per Firefox, Microsoft per Edge su Windows); vedono solo che una notifica arriva al tuo browser.",
         "GitHub Pages serve l'app; come ogni server web vede il tuo indirizzo IP quando apri l'app. Caratteri, immagini e registrazioni arrivano dall'app stessa, non da Google o da altri siti.",
         'Le mance si pagano su Ko-fi, secondo la sua informativa; noi vediamo solo il nome e il messaggio che scegli di lasciare.',
         'Nessun altro riceve i tuoi dati e non vengono venduti.',

@@ -4,6 +4,7 @@ import { cleanCount, cleanReason } from './motivation.ts'
 import { cleanMistakes, mergeMistakes } from './mistakes.ts'
 import { cleanAboutMe, mergeAboutMe } from './aboutMe.ts'
 import { cleanCanSelf, mergeCanSelf } from './canDo.ts'
+import { cleanExamTried, cleanPassedExam, mergeExamTried, mergePassedExam } from './exam.ts'
 
 /**
  * Today's quest counters from two copies: on the same day each counter keeps the higher figure and
@@ -63,6 +64,8 @@ function newerCard(a: Card | undefined, b: Card | undefined): Card | undefined {
  * merged by mergeMistakes (per item, the later "missed" or "put right" wins).
  * "Talk about yourself" choices come from the copy changed last (mergeAboutMe); the learner's own can-do
  * ticks are merged per statement, the later change winning (mergeCanSelf).
+ * Passed end-of-level exams keep the better pass per level, and the last exam try the later time (so the
+ * wait before a retake holds on every device).
  * The "can't listen / speak now" pauses are settings, so they stay per device.
  * Settings and today's hearts stay as they are on this device, except the language: a device still
  * on the starting language takes the one saved with the account, so the learner's language follows
@@ -106,6 +109,8 @@ export function mergeProgress(local: Progress, remote: Progress, startLang?: Pro
     days,
     done: { ...remote.done, ...local.done },
     passed: { ...remote.passed, ...local.passed },
+    passedExam: mergePassedExam(local.passedExam, remote.passedExam),
+    examTried: mergeExamTried(local.examTried, remote.examTried),
     cards,
   }
 }
@@ -120,6 +125,7 @@ export function sameLearning(a: Progress, b: Progress): boolean {
     cleanCount(p.fishGot), cleanCount(p.fishSpent), cleanCount(p.boostUntil), cleanCount(p.lostStreak), cleanCount(p.lostDay),
     sorted(cleanMonthQuests(p.monthQuests)), cleanReason(p.settings?.reason),
     cleanAboutMe(p.me), sorted(cleanCanSelf(p.canSelf)),
+    sorted(cleanPassedExam(p.passedExam)), sorted(cleanExamTried(p.examTried)),
   ])
   return pick(a) === pick(b)
 }

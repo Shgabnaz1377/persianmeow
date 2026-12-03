@@ -37,8 +37,8 @@ export function cardLines(d: CardData) {
 
 const SIZE = 600
 
-/** Draw the card (600×600 PNG) in the app's own colours and fonts. Null where there is no canvas. */
-export async function drawCard(d: CardData, doc: Document = document): Promise<Blob | null> {
+/** A 600×600 canvas with the app's colours and fonts, once its fonts are loaded; null where there is no canvas. */
+async function prepare(doc: Document) {
   const canvas = doc.createElement('canvas')
   canvas.width = SIZE
   canvas.height = SIZE
@@ -47,8 +47,16 @@ export async function drawCard(d: CardData, doc: Document = document): Promise<B
   try { await doc.fonts?.ready } catch { /* draw with what is there */ }
   const css = getComputedStyle(doc.documentElement)
   const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
-  const c = { bg: v('--bg', '#eef3f6'), surface: v('--surface', '#ffffff'), ink: v('--ink', '#13213a'), muted: v('--muted', '#55667e'), accent: v('--accent', '#0a7b7a'), accentInk: v('--accent-ink', '#ffffff') }
+  const c = { bg: v('--bg', '#eef3f6'), surface: v('--surface', '#ffffff'), ink: v('--ink', '#13213a'), muted: v('--muted', '#55667e'), accent: v('--accent', '#0a7b7a'), accentInk: v('--accent-ink', '#ffffff'), saffron: v('--saffron', '#c98a12') }
   const f = { display: v('--f-display', 'sans-serif'), body: v('--f-body', 'sans-serif'), fa: v('--f-fa', 'sans-serif') }
+  return { canvas, ctx, c, f }
+}
+
+/** Draw the card (600×600 PNG) in the app's own colours and fonts. Null where there is no canvas. */
+export async function drawCard(d: CardData, doc: Document = document): Promise<Blob | null> {
+  const kit = await prepare(doc)
+  if (!kit) return null
+  const { canvas, ctx, c, f } = kit
   const L = cardLines(d)
   const target = APP.target === 'fa' ? f.fa : f.body
 
@@ -100,6 +108,105 @@ export async function drawCard(d: CardData, doc: Document = document): Promise<B
   ctx.fillText(L.footer, SIZE / 2, 562)
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'))
+}
+
+/** What an exam certificate says: the app, the level passed, the score, the date and (if known) the learner's name. */
+export interface CertData {
+  app: string
+  level: string
+  /** The level's name ("Elementary"). */
+  levelName: string
+  score: number
+  /** Already written out for the reader ("3 Dec 2026"). */
+  date: string
+  name?: string
+}
+
+/** The certificate in one line: "PersianMeow · A2 passed · 84% · 3 Dec 2026". */
+export const certLine = (d: CertData) => [d.app, t('{level} passed', { level: d.level }), `${d.score}%`, d.date].join(' · ')
+
+/** The text on the certificate picture, top to bottom. */
+export function certLines(d: CertData) {
+  return {
+    title: d.app,
+    kicker: t('Certificate'),
+    name: d.name?.trim() || '',
+    level: d.level,
+    passed: t('{level} passed', { level: d.level }),
+    levelName: d.levelName,
+    score: t('Score: {pct}%', { pct: d.score }),
+    date: d.date,
+    footer: APP.webUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+  }
+}
+
+/** Draw an exam certificate (600×600 PNG). Null where there is no canvas. */
+export async function drawCertificate(d: CertData, doc: Document = document): Promise<Blob | null> {
+  const kit = await prepare(doc)
+  if (!kit) return null
+  const { canvas, ctx, c, f } = kit
+  const L = certLines(d)
+  ctx.fillStyle = c.bg
+  ctx.fillRect(0, 0, SIZE, SIZE)
+  ctx.fillStyle = c.accent
+  ctx.fillRect(0, 0, SIZE, 110)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.direction = APP.uiDir
+  ctx.fillStyle = c.accentInk
+  ctx.font = `800 48px ${f.display}`
+  ctx.fillText(L.title, SIZE / 2, 58)
+
+  ctx.fillStyle = c.surface
+  roundRect(ctx, 40, 140, 520, 360, 26)
+  ctx.strokeStyle = c.saffron
+  ctx.lineWidth = 4
+  ctx.stroke()
+  ctx.fillStyle = c.muted
+  ctx.font = `700 22px ${f.body}`
+  ctx.fillText(L.kicker.toUpperCase(), SIZE / 2, 180)
+  let y = 222
+  if (L.name) {
+    ctx.fillStyle = c.ink
+    ctx.font = `700 ${fit(ctx, L.name, 34, 460, (px) => `700 ${px}px ${f.body}`)}px ${f.body}`
+    ctx.fillText(L.name, SIZE / 2, y, 460)
+    y += 52
+  }
+  ctx.fillStyle = c.accent
+  ctx.font = `800 96px ${f.display}`
+  ctx.fillText(L.level, SIZE / 2, y + 50)
+  ctx.fillStyle = c.ink
+  ctx.font = `800 34px ${f.display}`
+  ctx.fillText(L.passed, SIZE / 2, y + 128, 460)
+  ctx.fillStyle = c.muted
+  ctx.font = `600 22px ${f.body}`
+  ctx.fillText(L.levelName, SIZE / 2, y + 166, 460)
+  ctx.fillStyle = c.saffron
+  ctx.font = `800 30px ${f.display}`
+  ctx.fillText(`${L.score} · ${L.date}`, SIZE / 2, 470, 480)
+
+  ctx.direction = 'ltr'
+  ctx.fillStyle = c.muted
+  ctx.font = `600 20px ${f.body}`
+  ctx.fillText(L.footer, SIZE / 2, 556)
+  return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'))
+}
+
+/** Save a picture to the device (a download). False where it cannot be done. */
+export function savePicture(blob: Blob, name: string, doc: Document = document): boolean {
+  try {
+    const url = URL.createObjectURL(blob)
+    const a = doc.createElement('a')
+    a.href = url
+    a.download = name
+    doc.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 10000)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** The biggest font size (down to half) at which the text fits the width. */

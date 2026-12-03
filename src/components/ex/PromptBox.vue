@@ -10,7 +10,7 @@ defineProps<{ prompt: Prompt }>()
 
 <template>
   <div v-if="prompt.passage" class="passage-wrap">
-    <PassageText :paragraphs="prompt.passage" compact />
+    <PassageText :paragraphs="prompt.passage" compact :no-tr="prompt.hideTr" :no-en="prompt.noHints" />
   </div>
   <!-- A cast member says the sentence: their bust and a speech bubble. -->
   <div v-else-if="prompt.speaker && (prompt.audio || prompt.fa)" class="prompt cast">

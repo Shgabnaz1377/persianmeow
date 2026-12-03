@@ -17,6 +17,7 @@ export type { Reason } from './motivation.ts'
 import { cleanMistakes, type Mistakes } from './mistakes.ts'
 import { cleanAboutMe, freshAboutMe, type AboutMe } from './aboutMe.ts'
 import { cleanCanSelf, type CanSelf } from './canDo.ts'
+import { cleanExamTried, cleanPassedExam, examOpen, retakeAt, type ExamPass } from './exam.ts'
 
 export interface Settings {
   mode: ScriptMode
@@ -55,6 +56,10 @@ export interface Progress {
   done: Record<string, true>
   /** Level tests passed. */
   passed: Partial<Record<Level, true>>
+  /** End-of-level exams passed: the best score and when (lib/exam.ts). Older saves get {}. */
+  passedExam: Partial<Record<Level, ExamPass>>
+  /** When each level's exam was last started (ms), for the wait before a retake. Older saves get {}. */
+  examTried: Partial<Record<Level, number>>
   cards: Record<string, Card>
   /** "Did you know?" facts already read (each earns a heart once). Older saves lack it and get {}. */
   facts: Record<string, true>
@@ -125,7 +130,7 @@ const STORE_KEY = `${APP.storage}:v1`
 export function freshProgress(): Progress {
   return {
     v: 1, xp: 0, streak: 0, bestStreak: 0, lastDay: 0, hearts: MAX_HEARTS, heartsDay: 0,
-    days: {}, done: {}, passed: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(), saveBonus: false,
+    days: {}, done: {}, passed: {}, passedExam: {}, examTried: {}, cards: {}, facts: {}, idioms: {}, freezes: 0, frozeOn: 0, quest: freshQuest(), saveBonus: false,
     fishGot: 0, fishSpent: 0, boostUntil: 0, lostStreak: 0, lostDay: 0, monthQuests: {},
     gold: {}, mistakes: {}, me: freshAboutMe(), canSelf: {},
     settings: {
@@ -179,6 +184,8 @@ export function parseProgress(raw: string | null): Progress {
     p.mistakes = cleanMistakes(p.mistakes)
     p.me = cleanAboutMe(p.me)
     p.canSelf = cleanCanSelf(p.canSelf)
+    p.passedExam = cleanPassedExam(p.passedExam)
+    p.examTried = cleanExamTried(p.examTried)
     p.settings.noListenUntil = until(p.settings.noListenUntil)
     p.settings.noSpeakUntil = until(p.settings.noSpeakUntil)
     return p
@@ -407,6 +414,21 @@ export function nextLesson(): { unit: Unit; key: string; name: string } | null {
     }
   }
   return null
+}
+
+/* ---------- End-of-level exams ---------- */
+
+/** Where a level's exam stands: locked (too few units done), cooling down after a try, open, and passed or not. */
+export function examState(level: Level, now = Date.now()) {
+  const units = LEVELS.find((l) => l.level === level)?.units ?? []
+  const done = units.filter(unitDone).length
+  return {
+    open: examOpen(done, units.length),
+    done,
+    total: units.length,
+    retakeAt: retakeAt(P.examTried[level], now),
+    passed: P.passedExam[level],
+  }
 }
 
 export const alphabetDone = () => LETTER_GROUPS.every((_, i) => P.done[`alphabet/${i}`])

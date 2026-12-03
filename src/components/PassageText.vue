@@ -6,9 +6,12 @@ import { P } from '@/lib/store.ts'
 import { APP } from '@/app.ts'
 import { t } from '@/i18n/index.ts'
 
-/** A Persian reading passage. Finglish shows by default (unless the learner chose script only); English opens per paragraph. */
-const props = withDefaults(defineProps<{ paragraphs: Phrase[]; compact?: boolean }>(), { compact: false })
-const openTr = ref<Record<number, boolean>>(Object.fromEntries(props.paragraphs.map((_, i) => [i, P.settings.mode !== 'script'])))
+/**
+ * A Persian reading passage. Finglish shows by default (unless the learner chose script only); English opens per paragraph.
+ * In an exam the English is not offered (noEn), and from B1 neither is the Finglish (noTr).
+ */
+const props = withDefaults(defineProps<{ paragraphs: Phrase[]; compact?: boolean; noTr?: boolean; noEn?: boolean }>(), { compact: false, noTr: false, noEn: false })
+const openTr = ref<Record<number, boolean>>(Object.fromEntries(props.paragraphs.map((_, i) => [i, !props.noTr && P.settings.mode !== 'script'])))
 const openEn = ref<Record<number, boolean>>({})
 </script>
 
@@ -18,11 +21,11 @@ const openEn = ref<Record<number, boolean>>({})
       <p class="fa keep" :lang="APP.target" :dir="APP.targetDir">{{ p.fa }}</p>
       <div class="tools">
         <SpeakButton :text="p.fa" />
-        <button v-if="p.tr" type="button" class="btn ghost sm" :aria-expanded="!!openTr[i]" @click="openTr[i] = !openTr[i]">{{ openTr[i] ? t('Hide Finglish') : t('Finglish') }}</button>
-        <button type="button" class="btn ghost sm" :aria-expanded="!!openEn[i]" @click="openEn[i] = !openEn[i]">{{ openEn[i] ? t('Hide English') : t('English') }}</button>
+        <button v-if="p.tr && !noTr" type="button" class="btn ghost sm" :aria-expanded="!!openTr[i]" @click="openTr[i] = !openTr[i]">{{ openTr[i] ? t('Hide Finglish') : t('Finglish') }}</button>
+        <button v-if="!noEn" type="button" class="btn ghost sm" :aria-expanded="!!openEn[i]" @click="openEn[i] = !openEn[i]">{{ openEn[i] ? t('Hide English') : t('English') }}</button>
       </div>
-      <p v-if="openTr[i] && p.tr" class="tr-p">{{ p.tr }}</p>
-      <p v-if="openEn[i]" class="en-p">{{ p.en }}</p>
+      <p v-if="openTr[i] && p.tr && !noTr" class="tr-p">{{ p.tr }}</p>
+      <p v-if="openEn[i] && !noEn" class="en-p">{{ p.en }}</p>
     </div>
   </div>
 </template>

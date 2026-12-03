@@ -9,14 +9,14 @@ import { t } from '@/i18n/index.ts'
  * Share a line about the learner's progress with a link to the app: the phone's share sheet, or a copy to the
  * clipboard where there is none. `small` makes it a plain text link (where space is tight). With `card`, a
  * picture of the progress (streak, XP, the word of the day) goes with it where the phone can share files.
- * `url` links somewhere other than the app's home (an invite link).
+ * `url` links somewhere other than the app's home (an invite link). `picture` draws another picture instead (a certificate).
  */
-const props = defineProps<{ text: string; small?: boolean; label?: string; card?: boolean; url?: string }>()
+const props = defineProps<{ text: string; small?: boolean; label?: string; card?: boolean; url?: string; picture?: () => Promise<Blob | null> }>()
 const note = ref('')
 let timer = 0
 // Drawn ahead, so the share sheet opens straight from the tap (browsers want it close to the gesture).
 let picture: Promise<Blob | null> | null = null
-const draw = () => drawCard(cardData(P.streak, P.xp)).catch(() => null)
+const draw = () => (props.picture ? props.picture() : drawCard(cardData(P.streak, P.xp))).catch(() => null)
 onMounted(() => { if (props.card) picture = draw() })
 
 async function go() {

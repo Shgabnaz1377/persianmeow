@@ -2,7 +2,7 @@ import { reactive, watch } from 'vue'
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js'
 import { MAX_HEARTS, P, addXp, freshProgress, parseProgress, type Progress } from './store.ts'
 import { mergeProgress, sameLearning } from './merge.ts'
-import { isNative } from './platform.ts'
+import { isDesktopApp, isNative } from './platform.ts'
 import { App as NativeApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import { APP } from '@/app.ts'
@@ -26,7 +26,7 @@ const OWNER_KEY = `${APP.storage}:owner`
 /** Sign-in providers switched on in Supabase (Authentication → Sign In / Providers), e.g. "google,apple". */
 export type Provider = 'google' | 'apple' | 'facebook'
 export const PROVIDERS: Provider[] = String(import.meta.env.VITE_AUTH_PROVIDERS ?? '')
-  .split(',').map((p) => p.trim()).filter((p): p is Provider => p === 'google' || p === 'apple' || p === 'facebook')
+  .split(',').map((p) => p.trim()).filter((p): p is Provider => !isDesktopApp && (p === 'google' || p === 'apple' || p === 'facebook')) // the desktop app has no sign-in return link: email only
 /** "Just your name": an anonymous Supabase account, saved later with an email or Google. Off with VITE_AUTH_GUEST=0. */
 export const GUEST_SIGNIN = import.meta.env.VITE_AUTH_GUEST !== '0'
 /** Where Google / Apple / Facebook send the phone app back (an intent filter / URL type opens the app). */
@@ -229,7 +229,7 @@ export function initAccount() {
   window.addEventListener('pagehide', () => { if (account.user && pushTimer) void push() })
 }
 
-const redirect = () => (isNative ? WEB_URL : location.origin + location.pathname)
+const redirect = () => (isNative || isDesktopApp ? WEB_URL : location.origin + location.pathname)
 
 /** Create an account. Returns an error message, 'confirm' when the email must be confirmed first, or null when signed in. */
 export async function signUp(name: string, email: string, password: string): Promise<string | null> {

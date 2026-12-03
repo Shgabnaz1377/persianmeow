@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { isNative } from './platform.ts'
+import { isDesktopApp, isNative } from './platform.ts'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -8,6 +8,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 const standalone = () =>
   isNative ||
+  isDesktopApp ||
   window.matchMedia?.('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true
 

@@ -34,6 +34,7 @@ function dismiss() {
       <p v-if="canPrompt" class="muted small">{{ t('It gets its own icon, and every lesson works offline.') }}</p>
       <p v-else-if="isIOS" class="muted small">{{ t('In Safari, tap Share, then Add to Home Screen. Every lesson then works offline.') }}</p>
       <p v-else class="muted small">{{ t('In your browser menu, choose Install app or Add to Home screen. Every lesson then works offline.') }}</p>
+      <RouterLink to="/download" class="small">{{ t('Apps for Android, Windows, Mac and Linux') }}</RouterLink>
     </div>
     <div class="acts">
       <button v-if="canPrompt" type="button" class="btn primary sm" @click="promptInstall">{{ t('Install') }}</button>

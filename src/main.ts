@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { App as NativeApp } from '@capacitor/app'
 import App from './App.vue'
 import { router } from './router.ts'
-import { isNative } from './lib/platform.ts'
+import { isDesktopApp, isNative } from './lib/platform.ts'
 import { syncReminder } from './lib/reminders.ts'
 import { pushWidget, startWidgetSync } from './lib/widget.ts'
 // Fonts are served from this site, not Google Fonts, so no visitor data goes to Google (GDPR).
@@ -31,7 +31,7 @@ if (isNative) {
     void syncReminder()
     void pushWidget()
   })
-} else if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  // Web: cache the whole app so every lesson works offline, and update quietly in the background.
+} else if ('serviceWorker' in navigator && import.meta.env.PROD && !isDesktopApp) {
+  // Web (not the desktop app, which already has every file on disk): cache the whole app so every lesson works offline, and update quietly in the background.
   void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
 }

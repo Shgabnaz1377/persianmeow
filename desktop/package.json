@@ -1,0 +1,17 @@
+{
+  "name": "persianmeow-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop app (Windows, Mac, Linux) for PersianMeow and Bego Ciao.",
+  "author": "Shabnaz Ghaffari",
+  "license": "MIT",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "node build.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  }
+}

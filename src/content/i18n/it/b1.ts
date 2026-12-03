@@ -41,6 +41,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"dovete comprare un biglietto\"?", why: "Bâyad non prende mai desinenze; la persona va sul verbo al congiuntivo: bekharid." },
       ],
     },
+    grammar2: {
+      title: "Condizioni reali: agar + congiuntivo",
+      body: "Per qualcosa che può succedere davvero, <span class=\"fa\">اگر</span> <i>agar</i> \"se\" vuole il <b>congiuntivo presente</b>: <i>agar bârân biâyad</i> \"se piove\". La conseguenza va al presente normale, che vale anche per il futuro, oppure all'imperativo: <i>agar bârân biâyad, nemiâyam</i> \"se piove, non vengo\". <i>Budan</i> usa il suo congiuntivo: <i>agar khaste bâshi</i> \"se sei stanco\". Una condizione negativa prende <i>na-</i>: <i>agar rezerv nakonim</i> \"se non prenotiamo\". Nel parlato è comune anche il presente normale, soprattutto con <i>dâshtan</i>: <i>agar vaght dâri, biâ</i> \"se hai tempo, vieni\".",
+      examples: [
+        { fa: "اگر باران بیاید، نمی‌آیم.", it: "Se piove, non vengo." },
+        { fa: "اگر بلیت ارزان باشد، با هواپیما می‌رویم.", it: "Se il biglietto costa poco, andiamo in aereo." },
+        { fa: "اگر به شیراز بروی، آرامگاه حافظ را ببین.", it: "Se vai a Shiraz, vai a vedere la tomba di Hafez." },
+        { fa: "اگر امروز هتل رزرو نکنیم، اتاق خالی پیدا نمی‌کنیم.", it: "Se non prenotiamo un albergo oggi, non troviamo una camera libera." },
+      ],
+      checks: [
+        { q: "Quale significa \"se piove, non vengo\"?", why: "La parte con \"se\" va al congiuntivo (biâyad); la conseguenza al presente normale: nemiâyam." },
+        { q: "Quale significa \"se sei stanco\"?", why: "Budan ha un congiuntivo proprio, qui bâshi per \"tu\". Agar khaste budi significa \"se fossi stanco\"." },
+        { q: "Quale significa \"se non prenotiamo oggi, non troviamo una camera\"?", why: "Congiuntivo negativo nella condizione (rezerv nakonim), presente negativo normale nella conseguenza (peydâ nemikonim)." },
+      ],
+    },
     dialogue: [
       { fa: "برای تعطیلات می‌خوای کجا بری؟", it: "Dove vuoi andare per le vacanze?" },
       { fa: "می‌خوام برم اصفهان. تو هم می‌تونی بیای؟", it: "Voglio andare a Isfahan. Puoi venire anche tu?" },
@@ -105,6 +120,21 @@ export const IT_B1: CourseTr = {
         { q: "Nel parlato senti \"rafte\" (è andato). Come si scrive nel persiano standard?", why: "Il parlato rafte fa cadere ast; la forma scritta è rafte ast." },
       ],
     },
+    grammar2: {
+      title: "L'infinito dopo preposizioni e nomi: barâye yâd gereftan, vaght-e raftan",
+      body: "L'infinito (<i>raftan</i>, <i>kâr kardan</i>) funziona come un nome, quindi può seguire una preposizione: <span class=\"fa\">برای یاد گرفتن</span> <i>barâye yâd gereftan</i> \"per imparare\", <i>ba'd az raftan</i> \"dopo essere andato\". Può anche seguire un nome con l'ezâfe: <span class=\"fa\">وقت رفتن</span> <i>vaght-e raftan</i> \"l'ora di andare\". Il suo complemento viene dopo, con l'ezâfe e senza <i>râ</i>: <i>barâye peydâ kardan-e kâr</i> \"per trovare lavoro\". L'infinito non ha persona, quindi si usa quando è chiaro chi fa l'azione; altrimenti si usa <i>inke</i> + verbo: <i>ba'd az inke raft</i> \"dopo che se n'è andato\".",
+      examples: [
+        { fa: "وقت رفتن است.", it: "È ora di andare." },
+        { fa: "برای پیدا کردن کار به تهران آمد.", it: "È venuto a Teheran per trovare lavoro." },
+        { fa: "از دیدن شما خوشحالم.", it: "Sono felice di vederla." },
+        { fa: "بعد از تمام شدن کلاس، به کتابخانه رفتم.", it: "Finita la lezione, sono andato in biblioteca." },
+      ],
+      checks: [
+        { q: "Quale significa \"è ora di dormire\"?", why: "Nome + ezâfe + infinito: vaght-e khâbidan." },
+        { q: "Quale significa \"prima di andare\"?", why: "Dopo az si usa l'infinito: ghabl az raftan. Con un verbo serve inke: ghabl az inke beravim." },
+        { q: "Quale significa \"per imparare il persiano\"?", why: "Il complemento segue l'infinito con l'ezâfe e non prende râ: yâd gereftan-e fârsi." },
+      ],
+    },
     dialogue: [
       { fa: "خوش اومدین. لطفاً یه کم از خودتون بگین.", it: "Benvenuta. Mi parli un po' di lei, per favore." },
       { fa: "ممنون. من رشته‌ی کامپیوتر خوندم و پارسال فارغ‌التحصیل شدم.", it: "Grazie. Ho studiato informatica e mi sono laureata l'anno scorso." },
@@ -167,6 +197,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"forse lei viene\"?", why: "Shâyad vuole il congiuntivo, con la desinenza di \"lei\": biâyad." },
         { q: "Quale significa \"spero che tu stia bene\"?", why: "Omidvâram è seguito dal congiuntivo di budan: bâshi." },
         { q: "Quale significa \"penso che sia caro\"?", why: "Fekr mikonam è seguito da un verbo normale, non dal congiuntivo come in italiano; hastam vorrebbe dire \"io sono caro\"." },
+      ],
+    },
+    grammar2: {
+      title: "Domande indirette: nemidânam kojâ raft",
+      body: "Per mettere una domanda dentro una frase, la parola interrogativa e il verbo restano esattamente come sono: <i>kojâ raft?</i> \"dov'è andato?\" → <span class=\"fa\">نمی‌دانم کجا رفت</span> <i>nemidânam kojâ raft</i> \"non so dove sia andato\". Non si sposta niente e il tempo non cambia, nemmeno dove l'italiano userebbe il congiuntivo: <i>beporsid ghatâr key miresad</i> \"chiedete quando arriva il treno\". Nello scritto si può aggiungere <i>ke</i>: <i>nemidânam ke kojâ raft</i>. Per \"se\" nel senso di \"se o no\", si aggiunge <span class=\"fa\">یا نه</span> <i>yâ na</i> \"o no\" alla fine, oppure <i>âyâ</i> all'inizio nello scritto; mai <i>agar</i>, che è il \"se\" delle condizioni.",
+      examples: [
+        { fa: "نمی‌دانم کجا رفت.", it: "Non so dove sia andato." },
+        { fa: "بپرسید قطار کی می‌رسد.", it: "Chiedete quando arriva il treno." },
+        { fa: "می‌دانی چرا ناراحت است؟", it: "Sai perché è giù?" },
+        { fa: "نمی‌دانم فردا می‌آید یا نه.", it: "Non so se domani viene o no." },
+      ],
+      checks: [
+        { q: "Quale significa \"non so dove sia andata\"?", why: "Il verbo della domanda kojâ raft? resta com'è. Kojâ beravad significa \"dove dovrebbe andare\"." },
+        { q: "Quale significa \"chiedetegli quando comincia il film\"?", why: "La domanda film key shoru' mishavad? entra così com'è. Beguyid significa \"dite\", non \"chiedete\"." },
+        { q: "Quale significa \"non so se è d'accordo\"?", why: "\"Se\" in questo senso è … yâ na, mai agar, e il tempo resta presente: movâfegh ast." },
       ],
     },
     dialogue: [
@@ -298,6 +343,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"un computer più veloce\"?", why: "Il comparativo va dopo il nome, come qualsiasi altro aggettivo." },
       ],
     },
+    grammar2: {
+      title: "Troppo, così … che, abbastanza: ân-ghadr … ke e kâfi",
+      body: "Il persiano non ha \"troppo … per\": dice \"così … che … non\". Si mette <span class=\"fa\">آن‌قدر</span> <i>ân-ghadr</i> \"così\" davanti all'aggettivo e la conseguenza comincia con <i>ke</i>: <i>internet ân-ghadr kond ast ke nemitavânam film dânlod konam</i> \"internet è troppo lento per scaricare un film\". <span class=\"fa\">کافی</span> <i>kâfi</i> \"abbastanza, sufficiente\" segue il nome con l'ezâfe: <i>vaght-e kâfi</i> \"abbastanza tempo\". Con un aggettivo si dice <i>be andâze-ye kâfi</i>: <i>be andâze-ye kâfi sari' nist</i> \"non è abbastanza veloce\". Nel parlato <i>ân-ghadr</i> diventa <i>un-ghadr</i>, e \"troppo\" è spesso <i>ziâdi</i>: <i>ziâdi gerune</i> \"è troppo caro\".",
+      examples: [
+        { fa: "اینترنت آن‌قدر کند است که نمی‌توانم فیلم دانلود کنم.", it: "Internet è troppo lento per scaricare un film." },
+        { fa: "آن‌قدر پیام داشتم که همه را نخواندم.", it: "Avevo così tanti messaggi che non li ho letti tutti." },
+        { fa: "برای این کار وقت کافی ندارم.", it: "Non ho abbastanza tempo per questo lavoro." },
+        { fa: "صفحه‌ی گوشی‌ام به اندازه‌ی کافی بزرگ نیست.", it: "Lo schermo del mio telefono non è abbastanza grande." },
+      ],
+      checks: [
+        { q: "Quale significa \"è troppo caro per comprarlo\"?", why: "Il persiano dice \"così caro che non posso comprarlo\": ân-ghadr … ke nemitavânam." },
+        { q: "Quale significa \"abbastanza soldi\"?", why: "Kâfi segue il nome con l'ezâfe, come gli altri aggettivi: pul-e kâfi." },
+        { q: "Quale significa \"il mio telefono non è abbastanza veloce\"?", why: "Con un aggettivo, \"abbastanza\" è be andâze-ye kâfi. Ân-ghadr sari' nist significa \"non è così veloce\"." },
+      ],
+    },
     dialogue: [
       { fa: "ببخشید، یه گوشی می‌خوام که دوربینش خوب باشه.", it: "Scusi, cerco un telefono con una buona fotocamera." },
       { fa: "این مدلو ببینین. دوربینش از همه بهتره.", it: "Guardi questo modello. Ha la fotocamera migliore di tutti." },
@@ -361,6 +421,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"avevo visto\"?", why: "Trapassato = participio dide + budam. Dide-am è \"ho visto\" (perfetto)." },
         { q: "Quale significa \"stavamo mangiando quando è arrivato\"?", why: "Un'azione in corso nel passato: dâshtim + passato continuo mikhordim." },
         { q: "Completa «وقتی رسیدم، فیلم …» in modo che significhi \"Quando sono arrivato, il film era cominciato.\"", why: "Il film è cominciato prima del mio arrivo, quindi si usa il trapassato: shoru' shode bud." },
+      ],
+    },
+    grammar2: {
+      title: "Stavo facendo quando…: dâshtam miraftam ke…",
+      body: "Per un'azione in corso quando è successo qualcosa, si mette il passato di <span class=\"fa\">داشتن</span> <i>dâshtan</i> davanti all'imperfetto, tutti e due con la stessa desinenza: <i>dâshtam miraftam</i> \"stavo andando\", <i>dâshtand mikhandidand</i> \"stavano ridendo\". L'evento che interrompe segue <span class=\"fa\">که</span> <i>ke</i> \"quando\" al passato semplice: <i>dâshtam miraftam ke telefon zang zad</i> \"stavo uscendo quando ha squillato il telefono\". <i>Dâshtam</i> va per primo, prima del complemento e della parte nominale di un verbo composto: <i>dâshtam shâm dorost mikardam</i>. Questa forma <b>non ha il negativo</b>: \"non stavo andando\" è semplicemente <i>nemiraftam</i>. Può anche voler dire \"stavo per\": <i>dâshtim mikhâbidim ke…</i> \"stavamo per andare a dormire quando…\".",
+      examples: [
+        { fa: "داشتم از خانه بیرون می‌رفتم که تلفن زنگ زد.", it: "Stavo uscendo di casa quando ha squillato il telefono." },
+        { fa: "داشتیم شام درست می‌کردیم که مهمان‌ها رسیدند.", it: "Stavamo preparando la cena quando sono arrivati gli ospiti." },
+        { fa: "بچه‌ها داشتند در کوچه بازی می‌کردند که ناگهان باران گرفت.", it: "I bambini stavano giocando nel vicolo quando all'improvviso si è messo a piovere." },
+        { fa: "داشتم می‌خوابیدم که صدایی شنیدم.", it: "Mi stavo addormentando quando ho sentito un rumore." },
+      ],
+      checks: [
+        { q: "Quale significa \"stavano ridendo quando è entrato l'insegnante\"?", why: "Dâshtand + l'imperfetto mikhandidand, tutti e due con la desinenza di \"loro\"." },
+        { q: "Quale significa \"non stavo lavorando\"?", why: "La forma con dâshtan non ha il negativo; si usa l'imperfetto normale: kâr nemikardam." },
+        { q: "Qual è l'ordine giusto per \"stavo preparando la cena\"?", why: "Dâshtam va per primo, poi il complemento e tutto il verbo composto all'imperfetto." },
       ],
     },
     dialogue: [
@@ -490,6 +565,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"sono venuto a trovarti\"?", why: "Tâ vuole il congiuntivo, e la persona \"io\" si ripete: bebinam. Resta presente anche dopo un verbo al passato." },
         { q: "Quale significa \"per non perderci\"?", why: "Uno scopo negativo usa il congiuntivo negativo: na- + shavim." },
         { q: "Quale significa \"perché ero stanco\" (una causa, non uno scopo)?", why: "Con un normale verbo al passato barâye inke indica una causa. Con il congiuntivo indica uno scopo." },
+      ],
+    },
+    grammar2: {
+      title: "Senza e invece di: bedun-e inke, be jâ-ye inke",
+      body: "<span class=\"fa\">بدون اینکه</span> <i>bedun-e inke</i> \"senza (fare)\" e <span class=\"fa\">به جای اینکه</span> <i>be jâ-ye inke</i> \"invece di (fare)\" vogliono il <b>congiuntivo</b>, proprio come <i>tâ</i>: <i>bedun-e inke khodâhâfezi konad, raft</i> \"se n'è andato senza salutare\". Il verbo ha la sua persona e resta al presente anche dopo un verbo al passato. Dopo <i>bedun-e inke</i> il verbo è affermativo, perché \"senza\" è già negativo. Davanti a un nome o a un infinito si toglie <i>inke</i>: <i>bedun-e shekar</i> \"senza zucchero\", <i>be jâ-ye kâr kardan</i> \"invece di lavorare\".",
+      examples: [
+        { fa: "بدون اینکه خداحافظی کند، رفت.", it: "Se n'è andato senza salutare." },
+        { fa: "به جای اینکه تاکسی بگیریم، پیاده رفتیم.", it: "Invece di prendere un taxi, siamo andati a piedi." },
+        { fa: "بدون اینکه تمرین کنی، قبول نمی‌شوی.", it: "Senza esercitarti non passerai." },
+        { fa: "بدون گذرنامه نمی‌توانی به خارج سفر کنی.", it: "Senza passaporto non puoi viaggiare all'estero." },
+      ],
+      checks: [
+        { q: "Quale significa \"se n'è andato senza salutare\"?", why: "Bedun-e inke vuole un congiuntivo affermativo: khodâhâfezi konad." },
+        { q: "Completa \"…, film didim\" perché significhi \"invece di studiare, abbiamo guardato un film\".", why: "Be jâ-ye inke + congiuntivo con la persona \"noi\": bekhânim. Bedun-e inke vorrebbe dire \"senza studiare\"." },
+        { q: "Quale significa \"senza zucchero\"?", why: "Davanti a un nome si toglie inke: bedun-e shekar. Be jâ-ye shekar significa \"invece dello zucchero\"." },
       ],
     },
     dialogue: [
@@ -812,6 +902,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"o oggi o domani\"?", why: "\"O… o\" è yâ… yâ." },
       ],
     },
+    grammar2: {
+      title: "Qualcuno, niente, da nessuna parte: kasi, chizi, hichkas, hichchiz",
+      body: "Con <i>-i</i> si ottiene \"qualche-\": <span class=\"fa\">کسی</span> <i>kasi</i> \"qualcuno\", <span class=\"fa\">چیزی</span> <i>chizi</i> \"qualcosa\", <span class=\"fa\">جایی</span> <i>jâyi</i> \"da qualche parte\". Per \"nessuno, niente\" si usa <span class=\"fa\">هیچ</span> <i>hich</i>: <i>hichkas</i> \"nessuno\", <i>hichchiz</i> \"niente\", <i>hichjâ</i> \"da nessuna parte\". Come in italiano, anche il verbo è <b>negativo</b>: <i>hichkas khâne nist</i> \"non c'è nessuno a casa\". Con un verbo negativo, <i>kasi</i> e <i>chizi</i> significano già \"nessuno, niente\": <i>chizi nakharidam</i> \"non ho comprato niente\". Nel parlato <i>hichchiz</i> spesso diventa <i>hichi</i>.",
+      examples: [
+        { fa: "کسی در زد.", it: "Qualcuno ha bussato alla porta." },
+        { fa: "هیچ‌کس در این خانه زندگی نمی‌کند.", it: "In questa casa non vive nessuno." },
+        { fa: "صاحبخانه هیچ‌چیز درباره‌ی پارکینگ نگفت.", it: "Il padrone di casa non ha detto niente sul parcheggio." },
+        { fa: "می‌خواهیم جایی نزدیک مترو اجاره کنیم.", it: "Vogliamo affittare qualcosa vicino alla metro." },
+      ],
+      checks: [
+        { q: "Quale significa \"non ha chiamato nessuno\"?", why: "Hichkas vuole un verbo negativo: zang nazad. Kasi zang zad significa \"ha chiamato qualcuno\"." },
+        { q: "Quale significa \"non ho visto niente\"?", why: "Con un verbo negativo, chizi significa \"niente\". Anche hichchiz vorrebbe il verbo negativo: nadidam." },
+        { q: "Quale significa \"c'è qualcuno a casa?\"", why: "In una domanda \"qualcuno\" è kasi; hichkas significa \"nessuno\" e va con un verbo negativo." },
+      ],
+    },
     dialogue: [
       { fa: "سلام، آقای بهرامی. ببخشید مزاحم شدم.", it: "Buongiorno, signor Bahrami. Scusi il disturbo." },
       { fa: "سلام، خواهش می‌کنم. چی شده؟", it: "Buongiorno, si figuri. Che cosa è successo?" },
@@ -940,6 +1045,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"dopo che abbiamo cenato\"?", why: "Qui ba'd az inke vuole un verbo al passato normale: shâm khordim." },
       ],
     },
+    grammar2: {
+      title: "Mentre, appena, finché: dar hâli ke, hamin ke, tâ",
+      body: "<span class=\"fa\">در حالی که</span> <i>dar hâli ke</i> \"mentre\" collega due cose che succedono nello stesso momento; al passato tutti e due i verbi di solito sono all'imperfetto: <i>dar hâli ke sobhâne mikhordam, be akhbâr gush midâdam</i>. <span class=\"fa\">همین که</span> <i>hamin ke</i> \"appena\" vuole un verbo normale e, come <i>vaghti</i>, usa il passato semplice anche per il futuro: <i>hamin ke residam, zang mizanam</i> \"appena arrivo, chiamo\". <span class=\"fa\">تا</span> <i>tâ</i> \"finché (non)\" vuole il <b>congiuntivo</b> quando la fine deve ancora arrivare, e senza negazione: <i>injâ bemân tâ bargardam</i> \"resta qui finché non torno\". È lo stesso <i>tâ</i> di \"affinché\": lo capisci dal contesto.",
+      examples: [
+        { fa: "در حالی که صبحانه می‌خوردم، به اخبار گوش می‌دادم.", it: "Mentre facevo colazione, ascoltavo il telegiornale." },
+        { fa: "همین که به خانه رسیدم، دوش گرفتم.", it: "Appena sono arrivato a casa, ho fatto la doccia." },
+        { fa: "همین که جلسه تمام شد، به تو زنگ می‌زنم.", it: "Appena finisce la riunione, ti chiamo." },
+        { fa: "اینجا بمان تا برگردم.", it: "Resta qui finché non torno." },
+      ],
+      checks: [
+        { q: "Quale significa \"appena sono arrivato, l'ho chiamato\"?", why: "Hamin ke vuole un verbo normale, qui il passato semplice residam. Ghabl az inke significa \"prima che\"." },
+        { q: "Quale significa \"mentre parlavamo\"?", why: "Dar hâli ke + imperfetto per qualcosa che era in corso. Hamin ke è \"appena\"; tâ harf bezanim è \"finché / affinché parliamo\"." },
+        { q: "Quale significa \"aspetta finché non torno\"?", why: "Tâ \"finché\" vuole il congiuntivo quando la fine deve ancora arrivare, con la persona \"io\": bargardam." },
+      ],
+    },
     dialogue: [
       { fa: "ساسان، ساعت هشته! هنوز بیدار نشدی؟", it: "Sasan, sono le otto! Non ti sei ancora alzato?" },
       { fa: "چرا، چرا! فقط قبل از اینکه برم، باید یه دوش بگیرم.", it: "Sì, sì! Devo solo farmi una doccia prima di andare." },
@@ -1004,6 +1124,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"si aiutano a vicenda\"?", why: "Komak kardan vuole be, e il verbo concorda con \"loro\": mikonand." },
       ],
     },
+    grammar2: {
+      title: "Khod enfatico: khodam didam, khod-e u goft",
+      body: "<span class=\"fa\">خود</span> <i>khod</i> può anche sottolineare <b>chi proprio</b> ha fatto qualcosa, come \"io stesso\" o \"con i miei occhi\": <i>khodam didam</i> \"l'ho visto io stesso\". Davanti a un nome o a un pronome prende l'ezâfe: <span class=\"fa\">خود او</span> <i>khod-e u</i> \"lui stesso\", <i>khod-e Maryam</i> \"Maryam in persona\". Dopo una preposizione significa \"proprio quella persona, direttamente\": <i>az khod-e u bepors</i> \"chiedilo direttamente a lui\". Nel parlato <i>khod-e u</i> di solito diventa <i>khodesh</i>: <i>az khodesh bepors</i>. Attenzione all'ordine: <i>khod-e mo'allem</i> è \"l'insegnante stesso\", ma <i>mo'allem-e khodam</i> è \"il mio insegnante\".",
+      examples: [
+        { fa: "خودم دیدم که با هم آشتی کردند.", it: "Ho visto con i miei occhi che hanno fatto pace." },
+        { fa: "خود او به من گفت که ازدواج کرده است.", it: "Me l'ha detto lui stesso che si è sposato." },
+        { fa: "خود مریم این کیک را درست کرد.", it: "Questa torta l'ha fatta Maryam in persona." },
+        { fa: "اگر به من اعتماد نداری، از خودش بپرس.", it: "Se non ti fidi di me, chiedilo direttamente a lui." },
+      ],
+      checks: [
+        { q: "Quale significa \"l'ho visto io stesso\"?", why: "Khodam senza râ sottolinea \"io stesso\". Khodam râ didam significa \"ho visto me stesso\"." },
+        { q: "Quale significa \"l'ha detto lui stesso\"?", why: "Khod-e u significa \"lui stesso\". Be khodash goft significa \"ha detto tra sé\"." },
+        { q: "Quale significa \"chiedilo all'insegnante in persona\"?", why: "Davanti a un nome, il khod enfatico prende l'ezâfe: khod-e mo'allem. Mo'allem-e khodat è \"il tuo insegnante\"." },
+      ],
+    },
     dialogue: [
       { fa: "سارا، چرا این‌قدر ناراحتی؟", it: "Sara, perché sei così giù?" },
       { fa: "با مینا قهر کردم. یه هفته‌ست با هم حرف نزدیم.", it: "Ho litigato con Mina. È una settimana che non ci parliamo." },
@@ -1066,6 +1201,21 @@ export const IT_B1: CourseTr = {
         { q: "Quale significa \"mi ha detto di aspettare\"?", why: "Sono io che aspetto, quindi il congiuntivo finisce in -am: sabr konam." },
         { q: "Quale significa \"ci ha chiesto di non fare tardi\"?", why: "Congiuntivo negativo nakonim, e khâstan vuole az per la persona a cui si chiede." },
         { q: "Quale significa \"di' loro di venire\"?", why: "Sono \"loro\" a venire: biâyand." },
+      ],
+    },
+    grammar2: {
+      title: "Discorso indiretto: goft ke + il tempo usato da chi parlava",
+      body: "Per riferire che cosa ha <b>detto</b> qualcuno, si usa <span class=\"fa\">گفت که</span> <i>goft ke</i> + un verbo normale nello <b>stesso tempo usato da chi parlava</b>; a differenza dell'italiano, il persiano non sposta il tempo nel passato. Sara ha detto <i>khaste-am</i> \"sono stanca\" → <i>Sârâ goft ke khaste ast</i> \"Sara ha detto che era stanca\". Cambia solo la persona, secondo chi parla adesso: <i>fardâ miâyam</i> → <i>goft ke fardâ miâyad</i> \"ha detto che sarebbe venuto domani\". Una richiesta invece vuole il congiuntivo: <i>goft ke biâyam</i> \"mi ha detto di venire\". Nel parlato <i>ke</i> spesso si omette.",
+      examples: [
+        { fa: "سارا گفت که خسته است.", it: "Sara ha detto che era stanca." },
+        { fa: "علی گفت که فردا می‌آید.", it: "Ali ha detto che sarebbe venuto domani." },
+        { fa: "منشی گفت که مدیر در جلسه است.", it: "La segretaria ha detto che il direttore era in riunione." },
+        { fa: "به من گفتند که نامه را فرستاده‌اند.", it: "Mi hanno detto che avevano spedito la lettera." },
+      ],
+      checks: [
+        { q: "Reza ha detto \"gorosne-am\" (ho fame). Quale lo riferisce?", why: "Si tiene il suo tempo e si cambia solo la persona: gorosne-am → gorosne ast." },
+        { q: "Quale significa \"ha detto che avrebbe chiamato\"?", why: "Lei ha detto zang mizanam, quindi il discorso indiretto tiene il presente: zang mizanad. Zang bezanad sarebbe una richiesta." },
+        { q: "Ali ha detto \"in film râ dide-am\" (ho visto questo film). Quale lo riferisce?", why: "Il passato prossimo resta, con la desinenza di \"lui\": dide ast." },
       ],
     },
     dialogue: [

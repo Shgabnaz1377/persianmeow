@@ -22,8 +22,8 @@ export function validateUnits(units: Unit[], level: Level, target: 'fa' | 'it' =
     ids.add(u.id)
     if (!SCRIPT.test(u.fa)) at(`unit fa has non-${scriptName} characters: ${u.fa}`)
     for (const f of ['title', 'tr', 'can', 'tip'] as const) if (!u[f]?.trim()) at(`missing ${f}`)
-    for (const html of [u.tip, u.grammar.body]) if (ALLOWED_HTML.test(html)) at(`disallowed HTML in: ${html.slice(0, 60)}`)
-    for (const html of [u.tip, u.grammar.body]) {
+    for (const html of [u.tip, u.grammar.body, u.grammar2?.body ?? '']) if (ALLOWED_HTML.test(html)) at(`disallowed HTML in: ${html.slice(0, 60)}`)
+    for (const html of [u.tip, u.grammar.body, u.grammar2?.body ?? '']) {
       const re = /<span class="fa">([^<]*)<\/span>(\s*.{0,4})/g
       let m: RegExpExecArray | null
       while ((m = re.exec(html))) {
@@ -51,7 +51,7 @@ export function validateUnits(units: Unit[], level: Level, target: 'fa' | 'it' =
       if (!s.en.trim() || !s.tr.trim()) at(`sentence missing en/tr: ${s.fa}`)
     }
 
-    const g = u.grammar
+    for (const g of [u.grammar, ...(u.grammar2 ? [u.grammar2] : [])]) {
     if (!g.title || !g.body) at('grammar missing title/body')
     if (g.examples.length < 3) at('grammar needs 3+ examples')
     if (g.checks.length < 3) at('grammar needs 3 checks')
@@ -62,6 +62,7 @@ export function validateUnits(units: Unit[], level: Level, target: 'fa' | 'it' =
       if (!Array.isArray(c.optionsTr) || c.optionsTr.length !== c.options.length || c.optionsTr.some((t) => !t?.trim()))
         at(`grammar check needs optionsTr (Finglish for every option): ${c.q}`)
       else if (new Set(c.optionsTr).size !== c.optionsTr.length) at(`grammar check has duplicate Finglish options: ${c.q}`)
+    }
     }
 
     if ((level !== 'A1') && (!u.dialogue || u.dialogue.length < 6)) at('A2+ units need a dialogue of 6+ lines')

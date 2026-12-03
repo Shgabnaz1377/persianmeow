@@ -1,4 +1,4 @@
-import type { DialogueLine, Level, Phrase, Sentence, Unit, Word } from '@/content/types.ts'
+import type { DialogueLine, GrammarPoint, Level, Phrase, Sentence, Unit, Word } from '@/content/types.ts'
 import { ALL_UNITS, ALL_WORDS, LEVELS, type LessonKind, type WordRef, unitById, wordByKey, wordsFor } from '@/content/course.ts'
 import { LETTERS, LETTER_GROUPS, letterByFa, letterForms, type Letter } from '@/content/alphabet.ts'
 import { stripPunct } from '@/content/validate.ts'
@@ -648,7 +648,9 @@ export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
     case 'words-2':
       return wordsLesson(u, kind, o)
     case 'grammar':
-      return grammarLesson(u)
+      return grammarLesson(u, u.grammar)
+    case 'grammar-2':
+      return u.grammar2 ? grammarLesson(u, u.grammar2) : []
     case 'sentences':
       return sentencesLesson(u, o)
     case 'dialogue':
@@ -699,15 +701,16 @@ function wordsLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
   return [...first, ...shuffle(rest)]
 }
 
-function grammarLesson(u: Unit): Ex[] {
-  const g = u.grammar
+function grammarLesson(u: Unit, g: GrammarPoint): Ex[] {
   const checks: ChoiceEx[] = g.checks.map((c) => ({
     kind: 'choice', title: c.q, prompt: {}, options: c.options.map((fa, i) => ({ fa, tr: c.optionsTr[i] })),
     answer: c.answer, faOptions: true, note: c.why,
   }))
   const pool: Phrase[] = [...g.examples, ...u.sentences]
   const examples = g.examples.map((e) => sentenceMeaning(e, pool, undefined, u.id))
-  return [{ kind: 'card', title: g.title, html: g.body, examples: g.examples, unitId: u.id }, ...shuffle<Ex>([...checks, ...examples, ...transformExercises(u)])]
+  // "Change it" drills belong to the unit's first grammar point.
+  const drills = g === u.grammar ? transformExercises(u) : []
+  return [{ kind: 'card', title: g.title, html: g.body, examples: g.examples, unitId: u.id }, ...shuffle<Ex>([...checks, ...examples, ...drills])]
 }
 
 /** Typed translations among a sentences lesson's 8 tile builds: 1 at A1, about half from A2 on. */
@@ -826,7 +829,7 @@ export function levelTest(level: Level, o: LessonOptions = { hasVoice: false }):
   for (const u of info.units) {
     const w1 = pick(u.words, 2)
     main.push(faToEn(w1[0], u.words), enToFa(w1[1], u.words))
-    const c = pickOne(u.grammar.checks)
+    const c = pickOne([...u.grammar.checks, ...(u.grammar2?.checks ?? [])])
     main.push({ kind: 'choice', title: c.q, prompt: {}, options: c.options.map((fa, i) => ({ fa, tr: c.optionsTr[i] })), answer: c.answer, faOptions: true, note: c.why })
     const s = pickOne(u.sentences)
     main.push(chance(0.5) ? buildToEn(s, u.sentences, u.id) : buildToFa(s, u.words, u.id))

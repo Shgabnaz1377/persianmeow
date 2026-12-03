@@ -101,6 +101,21 @@ export const IT_A1: CourseTr = {
         { from: 'Stai bene?', to: 'Sta bene?' },
       ],
     },
+    grammar2: {
+      title: 'I pronomi personali: man, to, u, mâ, shomâ, ânhâ',
+      body: 'I pronomi personali sono <i>man</i> io, <i>to</i> tu, <i>u</i> lui o lei, <i>mâ</i> noi, <i>shomâ</i> voi e <i>ânhâ</i> loro. Il persiano ha una sola parola per "lui" e "lei": <span class="fa">او</span> <i>u</i>. <b>Shomâ</b> è anche il "Lei" di cortesia per una sola persona, e <b>ishân</b> è un "lui" o "lei" rispettoso; tutti e due vogliono il verbo al plurale. Dato che la desinenza del verbo dice già chi è, il pronome spesso si omette, come in italiano: <i>irâni hastam</i> "sono iraniano".',
+      examples: [
+        { fa: 'او ایرانی است.', it: 'Lui è iraniano. / Lei è iraniana.', alt: ['È iraniano.', 'È iraniana.'] },
+        { fa: 'شما خوبید؟', it: 'Sta bene? (cortese, a una persona)', alt: ['Lei sta bene?', 'Sta bene?'] },
+        { fa: 'ایشان معلم ما هستند.', it: 'Lei è la nostra insegnante. (cortese)', alt: ['È la nostra insegnante.', 'Lui è il nostro insegnante.'] },
+        { fa: 'ایرانی هستیم.', it: 'Siamo iraniani.' },
+      ],
+      checks: [
+        { q: 'Quale parola vuol dire "loro"?', why: 'Ânhâ = loro (nel parlato unâ); mâ = noi; shomâ = voi o Lei.' },
+        { q: 'Quale parola è un "lui" o "lei" rispettoso, per un insegnante o un parente più anziano?', why: 'Ishân è il "lui/lei" di cortesia e vuole il verbo al plurale; u è quello di tutti i giorni.' },
+        { q: 'Quale vuol dire "sono iraniano", senza pronome?', why: 'La desinenza -am dice già "io", quindi man si può omettere.' },
+      ],
+    },
     dialogue: [
       { fa: 'سلام! اسم من آرتمیسه. اسم شما چیه؟', it: 'Ciao! Mi chiamo Artemis. Lei come si chiama?' },
       { fa: 'سلام. من آریا هستم.', it: 'Ciao. Io sono Aria.' },
@@ -158,6 +173,21 @@ export const IT_A1: CourseTr = {
         { q: 'Come si dice "ho dieci anni"?', why: 'Gli anni si "hanno" (dâram), come in italiano, e sâl resta al singolare.' },
       ],
     },
+    grammar2: {
+      title: 'I numeri da 11 a 100, e la -o di bist-o yek',
+      body: 'Da 11 a 19 i numeri sono parole singole che finiscono in <b>-dah</b>: <i>yâzdah</i> 11, <i>davâzdah</i> 12, <i>pânzdah</i> 15, <i>nuzdah</i> 19. Le decine sono <i>bist</i> 20, <i>si</i> 30, <i>chehel</i> 40, <i>panjâh</i> 50, <i>shast</i> 60, <i>haftâd</i> 70, <i>hashtâd</i> 80 e <i>navad</i> 90. In mezzo si dice la decina, poi <b>-o</b> "e", poi l\'unità: <span class="fa">بیست و یک</span> <i>bist-o yek</i> 21, "venti e uno". La -o si scrive <i>va</i> "e", ma si pronuncia come una o breve attaccata alla decina.',
+      examples: [
+        { fa: 'یازده', it: 'undici' },
+        { fa: 'بیست و یک', it: 'ventuno' },
+        { fa: 'سی و سه', it: 'trentatré' },
+        { fa: 'پدرم پنجاه و دو سال دارد.', it: 'Mio padre ha cinquantadue anni.', alt: ['Mio papà ha cinquantadue anni.'] },
+      ],
+      checks: [
+        { q: 'Quale numero è 15?', why: 'Da 11 a 19 finiscono in -dah: pânzdah. Panjâh è 50.' },
+        { q: 'Come si dice 24?', why: 'Prima la decina, poi -o "e", poi l\'unità.' },
+        { q: 'Quale numero è 90?', why: 'Navad è 90; nuzdah è 19 e haftâd 70.' },
+      ],
+    },
     dialogue: [
       { fa: 'آرشیا، چند سالته؟', it: 'Arshia, quanti anni hai?' },
       { fa: 'بیست سال دارم. تو چند سالته؟', it: "Ho vent'anni. E tu quanti anni hai?" },
@@ -209,6 +239,21 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "mia sorella"?', why: '-am vuol dire "mio, mia".' },
         { q: 'Quale vuol dire "suo fratello" (il fratello di lei)?', why: '-esh vuol dire "suo, sua", sia di lui sia di lei.' },
         { q: 'Quale vuol dire "la mia famiglia"?', why: 'Prima la cosa, poi il possessore, uniti da -ye; usa man oppure -am, non tutti e due.' },
+      ],
+    },
+    grammar2: {
+      title: '"E": va, e la -o che unisce',
+      body: 'La "e" persiana si scrive <span class="fa">و</span> (<i>va</i>). Nella lingua scritta e nel parlato curato si legge <b>va</b>. Nel parlato di tutti i giorni di solito diventa una <b>-o</b> breve attaccata alla parola prima: <i>pedar-o mâdar</i> "padre e madre", il modo normale per dire "i genitori". In un elenco la "e" va prima dell\'ultimo elemento, come in italiano.',
+      examples: [
+        { fa: 'پدر و مادرم', it: 'i miei genitori', alt: ['mio padre e mia madre'] },
+        { fa: 'من یک خواهر و دو برادر دارم.', it: 'Ho una sorella e due fratelli.' },
+        { fa: 'پدربزرگ و مادربزرگم خونه‌ان.', it: 'Mio nonno e mia nonna sono a casa.', alt: ['I miei nonni sono a casa.'] },
+        { fa: 'زن و شوهر', it: 'marito e moglie' },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "Arash e Sara"?', why: 'و unisce i due nomi; nel parlato suona come -o. Bâ vuol dire "con".' },
+        { q: 'Quale vuol dire "i miei genitori" (mio padre e mia madre)?', why: 'La desinenza -am va una volta sola, alla fine della coppia. Mâdar-e pedaram è "la madre di mio padre".' },
+        { q: 'Quale vuol dire "marito e moglie"?', why: 'و unisce i due; con l\'ezâfe, zan-e showhar vorrebbe dire "la moglie del marito".' },
       ],
     },
     dialogue: [
@@ -323,6 +368,21 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "(io) lavoro"?', why: 'Mi- + kon + -am: "faccio (lavoro)".' },
         { q: 'Quale vuol dire "mangiamo"?', why: '-im è "noi", e il presente vuole mi-.' },
         { q: 'Quale vuol dire "non vado"?', why: 'La negazione va davanti: nemi- + ram.' },
+      ],
+    },
+    grammar2: {
+      title: 'Piccole parole di luogo: dar, be, az, bâ',
+      body: 'Quattro paroline fanno moltissimo lavoro. <b>Dar</b> vuol dire "in" o "a": <span class="fa">در خانه</span> <i>dar khâne</i> "a casa"; nel parlato si dice quasi sempre <i>tu-ye</i>. <b>Be</b> vuol dire "a, verso", <b>az</b> "da" e <b>bâ</b> "con": <i>bâ dustam</i> "con il mio amico". Vanno sempre <b>prima</b> del nome, come le preposizioni italiane.',
+      examples: [
+        { fa: 'من در خانه کار می‌کنم.', it: 'Lavoro a casa.', alt: ['Io lavoro a casa.'] },
+        { fa: 'صبح به مدرسه می‌روم.', it: 'La mattina vado a scuola.' },
+        { fa: 'ظهر از مدرسه میام.', it: 'A mezzogiorno torno da scuola.' },
+        { fa: 'با مادرم چای می‌خورم.', it: 'Prendo il tè con mia madre.', alt: ['Bevo il tè con mia madre.'] },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "con il mio amico"?', why: 'Bâ = con; az = da; be = a.' },
+        { q: 'Quale vuol dire "in classe"?', why: 'Dar = in, e va prima del nome.' },
+        { q: 'Quale vuol dire "vado da casa a scuola"?', why: 'Az indica da dove parti e be dove vai.' },
       ],
     },
     dialogue: [
@@ -490,6 +550,21 @@ export const IT_A1: CourseTr = {
         { q: 'Come dici "è mio"?', why: 'Mâl-e + il proprietario + -e "è". Mâl-e une = è suo, mâl-e mâst = è nostro.' },
       ],
     },
+    grammar2: {
+      title: '"Di chi è?": mâl-e kiye?',
+      body: 'Per chiedere "di chi è?", metti <b>ki</b> "chi" dopo <b>mâl-e</b>: <span class="fa">این مال کیه؟</span> <i>in mâl-e kiye?</i> (scritto: <i>in mâl-e kist?</i>). Si risponde con mâl-e + il proprietario + "è": <i>mâl-e mane</i> "è mio", <i>mâl-e Sârâst</i> "è di Sara". Il proprietario può essere un pronome, un nome proprio o un nome come <i>barâdaram</i> "mio fratello". Per "non è mio" si usa <b>nist</b>: <i>mâl-e man nist</i>.',
+      examples: [
+        { fa: 'این کیف مال کیه؟', it: 'Di chi è questa borsa?' },
+        { fa: 'این ماشین مال کیست؟', it: 'Di chi è questa macchina? (scritto)', alt: ['Di chi è questa auto?'] },
+        { fa: 'مال ساراست.', it: 'È di Sara.' },
+        { fa: 'این پول مال من نیست.', it: 'Questi soldi non sono miei.' },
+      ],
+      checks: [
+        { q: 'Come chiedi "di chi è questo?"', why: 'Mâl-e kiye? = di chi è? In kiye? chiede solo "chi è questo?".' },
+        { q: 'Quale vuol dire "la bici è di mio fratello"?', why: 'Mâl-e + proprietario + -e "è". Senza mâl-e dice "la bici è mio fratello".' },
+        { q: 'Quale vuol dire "non è tuo"?', why: 'Nist = "non è", e to = "tu". Mâl-e toe vuol dire "è tuo".' },
+      ],
+    },
     dialogue: [
       { fa: 'این اتاقته؟', it: 'Questa è la tua stanza?' },
       { fa: 'آره، اتاقمه.', it: 'Sì, è la mia stanza.' },
@@ -594,6 +669,21 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "Reza è molto intelligente"?', why: 'Kheyli va subito prima dell\'aggettivo.' },
         { q: 'Quale vuol dire "lei non è vecchia"?', why: 'Nist vuol dire "non è".' },
         { q: 'Qual è la forma parlata di "Nedâ zibâ ast" (Neda è bella)?', why: 'Dopo una vocale ast diventa -st.' },
+      ],
+    },
+    grammar2: {
+      title: 'Quanto? kheyli, kami, ziyâdi, aslan',
+      body: 'Le parole di grado vanno subito prima dell\'aggettivo: <b>kheyli</b> "molto", <b>kami</b> "un po\'" (nel parlato <i>ye kam</i>) e <b>ziyâdi</b> "troppo": <span class="fa">زیادی بلنده</span> <i>ziyâdi bolande</i> "è troppo lungo". <i>Ziyâdi</i> viene da <i>ziyâd</i> "tanto". <b>Aslan</b> vuol dire "per niente" e vuole un verbo negativo: <i>aslan pir nist</i> "non è per niente vecchio".',
+      examples: [
+        { fa: 'کاوه کمی لاغر است.', it: 'Kaveh è un po\' magro.' },
+        { fa: 'مادربزرگم یه کم کوتاهه.', it: 'Mia nonna è un po\' bassa.' },
+        { fa: 'پدرم زیادی لاغره.', it: 'Mio padre è troppo magro.' },
+        { fa: 'اون اصلاً پیر نیست.', it: 'Non è per niente vecchio.', alt: ['Lui non è per niente vecchio.', 'Non è affatto vecchio.'] },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "Neda è un po\' bassa"?', why: 'Ye kam (scritto kami) = un po\'; kheyli = molto.' },
+        { q: 'Quale vuol dire "non è per niente gentile"?', why: 'Aslan "per niente" vuole un verbo negativo. Kheyli … nist è "non molto".' },
+        { q: 'Quale vuol dire "questa borsa è troppo grande"?', why: 'Ziyâdi "troppo" va prima dell\'aggettivo; kami è "un po\'".' },
       ],
     },
     dialogue: [
@@ -885,6 +975,21 @@ export const IT_A1: CourseTr = {
         { from: 'Quel signore è mio padre.', to: 'Chi è quel signore?' },
       ],
     },
+    grammar2: {
+      title: 'L\'ordine delle parole: soggetto, oggetto, verbo',
+      body: 'La frase persiana di solito va <b>soggetto – oggetto – verbo</b>, con il verbo proprio alla fine: <span class="fa">من چای می‌خورم</span> <i>man chây mikhoram</i>, letteralmente "io tè bevo". Le parole di tempo e di luogo vengono presto, prima dell\'oggetto: <i>man sobh chây mikhoram</i>. Le domande tengono lo stesso ordine, quindi "che cosa mangia Arash?" è <i>Ârash chi mikhore?</i>, letteralmente "Arash che cosa mangia?". Solo nel parlato il luogo dove si va a volte viene dopo il verbo: <i>miram khune</i>.',
+      examples: [
+        { fa: 'سارا کتاب می‌خواند.', it: 'Sara legge un libro.', alt: ['Sara sta leggendo un libro.'] },
+        { fa: 'ما شنبه ریاضی داریم.', it: 'Sabato abbiamo matematica.', alt: ['Abbiamo matematica il sabato.'] },
+        { fa: 'مادرم شب فیلم می‌بیند.', it: 'La sera mia madre guarda film.', alt: ['Mia madre guarda film la sera.'] },
+        { fa: 'آرش چی می‌خوره؟', it: 'Che cosa mangia Arash?', alt: ['Cosa mangia Arash?'] },
+      ],
+      checks: [
+        { q: 'Qual è l\'ordine normale per "Arash beve il tè"?', why: 'Soggetto, poi oggetto, poi il verbo alla fine.' },
+        { q: 'Quale vuol dire "lunedì abbiamo lezione"?', why: 'La parola di tempo viene presto, e il verbo va alla fine.' },
+        { q: 'Quale vuol dire "che cosa vuole Sara?" (scritto)', why: 'La domanda tiene l\'ordine normale: che sta dove sarebbe l\'oggetto, prima del verbo.' },
+      ],
+    },
     dialogue: [
       { fa: 'اون آقا کیه؟', it: 'Chi è quel signore?' },
       { fa: 'اون معلم منه.', it: 'È il mio insegnante.' },
@@ -936,6 +1041,21 @@ export const IT_A1: CourseTr = {
         { q: 'Quale vuol dire "iraniano"?', why: 'Paese + -i = nazionalità. Irâniyân vuol dire "gli iraniani".' },
         { q: 'Quale vuol dire "vengo dalla Francia"?', why: 'Ahl-e (o az) + paese + hastam.' },
         { q: 'Quale vuol dire "parli persiano?"', why: 'Lingua + harf zadan, "parlare".' },
+      ],
+    },
+    grammar2: {
+      title: 'Andare a e venire da: be e az',
+      body: '<b>Be</b> vuol dire "a, in": <span class="fa">به ایران می‌روم</span> <i>be Irân miravam</i> "vado in Iran". <b>Az</b> vuol dire "da": <i>az Itâliyâ miâyam</i> "vengo dall\'Italia". Nella lingua scritta <i>be</i> o <i>az</i> e il luogo vanno prima del verbo. Nel parlato <i>be</i> di solito sparisce e il luogo si sposta dopo il verbo: <i>miram Irân</i>. <i>Az</i> invece resta: <i>az Itâliyâ miâm</i>.',
+      examples: [
+        { fa: 'فردا به آلمان می‌روم.', it: 'Domani vado in Germania.' },
+        { fa: 'جمعه می‌رم ترکیه.', it: 'Venerdì vado in Turchia.' },
+        { fa: 'پدرم از فرانسه می‌آید.', it: 'Mio padre arriva dalla Francia.', alt: ['Mio padre viene dalla Francia.'] },
+        { fa: 'کی از ایران میای؟', it: 'Quando torni dall\'Iran?', alt: ['Quando vieni dall\'Iran?'] },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "vado in Italia" (scritto)?', why: 'Be = a, in, e miravam = vado. Az è "da", miâyam "vengo".' },
+        { q: 'Quale vuol dire "arriva dall\'Inghilterra"?', why: 'Az + luogo + miâyad, "viene". Ahl-e Engelestân ast vuol dire "è originaria dell\'Inghilterra".' },
+        { q: 'Come si dice di solito "be Âlmân miravam" (vado in Germania) nel parlato?', why: 'Nel parlato be sparisce e il luogo spesso va dopo il verbo.' },
       ],
     },
     dialogue: [

@@ -106,7 +106,7 @@ export function allSpeech(): SpeechItem[] {
         add(s.fa, `${at} · sentences${by(s)}`, { tr: s.tr, en: s.en, voice: sentenceVoice(s, u.id) })
         s.tiles.forEach((t, i) => add(t, `${at} · sentence tiles`, { tr: s.trTiles[i] }))
       }
-      for (const e of u.grammar.examples) add(e.fa, `${at} · grammar${by(e)}`, { tr: e.tr, en: e.en, voice: sentenceVoice(e, u.id) })
+      for (const e of [...u.grammar.examples, ...(u.grammar2?.examples ?? [])]) add(e.fa, `${at} · grammar${by(e)}`, { tr: e.tr, en: e.en, voice: sentenceVoice(e, u.id) })
       // "Change it" drills: the given sentence and the model answer, in the narrator's voice.
       for (const x of u.grammar.transforms ?? []) for (const p of [x.from, x.to]) add(p.fa, `${at} · change it`, { tr: p.tr, en: p.en })
       const voices = dialogueVoices(u)

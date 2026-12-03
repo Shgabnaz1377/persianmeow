@@ -49,6 +49,21 @@ export const IT_B2: CourseTr = {
         { from: "La fabbrica ha inquinato l'acqua del fiume.", to: "L'acqua del fiume è stata inquinata." },
       ],
     },
+    grammar2: {
+      title: 'Il passivo dopo i verbi modali: bâyad anjâm shavad',
+      body: 'Dopo <b>bâyad</b>, <b>nabâyad</b>, <b>momken ast</b> e <b>tavânestan</b>, il passivo mette <b>shodan</b> al <b>congiuntivo</b>: <i>bâyad anjâm shavad</i> "deve essere fatto", <i>mitavânad hal shavad</i> "può essere risolto". <i>bâyad</i> non cambia mai, mentre <i>tavânestan</i> e <i>shodan</i> concordano entrambi con il soggetto: <i>in moshkelât mitavânand hal shavand</i>. Per un dovere passato non compiuto ("avrebbe dovuto essere fatto") si usa <i>bâyad</i> + il passato progressivo: <i>bâyad zudtar anjâm mishod</i>.',
+      examples: [
+        { fa: 'این مشکل باید هر چه زودتر حل شود.', it: 'Questo problema deve essere risolto al più presto.' },
+        { fa: 'بخش بزرگی از زباله‌ها می‌تواند بازیافت شود.', it: 'Gran parte dei rifiuti può essere riciclata.' },
+        { fa: 'این درخت‌ها نباید قطع شوند.', it: 'Questi alberi non devono essere abbattuti.' },
+        { fa: 'این طرح باید سال‌ها پیش اجرا می‌شد.', it: 'Questo progetto avrebbe dovuto essere attuato anni fa.' },
+      ],
+      checks: [
+        { q: 'Quale significa "La foresta deve essere protetta"?', why: 'Dopo bâyad, shodan va al congiuntivo: hefz shavad. hefz konad sarebbe attivo, "deve proteggere".' },
+        { q: 'Quale significa "Questi problemi possono essere risolti"?', why: 'tavânestan + il congiuntivo di shodan, entrambi concordati con il soggetto: mitavânand hal shavand.' },
+        { q: 'Quale significa "I rifiuti avrebbero dovuto essere raccolti ieri"?', why: 'Un dovere passato non compiuto: bâyad + passato progressivo, mishodand.' },
+      ],
+    },
     dialogue: [
       { fa: 'ساسان، دیدی شهرداری سطل\u200cهای بازیافت گذاشته؟', it: 'Sasan, hai visto che il comune ha messo i cassonetti per la differenziata?' },
       { fa: 'آره، ولی فکر نکنم کسی ازشون استفاده کنه.', it: 'Sì, ma non credo che qualcuno li userà.' },
@@ -319,6 +334,21 @@ export const IT_B2: CourseTr = {
         { q: 'Quale significa "Se mi avessi chiamato, sarei venuto"?', why: 'Irreale nel passato: trapassato dopo agar (zang zade budi), passato progressivo nella conseguenza.' },
       ],
     },
+    grammar2: {
+      title: 'Desideri e rimpianti: kâsh',
+      body: '<b>kâsh</b> (o <i>ey kâsh</i>) significa "magari", "se solo", e il tempo che segue dice di che desiderio si tratta. Per qualcosa che può ancora succedere si usa il <b>congiuntivo presente</b>: <i>kâsh biâyad</i> "speriamo che venga". Per qualcosa di irreale nel presente si usa il <b>passato progressivo</b> (passato semplice per <i>dâshtan</i> e <i>budan</i>): <i>kâsh pul dâshtam</i> "magari avessi soldi". Per un rimpianto sul passato si usa il <b>trapassato</b>: <i>kâsh rafte budam</i> "magari ci fossi andato"; e per sperare che qualcosa sia già successo, il <b>congiuntivo passato</b>: <i>kâsh reside bâshad</i> "speriamo che sia arrivato".',
+      examples: [
+        { fa: 'کاش فردا هوا خوب باشد.', it: 'Speriamo che domani faccia bel tempo.' },
+        { fa: 'کاش ماشین داشتم.', it: 'Magari avessi la macchina.' },
+        { fa: 'کاش آن روز با تو آمده بودم.', it: 'Magari quel giorno fossi venuto con te.' },
+        { fa: 'کاش نامه‌ام به دستش رسیده باشد.', it: 'Speriamo che la mia lettera gli sia arrivata.' },
+      ],
+      checks: [
+        { q: 'Quale significa "Magari avessi studiato di più"?', why: 'Un rimpianto sul passato vuole il trapassato: khânde budam.' },
+        { q: 'Quale significa "Speriamo che stasera chiami"?', why: 'Un desiderio che può ancora avverarsi vuole il congiuntivo presente: zang bezanad.' },
+        { q: 'Quale significa "Magari sapessi la risposta"?', why: 'Qualcosa di irreale nel presente vuole il passato progressivo: midânestam.' },
+      ],
+    },
     dialogue: [
       { fa: 'دیروز چرا نیومدی جلسه؟', it: 'Perché ieri non sei venuta alla riunione?' },
       { fa: 'تو ترافیک گیر کرده بودم. اگه زودتر راه افتاده بودم، می\u200cرسیدم.', it: 'Ero bloccata nel traffico. Se fossi partita prima, ce l\'avrei fatta.' },
@@ -406,6 +436,21 @@ export const IT_B2: CourseTr = {
         { q: 'Quale significa "Anche se faceva freddo, siamo usciti"?', why: 'bâ vojud-e inke introduce un fatto reale, quindi indicativo: sard bud.' },
       ],
     },
+    grammar2: {
+      title: 'Si può: mitavân e nemitavân + infinito breve',
+      body: 'Al livello B1 hai visto <i>bâyad</i> e <i>mishavad</i> con l\'infinito breve per le regole generali. Il persiano scritto usa allo stesso modo <b>mitavân</b> ("si può") e <b>nemitavân</b> ("non si può"): <i>mitavân goft ke…</i> "si può dire che…". <i>mitavân</i> non prende desinenze personali, e il verbo che segue è la semplice radice del passato, non il congiuntivo: <i>bâyad paziroft</i>, <i>nemitavân enkâr kard</i>. È il corrispondente scritto del parlato <i>mishe</i>: <i>mishe goft</i> = <i>mitavân goft</i>.',
+      examples: [
+        { fa: 'می‌توان گفت که این کتاب بهترین اثر اوست.', it: 'Si può dire che questo libro sia la sua opera migliore.' },
+        { fa: 'بدون پول نمی‌توان کار بزرگی کرد.', it: 'Senza soldi non si può fare niente di grande.' },
+        { fa: 'باید پذیرفت که اشتباه کرده‌ایم.', it: 'Bisogna ammettere che abbiamo sbagliato.' },
+        { fa: 'از بالای این برج می‌توان تمام شهر را دید.', it: 'Dalla cima di questa torre si vede tutta la città.' },
+      ],
+      checks: [
+        { q: 'Quale significa "Si può dire che…"?', why: 'mitavân impersonale + l\'infinito breve goft, senza desinenza personale.' },
+        { q: 'Quale significa "Questo problema non si può ignorare"?', why: 'nemitavân + infinito breve: nâdide gereft. Con una desinenza personale (nemitavânam) il verbo seguente andrebbe al congiuntivo.' },
+        { q: 'Qual è la forma impersonale di "bisogna accettare"?', why: 'L\'infinito breve è la radice del passato paziroft, non l\'infinito completo paziroftan.' },
+      ],
+    },
     dialogue: [
       { fa: 'کاری که بهت پیشنهاد دادنو قبول کردی؟', it: 'Hai accettato il lavoro che ti hanno offerto?' },
       { fa: 'هنوز نه. با اینکه حقوقش خوبه، خیلی از خونه دوره.', it: 'Non ancora. Anche se lo stipendio è buono, è lontanissimo da casa.' },
@@ -491,6 +536,21 @@ export const IT_B2: CourseTr = {
         { q: 'Ali ha detto: «خسته\u200cام». Quale frase lo riferisce correttamente?', why: 'Un\'affermazione mantiene l\'indicativo e il tempo originale; cambia solo la persona (-am → ast).' },
         { q: 'Quale significa "Mi ha detto di sedermi"?', why: 'Un ordine riferito vuole il congiuntivo: beneshinam.' },
         { q: 'Qual è l\'espressione nominale formale per "il calo del consumo d\'acqua"?', why: 'Nominalizzazione con l\'ezâfe: kâhesh-e masraf-e âb.' },
+      ],
+    },
+    grammar2: {
+      title: "Causa, scopo e conseguenza: be 'ellat-e, be manzur-e, dar natije, banâbarin",
+      body: "Notiziari e rapporti collegano cause e conseguenze con connettivi formali. <b>be 'ellat-e</b> (\"a causa di\") e <b>be manzur-e</b> (\"allo scopo di, per\") sono seguiti da un nome: <i>be 'ellat-e barf</i>, <i>be manzur-e kâhesh-e terâfik</i>; davanti a un'intera frase si aggiunge <i>inke</i>, con il congiuntivo dopo <i>be manzur-e inke</i>. La conseguenza apre una nuova frase con <b>dar natije</b> (\"di conseguenza\") o <b>banâbarin</b> (\"quindi, pertanto\"). Nel parlato si dice invece <i>be khâter-e</i>, <i>barâ-ye</i> e <i>barâ-ye hamin</i>.",
+      examples: [
+        { fa: 'پرواز به علت مه دو ساعت تأخیر داشت.', it: 'Il volo ha avuto due ore di ritardo a causa della nebbia.' },
+        { fa: 'به منظور کاهش ترافیک، ساعت کار ادارات تغییر کرد.', it: 'Per ridurre il traffico, l\'orario degli uffici è stato cambiato.' },
+        { fa: 'قیمت بنزین افزایش یافت؛ در نتیجه، هزینه‌ی حمل و نقل هم بالا رفت.', it: 'Il prezzo della benzina è aumentato; di conseguenza, sono saliti anche i costi dei trasporti.' },
+        { fa: 'مدیر بیمار است؛ بنابراین جلسه برگزار نمی‌شود.', it: 'Il direttore è malato; pertanto la riunione non si terrà.' },
+      ],
+      checks: [
+        { q: 'Quale significa "a causa della neve"?', why: "be 'ellat-e + nome indica la causa; be manzur-e indica uno scopo." },
+        { q: 'Quale completa «… کاهش آلودگی هوا، از دوچرخه استفاده کنید» ("Per ridurre l\'inquinamento dell\'aria, usate la bicicletta")?', why: 'Uno scopo davanti a un nome: be manzur-e kâhesh-e âludegi.' },
+        { q: 'Quale significa "I prezzi sono saliti; di conseguenza le vendite sono calate"?', why: 'dar natije apre la frase che indica la conseguenza.' },
       ],
     },
     dialogue: [
@@ -967,6 +1027,21 @@ export const IT_B2: CourseTr = {
         { q: 'L\'appartamento è piccolo. Quale connettivo aggiunge un vantaggio che compensa: "…, è in centro"?', why: 'dar avaz ("in compenso, in cambio") introduce qualcosa che compensa lo svantaggio.' },
       ],
     },
+    grammar2: {
+      title: 'Non solo… ma anche: na tanhâ … balke',
+      body: '<b>na tanhâ … balke … ham</b> significa "non solo … ma anche"; nello scritto <i>niz</i> sostituisce spesso <i>ham</i>, e nel parlato <i>na faghat</i> sostituisce <i>na tanhâ</i>. <i>na tanhâ</i> va subito prima della parte che si vuole mettere in risalto: <i>na tanhâ man, balke hame</i> "non solo io, ma tutti". Da solo, <b>balke</b> segue una negazione e mette qualcos\'altro al suo posto: <i>moshkel pul nist, balke vaght ast</i> "il problema non sono i soldi, bensì il tempo". <i>vali</i> ("ma") aggiunge solo un contrasto; <i>balke</i>, come "bensì", sostituisce ciò che è stato negato.',
+      examples: [
+        { fa: 'این گوشی نه تنها گران است، بلکه کیفیت خوبی هم ندارد.', it: 'Questo telefono non solo è caro, ma non è nemmeno di buona qualità.' },
+        { fa: 'شواهد نه تنها ادعای او را تأیید نمی‌کنند، بلکه خلاف آن را نشان می‌دهند.', it: 'Le prove non solo non confermano la sua affermazione, ma dimostrano il contrario.' },
+        { fa: 'مشکل اصلی پول نیست، بلکه وقت است.', it: 'Il problema principale non sono i soldi, bensì il tempo.' },
+        { fa: 'او نه فقط به من، بلکه به همه دروغ گفت.', it: 'Ha mentito non solo a me, ma a tutti.' },
+      ],
+      checks: [
+        { q: 'Quale significa "Il problema non è il prezzo, bensì la qualità"?', why: 'balke segue una negazione e sostituisce ciò che è stato negato; vali aggiungerebbe solo un contrasto.' },
+        { q: 'Quale significa "Sa non solo il persiano, ma anche l\'arabo"?', why: 'na tanhâ … balke … ham: "non solo … ma anche".' },
+        { q: 'Quale significa "Non solo gli studenti, ma anche i professori erano contenti"?', why: 'na tanhâ va subito prima della parte messa in risalto: na tanhâ dâneshjuhâ.' },
+      ],
+    },
     dialogue: [
       { fa: 'به نظرم باید ماشین شخصی رو کلاً از مرکز شهر ممنوع کنن.', it: 'Secondo me dovrebbero vietare del tutto le auto private in centro.' },
       { fa: 'با اینکه هوا آلوده\u200cست، این کار خیلیا رو اذیت می\u200cکنه.', it: 'Anche se l\'aria è inquinata, questo creerebbe problemi a molta gente.' },
@@ -1029,6 +1104,21 @@ export const IT_B2: CourseTr = {
         { q: 'Quale è il nome "stanchezza"?', why: 'khaste finisce con una h muta, quindi prende -egi: khastegi.' },
         { q: 'Quale nome deriva da âmukhtan ("imparare, insegnare")?', why: '-esh va sul tema del presente (âmuz), non su quello del passato (âmukht).' },
         { q: 'Qual è il modo formale per dire "l\'aumento dell\'uso di internet"?', why: 'Due nomi legati dall\'ezâfe: afzâyesh-e estefâde, poi az internet.' },
+      ],
+    },
+    grammar2: {
+      title: 'I participi: nevisande e neveshte-shode',
+      body: 'Aggiungendo <b>-ande</b> alla <b>radice del presente</b> si indica chi compie l\'azione: <i>nevis → nevisande</i> "scrittore", <i>khân → khânande</i> "cantante, lettore". Con <i>konande</i> ("che fa, che rende") si formano anche aggettivi attivi: <i>negarân-konande</i> "preoccupante", <i>khaste-konande</i> "stancante". Il <b>participio passato</b> (radice del passato + <i>-e</i>) è l\'aggettivo passivo: <i>dar-e baste</i> "la porta chiusa"; con i verbi composti prende <i>shode</i>: <i>dâdehâ-ye jam\'âvari-shode</i> "i dati raccolti". Quindi <i>-ande</i> è attivo, come il nostro participio presente in "-ante", e <i>-e</i> / <i>-shode</i> è passivo, come "-ato".',
+      examples: [
+        { fa: 'نویسنده‌ی این کتاب یک دانشمند جوان است.', it: 'L\'autore di questo libro è un giovane scienziato.' },
+        { fa: 'نتیجه‌ی این پژوهش نگران‌کننده است.', it: 'Il risultato di questa ricerca è preoccupante.' },
+        { fa: 'داده‌های جمع‌آوری‌شده در آزمایشگاه بررسی می‌شوند.', it: 'I dati raccolti vengono esaminati in laboratorio.' },
+        { fa: 'متن‌های نوشته‌شده با هوش مصنوعی همیشه درست نیستند.', it: 'I testi scritti con l\'intelligenza artificiale non sono sempre corretti.' },
+      ],
+      checks: [
+        { q: 'Quale parola significa "lettore" (o "cantante")?', why: '-ande sulla radice del presente khân indica chi compie l\'azione. khânde è il participio passato, "letto".' },
+        { q: 'Quale significa "il testo tradotto"?', why: 'Aggettivo passivo da un verbo composto: tarjome-shode, "che è stato tradotto".' },
+        { q: 'Quale parola significa "stancante"?', why: '-konande forma un aggettivo attivo: khaste-konande, "che stanca". khaste-shode significa "sfinito".' },
       ],
     },
     dialogue: [
@@ -1116,6 +1206,21 @@ export const IT_B2: CourseTr = {
         { q: 'Quale significa "prima è, meglio è"?', why: 'Tutte e due le metà vogliono un comparativo: zudtar, behtar.' },
         { q: 'Completa: «هر چه بیشتر بخوانی، … یاد می\u200cگیری»', why: 'Anche la seconda metà prende il comparativo (-tar), non il superlativo (-tarin).' },
         { q: 'Quale significa "Più diventa caro, meno persone lo comprano"?', why: 'har che + gerântar, poi kamtar kasi, "meno persone".' },
+      ],
+    },
+    grammar2: {
+      title: 'Frazioni, percentuali e decimali',
+      body: 'Una frazione è un numero cardinale seguito da un ordinale: <i>yek sevvom</i> "un terzo", <i>se chahârom</i> "tre quarti", <i>do panjom</i> "due quinti", come in italiano. "Mezzo" è <b>nim</b> subito prima di una misura (<i>nim kilo</i>), mentre davanti a un nome si dice <b>nesf-e</b> o <i>nimi az</i> (<i>nesf-e darâmad</i> "metà del reddito"). "Per cento" è <b>darsad</b>, e la virgola dei decimali si legge <b>momayyez</b>: <i>se momayyez panj darsad</i> "3,5 per cento". La quota si lega a ciò di cui fa parte con l\'ezâfe o con <i>az</i>: <i>si darsad-e darâmad</i> o <i>si darsad az darâmad</i>.',
+      examples: [
+        { fa: 'یک سوم درآمدش را پس‌انداز می‌کند.', it: 'Risparmia un terzo del suo reddito.' },
+        { fa: 'سه چهارم مردم با این طرح موافق هستند.', it: 'Tre quarti della gente sono d\'accordo con questo progetto.' },
+        { fa: 'نرخ تورم به سی و دو درصد رسید.', it: 'Il tasso d\'inflazione ha raggiunto il trentadue per cento.' },
+        { fa: 'رشد اقتصادی دو ممیز پنج درصد بود.', it: 'La crescita economica è stata del 2,5 per cento.' },
+      ],
+      checks: [
+        { q: 'Quale significa "due terzi"?', why: 'Prima il cardinale, poi l\'ordinale: do sevvom.' },
+        { q: 'Come si legge 4,5 in un notiziario?', why: 'La virgola dei decimali si legge momayyez. Nel parlato si sente anche chahâr-o nim.' },
+        { q: 'Quale significa "il trenta per cento del reddito"?', why: 'Numero + darsad, poi l\'ezâfe verso ciò di cui è una parte: si darsad-e darâmad.' },
       ],
     },
     dialogue: [
@@ -1300,6 +1405,21 @@ export const IT_B2: CourseTr = {
         { q: 'Quale riga va bene alla fine di una lettera formale?', why: 'Le altre due sono saluti affettuosi e informali per familiari e amici.' },
       ],
     },
+    grammar2: {
+      title: 'Pronomi di rispetto: ishân, jenâb-e âli e bande',
+      body: 'Il persiano formale innalza l\'altro e abbassa sé stessi. Per "lui" o "lei" si usa <b>ishân</b> con il verbo al <b>plurale</b>, anche per una sola persona: <i>ishân tashrif âvardand</i> "è arrivato". Per "Lei", le lettere e il parlato cortese usano <b>jenâb-e âli</b> con un uomo e <b>sarkâr-e âli</b> con una donna, con il verbo di <i>shomâ</i>. Per "io", <b>bande</b> ("il vostro servo") sostituisce <i>man</i>, con il normale verbo alla prima persona: <i>bande arz kardam</i>. Davanti a un nome si scrive <i>jenâb-e âghâ-ye…</i> o <i>sarkâr khânom-e…</i>, come il nostro "Gentile Sig. / Gentile Sig.ra".',
+      examples: [
+        { fa: 'ایشان فردا صبح تشریف می‌آورند.', it: 'Lei verrà domani mattina.' },
+        { fa: 'نظر جناب عالی در این مورد چیست؟', it: 'Qual è la Sua opinione in merito?' },
+        { fa: 'بنده دیروز با سرکار خانم احمدی تماس گرفتم.', it: 'Ieri ho contattato la signora Ahmadi.' },
+        { fa: 'اگر اجازه بفرمایید، بنده توضیح می‌دهم.', it: 'Se mi permette, spiego io.' },
+      ],
+      checks: [
+        { q: 'Quale è giusto per "Lui (con rispetto) è arrivato"?', why: 'ishân vuole sempre il verbo al plurale, anche per una sola persona.' },
+        { q: 'In una lettera formale, quale parola sostituisce «من» ("io")?', why: 'bande abbassa chi parla. jenâb-e âli significa "Lei" e ishân "lui, lei".' },
+        { q: 'Come ci si rivolge alla signora Karimi in una lettera?', why: 'sarkâr khânom per una donna, jenâb-e âghâ-ye per un uomo.' },
+      ],
+    },
     dialogue: [
       { fa: 'لیلا، یه دقیقه وقت داری؟ می\u200cخوام برای شرکت اینترنت یه نامه\u200cی شکایت بنویسم.', it: 'Leila, hai un minuto? Voglio scrivere una lettera di reclamo alla compagnia di internet.' },
       { fa: 'باز چی شده؟ دوباره قطع شده؟', it: 'Che è successo stavolta? È saltato di nuovo?' },
@@ -1472,6 +1592,21 @@ export const IT_B2: CourseTr = {
         { q: 'Che cosa è più naturale in una guida: "Questo ponte è stato costruito 400 anni fa (ed è ancora qui)"?', why: 'Il ponte è ancora in piedi, quindi va bene il passato prossimo. sâkhte mishod vorrebbe dire "veniva costruito".' },
       ],
     },
+    grammar2: {
+      title: 'Anni, decenni e secoli: shamsi e milâdi',
+      body: 'Un anno si dice con <b>sâl-e</b> + il numero, poi il calendario: <b>shamsi</b> per il calendario solare iraniano, <b>milâdi</b> per quello occidentale (e <i>ghamari</i> per quello lunare islamico): <i>sâl-e hezâr-o nohsad-o shesh-e milâdi</i> "il 1906 d.C.". I secoli vogliono l\'ordinale dopo <b>gharn-e</b>: <i>gharn-e bistom</i> "il ventesimo secolo"; "a.C." è <i>pish az milâd</i>. Un decennio è <b>dahe-ye</b> + le decine: <i>dahe-ye panjâh</i> "gli anni Cinquanta". In Iran di solito si intendono gli anni 1350 shamsi, cioè più o meno gli anni Settanta.',
+      examples: [
+        { fa: 'اولین مجلس ایران در سال هزار و نهصد و شش میلادی افتتاح شد.', it: 'Il primo parlamento iraniano fu inaugurato nel 1906 d.C.' },
+        { fa: 'این کاخ در قرن هفدهم ساخته شده است.', it: 'Questo palazzo è stato costruito nel diciassettesimo secolo.' },
+        { fa: 'پدر و مادرم در دهه‌ی پنجاه دانشجو بودند.', it: 'I miei genitori erano studenti negli anni Cinquanta (gli anni 1350, cioè gli anni Settanta).' },
+        { fa: 'کوروش در قرن ششم پیش از میلاد زندگی می‌کرد.', it: 'Ciro visse nel sesto secolo a.C.' },
+      ],
+      checks: [
+        { q: 'Quale significa "il ventesimo secolo"?', why: 'I secoli vogliono l\'ordinale: gharn-e bistom. bist gharn significa "venti secoli".' },
+        { q: 'Quale parola indica un anno del calendario occidentale?', why: 'milâdi è d.C.; shamsi è il calendario solare iraniano e ghamari quello lunare islamico.' },
+        { q: 'Quale significa "negli anni Sessanta", come lo dicono gli iraniani?', why: 'dahe-ye + le decine. In Iran dahe-ye shast indica di solito gli anni 1360 shamsi, più o meno gli anni Ottanta.' },
+      ],
+    },
     dialogue: [
       { fa: 'آرتمیس، می\u200cدونستی تخت جمشید رو داریوش شروع کرده؟', it: 'Artemis, lo sapevi che è stato Dario a cominciare Persepoli?' },
       { fa: 'نه، فکر می\u200cکردم کوروش ساخته.', it: 'No, pensavo che l\'avesse costruita Ciro.' },
@@ -1558,6 +1693,21 @@ export const IT_B2: CourseTr = {
         { q: 'Quale significa "Il film sembra lungo"?', why: 'Aggettivo + be nazar residan. Il be non si può togliere, e be nazar-e man significa "secondo me".' },
         { q: 'Quale significa "Faceva così freddo che siamo rimasti a casa"?', why: 'ân-ghadr va prima dell\'aggettivo e la conseguenza comincia con ke, non con tâ.' },
         { q: 'Quale significa "La storia era così lenta che mi sono addormentato"?', why: 'Una conseguenza che è avvenuta davvero vuole il passato normale (bord), non il congiuntivo.' },
+      ],
+    },
+    grammar2: {
+      title: 'Preposizioni composte: dar mowred-e, be onvân-e, az taraf-e, bar asâs-e',
+      body: 'Molte preposizioni persiane sono formate da una preposizione breve + un nome + l\'<b>ezâfe</b>: <b>dar mowred-e</b> "riguardo a", <b>be onvân-e</b> "come, in qualità di", <b>az taraf-e</b> "da parte di, a nome di" e <b>bar asâs-e</b> "basato su". Siccome finiscono con l\'ezâfe, la parola seguente si attacca direttamente: <i>be onvân-e kârgardân</i> "come regista". Con un pronome si può usare invece una desinenza: <i>dar mowredash</i> "al riguardo". <i>dar mowred-e</i> è un po\' più formale di <i>darbâre-ye</i>, e nelle recensioni si usano entrambi.',
+      examples: [
+        { fa: 'این فیلم بر اساس یک داستان واقعی ساخته شده است.', it: 'Questo film è tratto da una storia vera.' },
+        { fa: 'منتقدها در مورد پایان فیلم با هم موافق نیستند.', it: 'I critici non sono d\'accordo sul finale del film.' },
+        { fa: 'او جایزه را از طرف کارگردان دریافت کرد.', it: 'Ha ritirato il premio a nome del regista.' },
+        { fa: 'این بازیگر اول به عنوان خواننده مشهور شد.', it: 'Questo attore è diventato famoso prima come cantante.' },
+      ],
+      checks: [
+        { q: 'Quale significa "basato su un libro"?', why: 'La forma fissa è bar asâs-e, "sulla base di".' },
+        { q: 'Quale significa "Ha parlato a nome degli attori"?', why: 'az taraf-e significa "a nome di"; be taraf-e significa "verso".' },
+        { q: 'Quale significa "Ha lavorato in questo film come attrice"?', why: 'be onvân-e significa "come, in qualità di"; dar mowred-e significa "riguardo a".' },
       ],
     },
     dialogue: [

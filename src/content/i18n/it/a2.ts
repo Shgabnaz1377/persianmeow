@@ -95,6 +95,21 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "una borsa economica"?', why: 'yek va prima del nome e l\'aggettivo lo segue. Con râ diventerebbe "la borsa economica" come oggetto.' },
       ],
     },
+    grammar2: {
+      title: 'Ogni, tutti, alcuni, un po\': har, hame, chand, kami',
+      body: '<b>har</b> ("ogni") va prima di un nome singolare: <i>har ruz</i>, "ogni giorno". <b>hame-ye</b> ("tutti i") va prima di un plurale: <i>hame-ye maghâzehâ</i>, "tutti i negozi"; da solo, <i>hame</i> vuol dire "tutti". <b>chand</b> ("alcuni") funziona come un numero, con il nome al singolare: <i>chand ketâb</i>, nel parlato <i>chand tâ ketâb</i>. <b>kami</b> ("un po\' di", nel parlato <i>ye kam</i>) si usa per le cose che non si contano: <i>kami pul</i>. <b>kheyli az</b> ("molti dei") prende il plurale: <i>kheyli az maghâzehâ</i>.',
+      examples: [
+        { fa: 'هر روز نان می‌خرم.', it: 'Compro il pane ogni giorno.' },
+        { fa: 'همه‌ی مغازه‌ها گران هستند.', it: 'Tutti i negozi sono cari.' },
+        { fa: 'خیلی از مغازه‌ها جمعه باز نیستند.', it: 'Molti negozi il venerdì non sono aperti.' },
+        { fa: 'یه کم تخفیف می‌دید؟', it: 'Mi fa un piccolo sconto? (parlato)' },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "tutti i negozi"?', why: 'hame-ye + un plurale vuol dire "tutti i …". har e chand vogliono il nome al singolare.' },
+        { q: 'Parlato: quale vuol dire "alcune camicie"?', why: 'Come un numero, chand (tâ) va prima del nome, e il nome resta al singolare.' },
+        { q: 'Quale completa "… pul dâram" per dire "ho un po\' di soldi"?', why: 'kami si usa per le cose che non si contano, come i soldi o l\'acqua. chand è per le cose che si contano: chand ketâb.' },
+      ],
+    },
     dialogue: [
       { fa: 'سلام خانم، بفرمایید.', it: 'Buongiorno signora, prego, dica.' },
       { fa: 'سلام. این پیرهن آبی چنده؟', it: 'Buongiorno. Quanto costa questo vestito blu?' },
@@ -147,6 +162,21 @@ export const IT_A2: CourseTr = {
         { q: 'Parlato: quale vuol dire "Vorremmo due doogh"?', why: 'Dopo un numero il nome resta al singolare, e -im è "noi". mikhâm vuol dire "voglio".' },
         { q: 'Quale vuol dire "per me"?', why: 'barâ-ye ("per") va prima della persona e si lega a essa con l\'ezâfe. barâ-ye manam vuol dire "anche per me".' },
         { q: 'Qual è il modo più cortese per dire "Vorrei un tè"?', why: 'mikhâstam è un "vorrei" gentile. ye chây dâram vuol dire "ho un tè".' },
+      ],
+    },
+    grammar2: {
+      title: 'Niente, nessuno, da nessuna parte: hich + verbo negativo',
+      body: '<b>hich</b> vuol dire "nessun, niente", e va sempre con un <b>verbo negativo</b>, come in italiano "non voglio niente": <i>hich chiz nemikhâham</i>. Davanti ad altri nomi prende <b>-i</b>: <i>hich mizi khâli nist</i>, "nessun tavolo è libero". <b>hichkas</b> vuol dire "nessuno" e <b>hichjâ</b> "da nessuna parte". Nel parlato "niente" è <span class="fa">هیچی</span> (<i>hichi</i>), anche come risposta di una parola.',
+      examples: [
+        { fa: 'من هیچ چیز نمی‌خواهم، فقط آب.', it: 'Non voglio niente, solo acqua.' },
+        { fa: 'امروز هیچ‌کس در رستوران نیست.', it: 'Oggi non c\'è nessuno al ristorante.' },
+        { fa: 'ببخشید، هیچ میزی خالی نیست.', it: 'Mi dispiace, non c\'è nemmeno un tavolo libero.' },
+        { fa: 'هیچی نمی‌خوام، مرسی.', it: 'Non voglio niente, grazie. (parlato)' },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "Non voglio niente"?', why: 'hich va all\'inizio e vuole sempre un verbo negativo: nemikhâham.' },
+        { q: 'Quale vuol dire "Qui non c\'è nessuno"?', why: 'hichkas è "nessuno" e prende il negativo nist. hichjâ vuol dire "da nessuna parte".' },
+        { q: 'Parlato: il cameriere chiede "chiz-e dige-i nemikhâid?". Quale risposta vuol dire "Niente"?', why: 'hichi è il "niente" del parlato. hichkas è "nessuno" e hichjâ "da nessuna parte".' },
       ],
     },
     dialogue: [
@@ -255,6 +285,21 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "Mi piace dipingere"?', why: 'Prima viene l\'attività con râ, poi dust dâram; il verbo va in fondo.' },
         { q: 'Parlato: quale vuol dire "Non vado mai al cinema"?', why: 'hichvaght vuole il verbo negativo: nemiram. hamishe nemiram vorrebbe dire "non ci vado sempre".' },
         { q: 'Quale parola vuol dire "di solito"?', why: 'hamishe è "sempre" e gâhi è "a volte".' },
+      ],
+    },
+    grammar2: {
+      title: 'Quanto spesso, con precisione: har hafte, hafte-i do bâr, aslan',
+      body: 'Per una cadenza regolare usa <b>har</b> + la parola di tempo: <i>har ruz</i>, "ogni giorno", <i>har hafte</i>, "ogni settimana". Per "due volte alla settimana" aggiungi <b>-i</b> alla parola di tempo, poi il numero e <b>bâr</b> ("volta"): <i>hafte-i do bâr</i>. Per chiedere "ogni quanto?" si dice <i>chand vaght yek bâr?</i>, nel parlato <i>chand vaght ye bâr?</i>. <b>aslan</b> con un verbo negativo vuol dire "per niente": <i>aslan varzesh nemikonam</i>, "non faccio per niente sport".',
+      examples: [
+        { fa: 'هر هفته به استخر می‌روم.', it: 'Vado in piscina ogni settimana.' },
+        { fa: 'هفته‌ای دو بار ورزش می‌کنم.', it: 'Faccio sport due volte alla settimana.' },
+        { fa: 'چند وقت یه بار سینما می‌ری؟', it: 'Ogni quanto vai al cinema? (parlato)' },
+        { fa: 'اصلاً تلویزیون نمی‌بینم.', it: 'Non guardo per niente la TV.' },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "due volte alla settimana"?', why: 'La parola di tempo prende -i e viene prima, poi il numero e bâr: hafte-i do bâr.' },
+        { q: 'Quale vuol dire "Non bevo per niente caffè"?', why: 'aslan, "per niente", va con un verbo negativo, proprio come hichvaght.' },
+        { q: 'Quale chiede "Ogni quanto nuoti?"', why: 'chand vaght yek bâr chiede ogni quanto. key chiede "quando?".' },
       ],
     },
     dialogue: [
@@ -417,6 +462,21 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "da Teheran a Isfahan"?', why: 'az = "da" e tâ = "a, fino a", nello stesso ordine dell\'italiano.' },
         { q: 'Quale vuol dire "alle nove e mezza"?', why: 'sâ\'at-e + l\'ora, poi o nim, "e mezza". noh sâ\'at o nim è una durata: "nove ore e mezza".' },
         { q: 'Parlato: quale vuol dire "Ci vogliono due ore"?', why: 'Il tempo "tira la lunghezza": tul mikeshe. mikesham vorrebbe dire "tiro".' },
+      ],
+    },
+    grammar2: {
+      title: 'Numeri grandi e prezzi: sad, hezâr, milyun',
+      body: '<b>sad</b> è 100, <b>hezâr</b> 1.000 e <b>milyun</b> 1.000.000; vengono dopo il numero che li conta: <i>se hezâr</i>, <i>do milyun</i>. Alcune centinaia sono una parola sola: <i>devist</i> (200), <i>sisad</i> (300), <i>pânsad</i> (500). Le parti si uniscono con <b>o</b> ("e"): <i>do hezâr o pânsad</i>, 2.500. I prezzi si dicono in <b>tomân</b> (nel parlato <i>toman</i>); un toman vale dieci <b>riyâl</b>, l\'unità stampata su biglietti e banconote.',
+      examples: [
+        { fa: 'بلیت قطار پانصد هزار تومان است.', it: 'Il biglietto del treno costa cinquecentomila toman.' },
+        { fa: 'بیست هزار ریال یعنی دو هزار تومان.', it: 'Ventimila rial sono duemila toman.' },
+        { fa: 'بلیت هواپیما دو میلیون و دویست هزار تومنه.', it: 'Il biglietto aereo costa due milioni e duecentomila toman. (parlato)' },
+        { fa: 'تاکسی تا فرودگاه چند می‌شه؟ سیصد و پنجاه هزار تومن.', it: 'Quanto costa un taxi fino all\'aeroporto? Trecentocinquantamila toman. (parlato)' },
+      ],
+      checks: [
+        { q: 'Quale è 2.500?', why: 'Prima le migliaia, poi le centinaia, unite con o: do hezâr o pânsad. devist o panjâh è 250.' },
+        { q: 'Quale è 200?', why: '200 ha una parola sua, devist; in Iran non si dice do sad. bist è 20.' },
+        { q: 'Un biglietto costa 50.000 toman. Quanti rial sono?', why: 'Un toman vale dieci rial, quindi aggiungi uno zero: 50.000 toman = 500.000 rial.' },
       ],
     },
     dialogue: [
@@ -646,6 +706,21 @@ export const IT_A2: CourseTr = {
         { from: 'Quando vieni?', to: 'Quando sei arrivato?' },
       ],
     },
+    grammar2: {
+      title: 'Due radici: rav e raft, bin e did',
+      body: 'Ogni verbo ha due radici. La <b>radice del passato</b> è sempre l\'infinito meno <b>-an</b>: <i>didan</i> → <i>did</i>. La <b>radice del presente</b>, che si usa con <i>mi-</i> e nell\'imperativo, è spesso diversa e va imparata insieme al verbo: <i>raft</i> / <i>rav</i>, <i>did</i> / <i>bin</i>, <i>kard</i> / <i>kon</i>, <i>goft</i> / <i>gu</i>, <i>âmad</i> / <i>â</i>. I verbi in <b>-idan</b> sono regolari: togli -idan e hai la radice del presente: <i>kharidan</i> → <i>kharid</i> / <i>khar</i>.',
+      examples: [
+        { fa: 'هر روز به مدرسه می‌روم. دیروز نرفتم.', it: 'Vado a scuola ogni giorno. Ieri non ci sono andato.' },
+        { fa: 'امشب چه کار می‌کنی؟ دیشب چه کار کردی؟', it: 'Che cosa fai stasera? Che cosa hai fatto ieri sera?' },
+        { fa: 'هر روز نان می‌خرم. امروز هم خریدم.', it: 'Compro il pane ogni giorno. L\'ho comprato anche oggi.' },
+        { fa: 'چی می‌گی؟ چی گفتی؟', it: 'Che cosa dici? Che cosa hai detto? (parlato)' },
+      ],
+      checks: [
+        { q: 'mibinam vuol dire "vedo". Quale vuol dire "ho visto"?', why: 'Il passato usa la radice del passato did (didan meno -an) + -am. didand è "hanno visto".' },
+        { q: 'mikonam vuol dire "faccio". Quale vuol dire "ho fatto"?', why: 'La radice del passato di kardan è kard, non kon: kardam. kardim è "abbiamo fatto".' },
+        { q: 'Quale verbo è regolare, con la radice del presente = radice del passato meno -id?', why: 'kharidan: kharid / khar (mikharam). raftan (rav) e goftan (gu) sono irregolari.' },
+      ],
+    },
     dialogue: [
       { fa: 'سلام صبا! آخر هفته چی کار کردی؟', it: 'Ciao Saba! Che cosa hai fatto nel fine settimana?' },
       { fa: 'جمعه با خانواده‌م رفتیم شمال.', it: 'Venerdì sono andata al nord con la mia famiglia.' },
@@ -705,6 +780,21 @@ export const IT_A2: CourseTr = {
         { from: 'Ho perso la chiave.', to: 'Non ho perso la chiave.' },
         { from: 'Abbiamo pranzato.', to: 'Non abbiamo pranzato.' },
         { from: 'Nel fine settimana sono andato al lavoro.', to: 'Nel fine settimana non sono andato al lavoro.' },
+      ],
+    },
+    grammar2: {
+      title: 'Fa, da, da quanto: … pish, az … e … ast ke',
+      body: '<b>pish</b> dopo una durata vuol dire "fa", con un verbo al passato: <i>do sâl pish</i>, "due anni fa". <b>az</b> + un momento vuol dire "da": <i>az diruz</i>, "da ieri". Per una cosa iniziata nel passato e che continua ancora, il persiano dice "sono due anni che…", con il verbo al <b>presente</b>, proprio come in italiano: <i>do sâl ast ke injâ kâr mikonam</i>, "sono due anni che lavoro qui". Nel parlato <i>ast ke</i> diventa <b>-e ke</b>: <i>do sâle ke</i>.',
+      examples: [
+        { fa: 'سه روز پیش به شیراز رفتم.', it: 'Sono andato a Shiraz tre giorni fa.' },
+        { fa: 'از دیروز سرم درد می‌کند.', it: 'Ho mal di testa da ieri.' },
+        { fa: 'دو سال است که فارسی می‌خوانم.', it: 'Sono due anni che studio persiano.' },
+        { fa: 'یه ساعته که اینجام.', it: 'È un\'ora che sono qui. (parlato)' },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "una settimana fa"?', why: 'pish va dopo la durata: yek hafte pish. Con l\'ezâfe, hafte-ye pish vuol dire "la settimana scorsa".' },
+        { q: 'Quale vuol dire "Sono cinque anni che vivo qui"?', why: 'Se continua ancora: … ast ke + presente. panj sâl injâ zendegi kardam è finito: "ho vissuto qui cinque anni".' },
+        { q: 'Completa: "… jom\'e bârân miâyad." (Piove da venerdì.)', why: 'az + un momento è "da". tâ vuol dire "fino a".' },
       ],
     },
     dialogue: [
@@ -814,6 +904,21 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "tempo freddo" come espressione?', why: 'Nome + ezâfe + aggettivo: havâ-ye sard. Dopo la vocale â l\'ezâfe si scrive ی (-ye).' },
       ],
     },
+    grammar2: {
+      title: 'Nuotare è difficile: l\'infinito come nome',
+      body: 'Hai già visto l\'infinito dopo <i>dust dâram</i>. Può anche fare da <b>soggetto</b>, come in italiano: <i>shenâ kardan sakht ast</i>, nel parlato <i>shenâ kardan sakhte</i>, "nuotare è difficile". Il suo complemento oggetto va <b>prima</b>, senza râ: <i>fârsi yâd gereftan</i>, "imparare il persiano". Dopo <i>barâ-ye</i> funziona come qualsiasi nome: <i>barâ-ye râh raftan</i>, "per camminare".',
+      examples: [
+        { fa: 'رانندگی کردن در برف سخت است.', it: 'Guidare sulla neve è difficile.' },
+        { fa: 'وقتی هوا خیلی گرم است، ورزش کردن خوب نیست.', it: 'Quando fa molto caldo, fare sport non fa bene.' },
+        { fa: 'امروز هوا برای راه رفتن عالی است.', it: 'Oggi il tempo è perfetto per camminare.' },
+        { fa: 'فارسی یاد گرفتن سخته؟ نه، آسونه!', it: 'Imparare il persiano è difficile? No, è facile! (parlato)' },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "Nuotare è difficile"?', why: 'L\'infinito shenâ kardan fa da soggetto, come un nome; poi vengono l\'aggettivo e ast.' },
+        { q: 'Parlato: quale completa "tu barf … sakhte" (Camminare sulla neve è difficile)?', why: 'Usa l\'infinito come soggetto: râh raftan, "camminare". râh miram è "cammino" e râh boro "cammina!".' },
+        { q: 'Quale vuol dire "Il tempo è buono per camminare"?', why: 'Dopo barâ-ye l\'infinito funziona come qualsiasi nome: barâ-ye râh raftan, "per camminare".' },
+      ],
+    },
     dialogue: [
       { fa: 'الو آرتمیس، اونجا هوا چطوره؟', it: 'Pronto Artemis, che tempo fa lì?' },
       { fa: 'سرده، دیشب برف اومد!', it: 'Fa freddo, stanotte ha nevicato!' },
@@ -865,6 +970,21 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "Sono felice"?', why: '-am vuol dire "sono". khoshhâli è "sei felice" e khoshhâle "è felice" (parlato).' },
         { q: 'Completa: "Non sono andato perché ero malato." نرفتم، … مریض بودم.', why: 'chon introduce la causa. vali vuol dire "ma" e cherâ "perché?" nelle domande.' },
         { q: 'Quale risponde a "cherâ nayumadi?" (Perché non sei venuto?)', why: 'Davanti a una frase intera serve barâ-ye inke. barâ-ye da solo va davanti a un nome: barâ-ye to, "per te".' },
+      ],
+    },
+    grammar2: {
+      title: 'Ho freddo, ho sonno: sardame, khâbam miyâd',
+      body: 'Nel parlato gli stati del corpo prendono la desinenza di "mio" e poi <i>-e</i>, "è": alla lettera "a me è freddo". Quindi <b>sardame</b> "ho freddo", <b>garmame</b> "ho caldo", <b>gorosname</b> "ho fame", <b>teshname</b> "ho sete"; per le altre persone cambia la desinenza: <i>sardete?</i>, "hai freddo?". Per il "non", <b>nist</b> prende il posto di -e: <i>sardam nist</i>. Il persiano scritto dice <span class="fa">سردم است</span> (<i>sardam ast</i>). "Ho sonno" è <b>khâbam miyâd</b>, alla lettera "mi viene il sonno".',
+      examples: [
+        { fa: 'امروز خیلی سردم است.', it: 'Oggi ho molto freddo.' },
+        { fa: 'تشنمه، یه لیوان آب می‌خوام.', it: 'Ho sete, vorrei un bicchiere d\'acqua. (parlato)' },
+        { fa: 'گرمته؟ نه، گرمم نیست.', it: 'Hai caldo? No, non ho caldo. (parlato)' },
+        { fa: 'خیلی خوابم میاد، چون دیشب کم خوابیدم.', it: 'Ho tanto sonno, perché stanotte ho dormito poco. (parlato)' },
+      ],
+      checks: [
+        { q: 'Parlato: quale vuol dire "Ho sonno"?', why: 'khâbam miyâd, "mi viene il sonno", vuol dire "ho sonno". khâbidam è "ho dormito" e khâbam "sto dormendo".' },
+        { q: 'Parlato: quale chiede "Hai freddo?"', why: '-et è "tu": sardete? sardame è "ho freddo" e sardeshe "ha freddo?" (lui/lei).' },
+        { q: 'Scritto: quale vuol dire "Ho freddo"?', why: 'Lo scritto segue lo stesso schema: sardam ast, "a me è freddo". sard hastam non si usa per dire che si ha freddo.' },
       ],
     },
     dialogue: [
@@ -920,6 +1040,21 @@ export const IT_A2: CourseTr = {
         { q: 'Quale vuol dire "dopo il lavoro"?', why: 'ba\'d az va davanti al nome. ghabl az kâr vuol dire "prima del lavoro".' },
       ],
     },
+    grammar2: {
+      title: '"Anche" e "neanche": ham con un verbo negativo',
+      body: '<b>ham</b> va subito dopo la parola a cui si aggiunge, quindi spostarlo cambia il senso: <i>man ham chây mikhâham</i>, "anch\'io voglio il tè", ma <i>chây ham mikhâham</i>, "voglio anche il tè (oltre al cibo)". Con un <b>verbo negativo</b>, ham vuol dire "neanche": <i>Ali ham nemiâyad</i>, "neanche Ali viene". Nel parlato <i>man ham</i> diventa <b>manam</b>, e le risposte brevi sono <i>manam</i>, "anch\'io", e <b>manam na</b>, "neanch\'io".',
+      examples: [
+        { fa: 'من هم چای می‌خواهم.', it: 'Anch\'io voglio il tè.' },
+        { fa: 'ناهار خوردم، شام هم خوردم.', it: 'Ho pranzato, e ho cenato anche.' },
+        { fa: 'سارا امروز نمی‌آید، علی هم نمی‌آید.', it: 'Sara oggi non viene, e neanche Ali.' },
+        { fa: 'من قهوه نمی‌خورم. منم نه!', it: '"Io non bevo caffè." "Neanch\'io!" (parlato)' },
+      ],
+      checks: [
+        { q: 'Quale vuol dire "Neanch\'io ci vado"?', why: 'ham + un verbo negativo vuol dire "neanche". ham va subito dopo man, non alla fine.' },
+        { q: 'Un amico dice "man khasteam". Parlato: come dici "Anch\'io"?', why: 'manam (man + ham) è "anch\'io". manam na è "neanch\'io", la risposta a una frase negativa.' },
+        { q: 'Quale vuol dire "Ho comprato il pane, e anche il formaggio"?', why: 'ham va dopo la parola a cui si aggiunge: panir ham. man ham vorrebbe dire "anch\'io".' },
+      ],
+    },
     dialogue: [
       { fa: 'سارا، دیروز چی کار کردی؟', it: 'Sara, cosa hai fatto ieri?' },
       { fa: 'صبح رفتم سر کار، بعد از کار رفتم باشگاه.', it: 'La mattina sono andata al lavoro, e dopo il lavoro in palestra.' },
@@ -971,6 +1106,21 @@ export const IT_A2: CourseTr = {
         { q: 'Scritto: quale vuol dire "andrò"?', why: 'Il futuro è khâham + tema del passato, senza mi-. mikhâham vuol dire "voglio".' },
         { q: 'Scritto: quale vuol dire "Non verranno"?', why: 'Il na- negativo va sull\'ausiliare, e il tema del passato resta com\'è: nakhâhand âmad.' },
         { q: 'Parlato: come si dice di solito "Domani ti chiamo"?', why: 'Nel parlato il presente (mizanam) con fardâ fa da futuro. zadam è passato, e mizadam vuol dire "ti chiamavo".' },
+      ],
+    },
+    grammar2: {
+      title: 'Progetti: mikhâm beram, "ho intenzione di andare"',
+      body: 'Per parlare di progetti usa <b>mikhâm</b> ("voglio") + un secondo verbo con la stessa desinenza di persona, come dopo <i>mitunam</i>: i verbi semplici prendono <b>be-</b> (<i>mikhâm beram</i>, "ho intenzione di andare"), i verbi composti no (<i>mikhâm safar konam</i>, "ho intenzione di viaggiare"). Tutti e due i verbi cambiano con la persona: <i>mikhâim bekharim</i>, "vogliamo comprare". Scritto: <i>mikhâham beravam</i>. Per una cosa già decisa basta il presente: <i>emshab mirim sinamâ</i>.',
+      examples: [
+        { fa: 'تابستان می‌خواهم به شیراز بروم.', it: 'Quest\'estate ho intenzione di andare a Shiraz.' },
+        { fa: 'فردا می‌خوام برم خرید.', it: 'Domani vado a fare spese. (parlato)' },
+        { fa: 'سال دیگه می‌خوایم سفر کنیم.', it: 'L\'anno prossimo vogliamo fare un viaggio. (parlato)' },
+        { fa: 'امشب می‌ریم خونه‌ی سارا.', it: 'Stasera andiamo da Sara. (parlato)' },
+      ],
+      checks: [
+        { q: 'Parlato: quale vuol dire "Ho intenzione di andare"?', why: 'Dopo mikhâm un verbo semplice prende be- e la stessa desinenza, mai mi-: beram.' },
+        { q: 'Parlato: quale vuol dire "Vogliamo comprare una macchina"?', why: 'Tutti e due i verbi prendono la desinenza di "noi": mikhâim … bekharim.' },
+        { q: 'Parlato: quale vuol dire "Ho intenzione di viaggiare"?', why: 'In un verbo composto il secondo verbo è solo konam: niente be-, niente mi-, niente passato.' },
       ],
     },
     dialogue: [

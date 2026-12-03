@@ -90,9 +90,9 @@ describe('saved progress stays valid', () => {
     expect(nextLesson()?.unit.id).toBe(A1[1].id)
   })
 
-  it('every other level keeps its lessons as they were', () => {
+  it('every other level keeps its lessons as they were (only the optional "More grammar" was added)', () => {
     for (const lv of LEVELS.filter((l) => l.level !== 'A1')) for (const u of lv.units) {
-      expect(lessonsOf(u).filter((l) => l.extra), u.id).toEqual([])
+      expect(lessonsOf(u).filter((l) => l.extra && l.kind !== 'grammar-2'), u.id).toEqual([])
     }
   })
 })

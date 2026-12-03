@@ -137,6 +137,11 @@ export interface Unit {
   /** 5 sentences that use the unit's words and grammar. */
   sentences: Sentence[]
   grammar: GrammarPoint
+  /**
+   * A second grammar point, added after the course was published to cover topics the first ones miss
+   * (its own "More grammar" lesson, an extra: finishing the unit does not need it). Same rules as grammar.
+   */
+  grammar2?: GrammarPoint
   /** A short dialogue of 6–10 lines: every unit from A2 on, and PersianMeow's A1 units. */
   dialogue?: DialogueLine[]
   /** Ta'ârof call and response: the unit gets a "Call and response" lesson (src/lib/drills.ts). */

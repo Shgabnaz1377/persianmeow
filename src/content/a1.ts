@@ -154,6 +154,21 @@ export const A1: Unit[] = [
         { kind: 'polite', from: { fa: 'خوبی؟', tr: 'khubi?', en: 'Are you well?' }, to: { fa: 'خوبید؟', tr: 'khubid?', en: 'Are you well?' }, alt: [{ fa: 'شما خوبید؟', tr: 'shomâ khubid?' }, { fa: 'خوبین؟', tr: 'khubin?' }] },
       ],
     },
+    grammar2: {
+      title: 'Personal pronouns: man, to, u, mâ, shomâ, ânhâ',
+      body: 'The personal pronouns are <i>man</i> I, <i>to</i> you, <i>u</i> he or she, <i>mâ</i> we, <i>shomâ</i> you (plural) and <i>ânhâ</i> they. Persian has one word for "he" and "she": <span class="fa">او</span> <i>u</i>. <b>Shomâ</b> is also the polite "you" for one person, and <b>ishân</b> is a polite "he" or "she"; both take a plural verb. Because the verb ending already shows who, the pronoun is often left out: <i>irâni hastam</i> "I\'m Iranian".',
+      examples: [
+        { fa: 'او ایرانی است.', tr: 'u irâni ast.', en: 'He is Iranian. / She is Iranian.' },
+        { fa: 'شما خوبید؟', tr: 'shomâ khubid?', en: 'Are you well? (polite, to one person)' },
+        { fa: 'ایشان معلم ما هستند.', tr: "ishân mo'allem-e mâ hastand.", en: 'She is our teacher. (polite)' },
+        { fa: 'ایرانی هستیم.', tr: 'irâni hastim.', en: "We're Iranian." },
+      ],
+      checks: [
+        { q: 'Which word means "they"?', options: ['ما', 'آن‌ها', 'شما'], optionsTr: ['mâ', 'ânhâ', 'shomâ'], answer: 1, why: 'Ânhâ = they (in speech unâ); mâ = we; shomâ = you.' },
+        { q: 'Which word is a respectful "he" or "she", for a teacher or an older relative?', options: ['آن‌ها', 'او', 'ایشان'], optionsTr: ['ânhâ', 'u', 'ishân'], answer: 2, why: 'Ishân is the polite "he/she" and takes a plural verb; u is the everyday one.' },
+        { q: 'Which means "I\'m Iranian", without a pronoun?', options: ['ایرانی هستم', 'ایرانی هستی', 'ایرانی هستند'], optionsTr: ['irâni hastam', 'irâni hasti', 'irâni hastand'], answer: 0, why: 'The ending -am already says "I", so man can be left out.' },
+      ],
+    },
     dialogue: [
       { who: 'Artemis', fa: 'سلام! اسم من آرتمیسه. اسم شما چیه؟', tr: 'salâm! esm-e man Ârtemise. esm-e shomâ chiye?', en: "Hello! My name is Artemis. What's your name?" },
       { who: 'Aria', fa: 'سلام. من آریا هستم.', tr: 'salâm. man Âriyâ hastam.', en: "Hello. I'm Aria." },
@@ -315,6 +330,21 @@ export const A1: Unit[] = [
         { q: 'Which means "three books"?', options: ['سه کتاب‌ها', 'سه کتاب', 'کتاب سه'], optionsTr: ['se ketâbhâ', 'se ketâb', 'ketâb se'], answer: 1, why: 'The noun stays singular after a number and comes after it.' },
         { q: 'Which is how you order "two teas" in a café?', options: ['دو تا چای', 'دو تا چای‌ها', 'چای دو‌ها'], optionsTr: ['do tâ chây', 'do tâ châyhâ', 'chây dohâ'], answer: 0, why: 'Number + tâ + singular noun.' },
         { q: 'How do you say "I am ten years old"?', options: ['من ده سال هستم', 'من ده سال‌ها دارم', 'من ده سال دارم'], optionsTr: ['man dah sâl hastam', 'man dah sâlhâ dâram', 'man dah sâl dâram'], answer: 2, why: 'Persian "has" years (dâram), and sâl stays singular.' },
+      ],
+    },
+    grammar2: {
+      title: 'Numbers 11–100, and the -o in bist-o yek',
+      body: 'From 11 to 19 the numbers are single words ending in <b>-dah</b>: <i>yâzdah</i> 11, <i>davâzdah</i> 12, <i>pânzdah</i> 15, <i>nuzdah</i> 19. The tens are <i>bist</i> 20, <i>si</i> 30, <i>chehel</i> 40, <i>panjâh</i> 50, <i>shast</i> 60, <i>haftâd</i> 70, <i>hashtâd</i> 80 and <i>navad</i> 90. In between, say the ten, then <b>-o</b> "and", then the unit: <span class="fa">بیست و یک</span> <i>bist-o yek</i> 21. The -o is written <i>va</i> "and" but said as a short o joined to the ten.',
+      examples: [
+        { fa: 'یازده', tr: 'yâzdah', en: 'eleven' },
+        { fa: 'بیست و یک', tr: 'bist-o yek', en: 'twenty-one' },
+        { fa: 'سی و سه', tr: 'si-o se', en: 'thirty-three' },
+        { fa: 'پدرم پنجاه و دو سال دارد.', tr: 'pedaram panjâh-o do sâl dârad.', en: 'My father is fifty-two.' },
+      ],
+      checks: [
+        { q: 'Which number is 15?', options: ['پنج', 'پنجاه', 'پانزده'], optionsTr: ['panj', 'panjâh', 'pânzdah'], answer: 2, why: '11–19 end in -dah: pânzdah. Panjâh is 50.' },
+        { q: 'How do you say 24?', options: ['بیست و چهار', 'چهار و بیست', 'بیست چهار'], optionsTr: ['bist-o chahâr', 'chahâr-o bist', 'bist chahâr'], answer: 0, why: 'The ten comes first, then -o "and", then the unit.' },
+        { q: 'Which number is 90?', options: ['نوزده', 'نود', 'هفتاد'], optionsTr: ['nuzdah', 'navad', 'haftâd'], answer: 1, why: 'Navad is 90; nuzdah is 19 and haftâd 70.' },
       ],
     },
     dialogue: [
@@ -485,6 +515,21 @@ export const A1: Unit[] = [
         { q: 'Which means "my family"?', options: ['من خانواده', 'خانواده‌ی من', 'خانواده‌ام من'], optionsTr: ['man khânevâde', 'khânevâde-ye man', 'khânevâde-am man'], answer: 1, why: 'Thing first, owner second, joined by -ye; use either man or -am, not both.' },
       ],
     },
+    grammar2: {
+      title: '"And": va, and the joining -o',
+      body: 'The Persian "and" is written <span class="fa">و</span> (<i>va</i>). In writing and careful speech you read it <b>va</b>. In everyday speech it usually becomes a short <b>-o</b> joined to the word before: <i>pedar-o mâdar</i> "father and mother", the everyday way to say "parents". In a list, "and" goes before the last item, as in English.',
+      examples: [
+        { fa: 'پدر و مادرم', tr: 'pedar-o mâdaram', en: 'my parents' },
+        { fa: 'من یک خواهر و دو برادر دارم.', tr: 'man yek khâhar va do barâdar dâram.', en: 'I have a sister and two brothers.' },
+        { fa: 'پدربزرگ و مادربزرگم خونه‌ان.', tr: 'pedarbozorg-o mâdarbozorgam khune-an.', en: 'My grandfather and grandmother are at home.' },
+        { fa: 'زن و شوهر', tr: 'zan-o showhar', en: 'husband and wife' },
+      ],
+      checks: [
+        { q: 'Which means "Arash and Sara"?', options: ['آرش سارا', 'آرش و سارا', 'آرش با سارا'], optionsTr: ['Ârash Sârâ', 'Ârash-o Sârâ', 'Ârash bâ Sârâ'], answer: 1, why: 'و joins the two names; in speech it sounds like -o. Bâ means "with".' },
+        { q: 'Which means "my parents" (my father and mother)?', options: ['پدر و مادرم', 'پدرم مادر', 'مادر پدرم'], optionsTr: ['pedar-o mâdaram', 'pedaram mâdar', 'mâdar-e pedaram'], answer: 0, why: 'The ending -am goes once, at the end of the pair. Mâdar-e pedaram is "my father\'s mother".' },
+        { q: 'Which means "husband and wife"?', options: ['زن شوهر', 'شوهر زن', 'زن و شوهر'], optionsTr: ['zan-e showhar', 'showhar-e zan', 'zan-o showhar'], answer: 2, why: 'و links the two; with the ezâfe, zan-e showhar would mean "the husband\'s wife".' },
+      ],
+    },
     dialogue: [
       { who: 'Venus', fa: 'خانواده‌ی تو بزرگه؟', tr: 'khânevâde-ye to bozorge?', en: 'Is your family big?' },
       { who: 'Darya', fa: 'بله، خیلی بزرگه! دو تا برادر و یک خواهر دارم.', tr: 'bale, kheyli bozorge! do tâ barâdar va yek khâhar dâram.', en: 'Yes, very big! I have two brothers and a sister.' },
@@ -561,6 +606,21 @@ export const A1: Unit[] = [
         { q: 'Which means "our car"?', options: ['ماشینتون', 'ماشینمون', 'ماشینشون'], optionsTr: ['mâshinetun', 'mâshinemun', 'mâshineshun'], answer: 1, why: '-emun means "our" (written -emân).' },
         { q: 'Which means "their room"?', options: ['اتاقشون', 'اتاقش', 'اتاقم'], optionsTr: ['otâgheshun', 'otâghesh', 'otâgham'], answer: 0, why: '-eshun is "their"; -esh is "his" or "her".' },
         { q: 'How do you say "It\'s mine"?', options: ['مال اونه', 'مال ماست', 'مال منه'], optionsTr: ['mâl-e une', 'mâl-e mâst', 'mâl-e mane'], answer: 2, why: 'Mâl-e + the owner + -e "is". Mâl-e une = it\'s his/hers, mâl-e mâst = it\'s ours.' },
+      ],
+    },
+    grammar2: {
+      title: '"Whose is it?": mâl-e kiye?',
+      body: 'To ask "whose is it?", put <b>ki</b> "who" after <b>mâl-e</b>: <span class="fa">این مال کیه؟</span> <i>in mâl-e kiye?</i> (written: <i>in mâl-e kist?</i>). Answer with mâl-e + the owner + "is": <i>mâl-e mane</i> "it\'s mine", <i>mâl-e Sârâst</i> "it\'s Sara\'s". The owner can be a pronoun, a name or a noun such as <i>barâdaram</i> "my brother". For "it isn\'t mine", use <b>nist</b>: <i>mâl-e man nist</i>.',
+      examples: [
+        { fa: 'این کیف مال کیه؟', tr: 'in kif mâl-e kiye?', en: 'Whose bag is this?' },
+        { fa: 'این ماشین مال کیست؟', tr: 'in mâshin mâl-e kist?', en: 'Whose car is this? (written)' },
+        { fa: 'مال ساراست.', tr: 'mâl-e Sârâst.', en: "It's Sara's." },
+        { fa: 'این پول مال من نیست.', tr: 'in pul mâl-e man nist.', en: "This money isn't mine." },
+      ],
+      checks: [
+        { q: 'How do you ask "Whose is this?"', options: ['این کیه؟', 'این مال کیه؟', 'این کجاست؟'], optionsTr: ['in kiye?', 'in mâl-e kiye?', 'in kojâst?'], answer: 1, why: 'Mâl-e kiye? = whose is it? In kiye? only asks "who is this?".' },
+        { q: 'Which means "The bike is my brother\'s"?', options: ['دوچرخه مال برادرمه', 'دوچرخه برادرمه', 'دوچرخه مال برادرم نیست'], optionsTr: ['docharkhe mâl-e barâdarame', 'docharkhe barâdarame', 'docharkhe mâl-e barâdaram nist'], answer: 0, why: 'Mâl-e + owner + -e "is". Without mâl-e it says "the bike is my brother".' },
+        { q: 'Which means "It isn\'t yours"?', options: ['مال توئه', 'مال من نیست', 'مال تو نیست'], optionsTr: ['mâl-e toe', 'mâl-e man nist', 'mâl-e to nist'], answer: 2, why: 'Nist = "is not", and to = "you". Mâl-e toe means "it\'s yours".' },
       ],
     },
     dialogue: [
@@ -720,6 +780,21 @@ export const A1: Unit[] = [
         { q: 'Which means "Reza is very clever"?', options: ['رضا باهوش خیلیه', 'رضا خیلی باهوشه', 'خیلی رضا باهوشه'], optionsTr: ['Rezâ bâhush kheyliye', 'Rezâ kheyli bâhushe', 'kheyli Rezâ bâhushe'], answer: 1, why: 'Kheyli goes right before the adjective.' },
         { q: 'Which means "She isn\'t old"?', options: ['اون پیره', 'اون نه پیره', 'اون پیر نیست'], optionsTr: ['un pire', 'un na pire', 'un pir nist'], answer: 2, why: 'Nist means "is not".' },
         { q: 'Which is the spoken form of "Nedâ zibâ ast" (Neda is beautiful)?', options: ['ندا زیباست', 'ندا زیبام', 'ندا زیبایی'], optionsTr: ['Nedâ zibâst', 'Nedâ zibâm', 'Nedâ zibâyi'], answer: 0, why: 'After a vowel, ast becomes -st.' },
+      ],
+    },
+    grammar2: {
+      title: 'How much? kheyli, kami, ziyâdi, aslan',
+      body: 'Degree words go just before the adjective: <b>kheyli</b> "very", <b>kami</b> "a little" (in speech <i>ye kam</i>) and <b>ziyâdi</b> "too": <span class="fa">زیادی بلنده</span> <i>ziyâdi bolande</i> "it\'s too long". <i>Ziyâdi</i> comes from <i>ziyâd</i> "a lot". <b>Aslan</b> means "not at all" and needs a negative verb: <i>aslan pir nist</i> "he isn\'t old at all".',
+      examples: [
+        { fa: 'کاوه کمی لاغر است.', tr: 'Kâve kami lâghar ast.', en: 'Kaveh is a little thin.' },
+        { fa: 'مادربزرگم یه کم کوتاهه.', tr: 'mâdarbozorgam ye kam kutâhe.', en: 'My grandmother is a little short.' },
+        { fa: 'پدرم زیادی لاغره.', tr: 'pedaram ziyâdi lâghare.', en: 'My father is too thin.' },
+        { fa: 'اون اصلاً پیر نیست.', tr: 'un aslan pir nist.', en: "He isn't old at all." },
+      ],
+      checks: [
+        { q: 'Which means "Neda is a little short"?', options: ['ندا خیلی کوتاهه', 'ندا یه کم کوتاهه', 'ندا اصلاً کوتاه نیست'], optionsTr: ['Nedâ kheyli kutâhe', 'Nedâ ye kam kutâhe', 'Nedâ aslan kutâh nist'], answer: 1, why: 'Ye kam (written kami) = a little; kheyli = very.' },
+        { q: 'Which means "He isn\'t kind at all"?', options: ['اون خیلی مهربون نیست', 'اون اصلاً مهربونه', 'اون اصلاً مهربون نیست'], optionsTr: ['un kheyli mehrabun nist', 'un aslan mehrabune', 'un aslan mehrabun nist'], answer: 2, why: 'Aslan "at all" needs a negative verb. Kheyli … nist is "not very".' },
+        { q: 'Which means "This bag is too big"?', options: ['این کیف زیادی بزرگه', 'این کیف کمی بزرگه', 'این کیف بزرگ زیادیه'], optionsTr: ['in kif ziyâdi bozorge', 'in kif kami bozorge', 'in kif bozorg ziyâdiye'], answer: 0, why: 'Ziyâdi "too" goes before the adjective; kami is "a little".' },
       ],
     },
     dialogue: [
@@ -1052,6 +1127,21 @@ export const A1: Unit[] = [
         { q: 'Which means "I don\'t go"?', options: ['نه می‌رم', 'می‌نرم', 'نمی‌رم'], optionsTr: ['na miram', 'minaram', 'nemiram'], answer: 2, why: 'Negation goes in front: nemi- + ram.' },
       ],
     },
+    grammar2: {
+      title: 'Little words for place: dar, be, az, bâ',
+      body: 'Four short words do a lot of work. <b>Dar</b> means "in" or "at": <span class="fa">در خانه</span> <i>dar khâne</i> "at home"; in speech people mostly say <i>tu-ye</i> instead. <b>Be</b> means "to", <b>az</b> "from" and <b>bâ</b> "with": <i>bâ dustam</i> "with my friend". They always come <b>before</b> the noun, never after it.',
+      examples: [
+        { fa: 'من در خانه کار می‌کنم.', tr: 'man dar khâne kâr mikonam.', en: 'I work at home.' },
+        { fa: 'صبح به مدرسه می‌روم.', tr: 'sobh be madrese miravam.', en: 'In the morning I go to school.' },
+        { fa: 'ظهر از مدرسه میام.', tr: 'zohr az madrese miâm.', en: 'At noon I come back from school.' },
+        { fa: 'با مادرم چای می‌خورم.', tr: 'bâ mâdaram chây mikhoram.', en: 'I have tea with my mother.' },
+      ],
+      checks: [
+        { q: 'Which means "with my friend"?', options: ['از دوستم', 'با دوستم', 'به دوستم'], optionsTr: ['az dustam', 'bâ dustam', 'be dustam'], answer: 1, why: 'Bâ = with; az = from; be = to.' },
+        { q: 'Which means "in the class"?', options: ['در کلاس', 'کلاس در', 'از کلاس'], optionsTr: ['dar kelâs', 'kelâs dar', 'az kelâs'], answer: 0, why: 'Dar = in, and it comes before the noun.' },
+        { q: 'Which means "I go from home to school"?', options: ['از مدرسه به خانه می‌روم', 'به خانه با مدرسه می‌روم', 'از خانه به مدرسه می‌روم'], optionsTr: ['az madrese be khâne miravam', 'be khâne bâ madrese miravam', 'az khâne be madrese miravam'], answer: 2, why: 'Az marks where you start and be where you go.' },
+      ],
+    },
     dialogue: [
       { who: 'Ali', fa: 'سارا، جمعه کجا می‌ری؟', tr: "Sârâ, jom'e kojâ miri?", en: 'Sara, where are you going on Friday?' },
       { who: 'Sara', fa: 'جمعه؟ می‌رم خونه‌ی مادرم.', tr: "jom'e? miram khune-ye mâdaram.", en: "On Friday? I'm going to my mother's." },
@@ -1319,6 +1409,21 @@ export const A1: Unit[] = [
         { kind: 'question', from: { fa: 'اون آقا پدرمه.', tr: 'un âghâ pedarame.', en: 'That man is my father.' }, to: { fa: 'اون آقا کیه؟', tr: 'un âghâ kiye?', en: "Who's that man?" } },
       ],
     },
+    grammar2: {
+      title: 'Word order: subject, object, verb',
+      body: 'A Persian sentence normally runs <b>subject – object – verb</b>, with the verb at the very end: <span class="fa">من چای می‌خورم</span> <i>man chây mikhoram</i>, literally "I tea drink". Words for time and place come early, before the object: <i>man sobh chây mikhoram</i>. Questions keep the same order, so "what is Arash eating?" is <i>Ârash chi mikhore?</i>, literally "Arash what eats?". Only in speech does a place you go to sometimes come after the verb: <i>miram khune</i>.',
+      examples: [
+        { fa: 'سارا کتاب می‌خواند.', tr: 'Sârâ ketâb mikhânad.', en: 'Sara is reading a book.' },
+        { fa: 'ما شنبه ریاضی داریم.', tr: 'mâ shanbe riyâzi dârim.', en: 'We have maths on Saturday.' },
+        { fa: 'مادرم شب فیلم می‌بیند.', tr: 'mâdaram shab film mibinad.', en: 'My mother watches films in the evening.' },
+        { fa: 'آرش چی می‌خوره؟', tr: 'Ârash chi mikhore?', en: 'What is Arash eating?' },
+      ],
+      checks: [
+        { q: 'Which is the normal order for "Arash drinks tea"?', options: ['می‌خورد آرش چای', 'آرش چای می‌خورد', 'آرش می‌خورد چای'], optionsTr: ['mikhorad Ârash chây', 'Ârash chây mikhorad', 'Ârash mikhorad chây'], answer: 1, why: 'Subject, then object, then the verb last.' },
+        { q: 'Which means "We have class on Monday"?', options: ['ما داریم دوشنبه کلاس', 'کلاس داریم ما دوشنبه', 'ما دوشنبه کلاس داریم'], optionsTr: ['mâ dârim doshanbe kelâs', 'kelâs dârim mâ doshanbe', 'mâ doshanbe kelâs dârim'], answer: 2, why: 'The time word comes early, and the verb goes last.' },
+        { q: 'Which means "What does Sara want?" (written)', options: ['سارا چه می‌خواهد؟', 'می‌خواهد سارا چه؟', 'سارا می‌خواهد چه؟'], optionsTr: ['Sârâ che mikhâhad?', 'mikhâhad Sârâ che?', 'Sârâ mikhâhad che?'], answer: 0, why: 'A question keeps the normal order: che stands where the object would be, before the verb.' },
+      ],
+    },
     dialogue: [
       { who: 'Aseman', fa: 'اون آقا کیه؟', tr: 'un âghâ kiye?', en: "Who's that man?" },
       { who: 'Ali', fa: 'اون معلم منه.', tr: "un mo'allem-e mane.", en: "He's my teacher." },
@@ -1399,6 +1504,21 @@ export const A1: Unit[] = [
         { q: 'Which means "Iranian"?', options: ['ایران', 'ایرانیان', 'ایرانی'], optionsTr: ['Irân', 'irâniyân', 'irâni'], answer: 2, why: 'Country + -i = nationality. Irâniyân means "Iranians".' },
         { q: 'Which means "I\'m from France"?', options: ['من اهل فرانسه هستم', 'من فرانسه هستم', 'من فرانسه دارم'], optionsTr: ['man ahl-e Farânse hastam', 'man Farânse hastam', 'man Farânse dâram'], answer: 0, why: 'Ahl-e (or az) + country + hastam.' },
         { q: 'Which means "Do you speak Persian?"', options: ['فارسی هستی؟', 'فارسی حرف می‌زنی؟', 'فارسی داری؟'], optionsTr: ['fârsi hasti?', 'fârsi harf mizani?', 'fârsi dâri?'], answer: 1, why: 'Language + harf zadan, "to speak".' },
+      ],
+    },
+    grammar2: {
+      title: 'Going to and coming from: be and az',
+      body: '<b>Be</b> means "to": <span class="fa">به ایران می‌روم</span> <i>be Irân miravam</i> "I\'m going to Iran". <b>Az</b> means "from": <i>az Itâliyâ miâyam</i> "I\'m coming from Italy". In writing, <i>be</i> or <i>az</i> and the place come before the verb. In speech <i>be</i> is usually dropped and the place moves after the verb: <i>miram Irân</i>. <i>Az</i> stays: <i>az Itâliyâ miâm</i>.',
+      examples: [
+        { fa: 'فردا به آلمان می‌روم.', tr: 'fardâ be Âlmân miravam.', en: "Tomorrow I'm going to Germany." },
+        { fa: 'جمعه می‌رم ترکیه.', tr: "jom'e miram Torkiye.", en: "On Friday I'm going to Turkey." },
+        { fa: 'پدرم از فرانسه می‌آید.', tr: 'pedaram az Farânse miâyad.', en: 'My father is coming from France.' },
+        { fa: 'کی از ایران میای؟', tr: 'key az Irân miây?', en: 'When are you coming back from Iran?' },
+      ],
+      checks: [
+        { q: 'Which means "I\'m going to Italy" (written)?', options: ['از ایتالیا می‌روم', 'به ایتالیا می‌روم', 'به ایتالیا می‌آیم'], optionsTr: ['az Itâliyâ miravam', 'be Itâliyâ miravam', 'be Itâliyâ miâyam'], answer: 1, why: 'Be = to, and miravam = I go. Az is "from", miâyam "I come".' },
+        { q: 'Which means "She is coming from England"?', options: ['او به انگلستان می‌رود', 'او اهل انگلستان است', 'او از انگلستان می‌آید'], optionsTr: ['u be Engelestân miravad', 'u ahl-e Engelestân ast', 'u az Engelestân miâyad'], answer: 2, why: 'Az + place + miâyad, "comes". Ahl-e Engelestân ast means "she is from England" (her home country).' },
+        { q: 'How do people usually say "be Âlmân miravam" (I\'m going to Germany) in speech?', options: ['می‌رم آلمان', 'از آلمان می‌رم', 'آلمان می‌رم به'], optionsTr: ['miram Âlmân', 'az Âlmân miram', 'Âlmân miram be'], answer: 0, why: 'In speech be is dropped and the place often comes after the verb.' },
       ],
     },
     dialogue: [

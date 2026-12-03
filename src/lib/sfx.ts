@@ -83,3 +83,89 @@ export function buzz(pattern: number | number[]) {
   if (!P.settings.sfx || typeof navigator === 'undefined' || !('vibrate' in navigator)) return
   try { navigator.vibrate(pattern) } catch { /* not allowed here: ignore */ }
 }
+
+/** The shared audio context, resumed if the browser suspended it; null when sounds are off or blocked. */
+function audio(): AudioContext | null {
+  if (!P.settings.sfx) return null
+  try {
+    ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') void ctx.resume()
+    return ctx
+  } catch {
+    return null
+  }
+}
+
+/** A soft sine note with a quick attack and a gentle decay. */
+function note(a: AudioContext, freq: number, at: number, dur: number, vol: number, type: OscillatorType = 'sine') {
+  const o = a.createOscillator()
+  const g = a.createGain()
+  o.type = type
+  o.frequency.setValueAtTime(freq, at)
+  g.gain.setValueAtTime(0.0001, at)
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.012)
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur)
+  o.connect(g).connect(a.destination)
+  o.start(at)
+  o.stop(at + dur + 0.02)
+}
+
+let lastInk = 0
+/**
+ * The quiet scratch of ink while a stroke is traced (the letter tracing game): a very soft, short
+ * filtered-noise brush, at most a few times a second, rising a little in pitch as the stroke fills.
+ */
+export function inkTick(progress = 0) {
+  const a = audio()
+  if (!a) return
+  const now = a.currentTime
+  if (now - lastInk < 0.09) return
+  lastInk = now
+  try {
+    const len = Math.floor(a.sampleRate * 0.06)
+    const buf = a.createBuffer(1, len, a.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len)
+    const src = a.createBufferSource()
+    src.buffer = buf
+    const bp = a.createBiquadFilter()
+    bp.type = 'bandpass'
+    bp.frequency.value = 1800 + 1400 * Math.min(1, Math.max(0, progress))
+    bp.Q.value = 1.4
+    const g = a.createGain()
+    g.gain.value = 0.035
+    src.connect(bp).connect(g).connect(a.destination)
+    src.start(now)
+  } catch { /* audio blocked */ }
+}
+
+/** A round "pop", for a dot tapped into place or a stroke finished. */
+export function pop(pitch = 1) {
+  const a = audio()
+  if (!a) return
+  try {
+    const t0 = a.currentTime + 0.005
+    const o = a.createOscillator()
+    const g = a.createGain()
+    o.type = 'sine'
+    o.frequency.setValueAtTime(320 * pitch, t0)
+    o.frequency.exponentialRampToValueAtTime(880 * pitch, t0 + 0.07)
+    g.gain.setValueAtTime(0.0001, t0)
+    g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.01)
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16)
+    o.connect(g).connect(a.destination)
+    o.start(t0)
+    o.stop(t0 + 0.2)
+  } catch { /* audio blocked */ }
+}
+
+/** The end chime when a whole letter is written: a soft rising arpeggio with a bell on top. */
+export function endChime() {
+  const a = audio()
+  if (!a) return
+  try {
+    const t0 = a.currentTime + 0.01
+    ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(a, f, t0 + i * 0.09, 0.9 - i * 0.1, 0.09))
+    note(a, 2093, t0 + 0.36, 1.2, 0.035, 'triangle')
+  } catch { /* audio blocked */ }
+}

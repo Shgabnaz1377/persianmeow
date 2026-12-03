@@ -13,10 +13,12 @@ import {
   withoutSpeaking, GOLD_MAX_MISTAKES, HARD_XP, TEST_PASS, type Answer, type Ex, type Grade, type Heard, type Shown,
 } from '@/lib/exercises.ts'
 import {
-  P, addXp, bumpQuest, dueWords, earnFish, gainHeart, hasSeen, loseHeart, outOfHearts, paused, recordCard, rollDay, setPaused, today, unitDone,
+  P, addXp, bumpQuest, dueWords, earnFish, examState, gainHeart, hasSeen, loseHeart, outOfHearts, paused, recordCard, rollDay, setPaused, today, unitDone,
   weakWords, MAX_HEARTS, type Pause,
 } from '@/lib/store.ts'
 import { clearMistake, mistakeKeys, noteMistake } from '@/lib/mistakes.ts'
+import { EXAM_UNLOCK, betterPass, clock, examSeconds, retakeAt, scoreExam, type ExamAnswer, type ExamScore } from '@/lib/exam.ts'
+import { buildExam, type ExamItem } from '@/lib/examBuild.ts'
 import { canRecognize } from '@/lib/recognize.ts'
 import { HINTS_OFF, lookupWord } from '@/lib/wordLookup.ts'
 import { FISH, PRICES, challengeFor, challengeProgress, fishOf, monthKey } from '@/lib/motivation.ts'
@@ -38,10 +40,11 @@ import CardEx from '@/components/ex/CardEx.vue'
 import SpeakEx from '@/components/ex/SpeakEx.vue'
 import ProduceEx from '@/components/ex/ProduceEx.vue'
 import MeowCat from '@/components/MeowCat.vue'
+import ExamResult from '@/components/ExamResult.vue'
 import { t, tn } from '@/i18n/index.ts'
 import { APP } from '@/app.ts'
 
-type Mode = 'lesson' | 'review' | 'test'
+type Mode = 'lesson' | 'review' | 'test' | 'exam'
 const route = useRoute()
 const router = useRouter()
 
@@ -64,7 +67,11 @@ const mistakesRound = q.mistakes === '1'
 const placement = q.place === '1'
 /** "More words": the level's vocabulary track (new words plus its due ones). */
 const vocabLevel = APP.id === 'persianmeow' ? (['A1', 'A2', 'B1', 'B2'] as Level[]).find((l) => l === q.vocab) : undefined
-const mode: Mode = q.review || checkpoint || mistakesRound ? 'review' : testLevel ? 'test' : 'lesson'
+/** An end-of-level exam (lib/exam.ts): four sections scored on their own, no hearts, no hints, no retries. */
+const examLevel = (['A1', 'A2', 'B1', 'B2'] as Level[]).find((l) => l === q.exam)
+const mode: Mode = q.review || checkpoint || mistakesRound ? 'review' : examLevel ? 'exam' : testLevel ? 'test' : 'lesson'
+/** A test or an exam: answered once, never repeated, no hints. */
+const strict = mode === 'test' || mode === 'exam'
 
 let doneKey = ''
 let title = ''
@@ -76,7 +83,19 @@ const opts = {
   box: (key: string) => P.cards[key]?.box,
 }
 
-if (vocabLevel) {
+/** The exam's items by exercise, so each answer is scored in its section. */
+const examItems = new Map<Ex, ExamItem>()
+const examAnswers: ExamAnswer[] = []
+/** Why the exam cannot be taken now: too few units done, or the wait after the last try. */
+const examBlock = examLevel ? examState(examLevel) : null
+const examLocked = !!examBlock && (!examBlock.open || examBlock.retakeAt > 0)
+
+if (examLevel) {
+  if (!examLocked) {
+    for (const it of buildExam(examLevel, opts)) { examItems.set(it.ex, it); queue.push(it.ex) }
+  }
+  title = t('{level} exam', { level: examLevel })
+} else if (vocabLevel) {
   queue = vocabLesson(vocabLevel, P.cards, today(), opts)
   title = `${vocabLevel} · ${t('More words')}`
 } else if (mistakesRound) {
@@ -110,15 +129,15 @@ if (vocabLevel) {
 }
 const usesHearts = mode === 'lesson'
 // Vowel marks follow the level being studied (A1 on, A2 single words, B1+ off).
-provideFaLevel(unit?.level ?? (testLevel || vocabLevel || null))
-// No tap-a-word meanings in hard mode and level tests.
-provide(HINTS_OFF, hard || mode === 'test')
+provideFaLevel(unit?.level ?? (examLevel || testLevel || vocabLevel || null))
+// No tap-a-word meanings in hard mode, level tests and exams.
+provide(HINTS_OFF, hard || strict)
 /** Exercises in this session; skipped ones ("can't listen now") are taken off. */
 const total = ref(queue.length)
 
 /* ---------- Runner state ---------- */
-type Phase = 'run' | 'done' | 'hearts' | 'empty'
-const phase = ref<Phase>(!queue.length ? 'empty' : usesHearts && outOfHearts() ? 'hearts' : 'run')
+type Phase = 'run' | 'done' | 'hearts' | 'empty' | 'locked'
+const phase = ref<Phase>(examLocked ? 'locked' : !queue.length ? 'empty' : usesHearts && outOfHearts() ? 'hearts' : 'run')
 const current = shallowRef<Ex | null>(null)
 const answer = ref<Answer>(null)
 const result = ref<Grade | null>(null)
@@ -130,6 +149,11 @@ const correct = ref(0)
 const answered = ref(0)
 const mistakes = ref(0)
 const startedAt = Date.now()
+/** The exam clock: shown against a suggested time, never enforced. */
+const examLimit = examSeconds(queue.length)
+const elapsed = ref(0)
+let ticker = 0
+const examResult = shallowRef<ExamScore | null>(null)
 const quitOpen = ref(false)
 const choiceRef = ref<InstanceType<typeof ChoiceEx> | null>(null)
 const primaryBtn = ref<HTMLButtonElement | null>(null)
@@ -142,7 +166,7 @@ const pep = computed(() => P.settings.motivation)
 let exKey = 0
 const renderKey = ref(0)
 
-const progress = computed(() => Math.round(((mode === 'test' ? answered.value : correct.value) / Math.max(1, total.value)) * 100))
+const progress = computed(() => Math.round(((strict ? answered.value : correct.value) / Math.max(1, total.value)) * 100))
 const ready = computed(() => {
   const ex = current.value
   if (!ex) return false
@@ -174,6 +198,8 @@ function check() {
   const g = grade(ex, answer.value)
   result.value = g
   answered.value++
+  const item = examItems.get(ex)
+  if (item) examAnswers.push({ section: item.section, ok: g.ok, unit: item.unit })
   // A produced sentence is always followed by the model line, in its speaker's voice.
   if (ex.kind === 'produce' && ex.reveal.fa) speak(ex.reveal.fa, false, ex.reveal.voice)
   // A role-play turn is practice: a miss costs no heart and is not repeated, but it counts against accuracy.
@@ -215,7 +241,7 @@ function check() {
     chime(false)
     react(mistakes.value % 2 ? 'sad' : 'confused')
     if (usesHearts) loseHeart()
-    if (mode !== 'test') queue.push(ex)
+    if (!strict) queue.push(ex)
     const fa = ex.kind !== 'produce' && 'reveal' in ex && ex.reveal && !ex.reveal.hideTr ? ex.reveal.fa : undefined
     if (fa) speak(fa, false, 'reveal' in ex ? ex.reveal?.voice : undefined)
   }
@@ -238,6 +264,16 @@ function skipCurrent() {
  */
 function cantDo(what: Pause) {
   setPaused(what, true)
+  // In an exam the listening section is left out (and scored as not taken), not turned into something else.
+  if (mode === 'exam') {
+    const listening = (ex: Ex) => examItems.get(ex)?.section === 'listening'
+    const before = queue.length
+    queue = queue.filter((ex) => !listening(ex))
+    total.value = Math.max(1, total.value - (before - queue.length))
+    stopSpeech()
+    if (current.value && listening(current.value) && !result.value) skipCurrent()
+    return
+  }
   const o = { ...opts, hasVoice: what === 'listen' ? false : opts.hasVoice, canSay: what === 'speak' ? false : opts.canSay }
   const swap = (ex: Ex) => {
     const x = what === 'listen' ? withoutListening(ex, o) : withoutSpeaking(ex, o)
@@ -284,7 +320,14 @@ function finish() {
   const xpBefore = P.xp
   let fish = 0
   let gold = false
-  if (mode === 'test') {
+  if (mode === 'exam' && examLevel) {
+    const sc = scoreExam(examAnswers)
+    examResult.value = sc
+    passed = sc.passed
+    if (passed) P.passedExam[examLevel] = betterPass(P.passedExam[examLevel], { score: sc.pct, date: Date.now() })!
+    xp = passed ? 40 : 10
+    if (passed) fish = FISH.testPass
+  } else if (mode === 'test') {
     passed = correct.value / Math.max(1, total.value) >= TEST_PASS
     if (passed) P.passed[testLevel] = true
     xp = passed ? 25 : 5
@@ -305,9 +348,9 @@ function finish() {
     bumpQuest('lessons')
     fish = FISH.lesson
   }
-  const perfect = mode !== 'test' && mistakes.value === 0 && correct.value >= 3
+  const perfect = !strict && mistakes.value === 0 && correct.value >= 3
   if (perfect && mode === 'lesson') fish += FISH.perfect
-  const comboXp = mode === 'test' ? 0 : Math.min(5, Math.floor(bestRun.value / 5))
+  const comboXp = strict ? 0 : Math.min(5, Math.floor(bestRun.value / 5))
   xp += comboXp
   const streakUp = addXp(xp)
   // A double-XP boost doubles what addXp adds: show what was really earned.
@@ -324,6 +367,7 @@ function finish() {
     challenge: challengeBefore < target && challengeProgress(P, month) >= target,
   }
   phase.value = 'done'
+  window.clearInterval(ticker)
   chime(true)
 }
 
@@ -367,9 +411,19 @@ function onKey(e: KeyboardEvent) {
 
 onMounted(() => {
   window.addEventListener('keydown', onKey)
-  if (phase.value === 'run') next()
+  if (phase.value !== 'run') return
+  // Starting the exam is a try: the next one opens EXAM_RETAKE_MS later.
+  if (examLevel) {
+    P.examTried[examLevel] = Date.now()
+    ticker = window.setInterval(() => { elapsed.value = Math.round((Date.now() - startedAt) / 1000) }, 1000)
+  }
+  next()
 })
-onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); stopSpeech(); react('idle') })
+onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); window.clearInterval(ticker); stopSpeech(); react('idle') })
+const examRetakeAt = computed(() => (examLevel && phase.value === 'done' ? retakeAt(P.examTried[examLevel]) : 0))
+/** The exam is open again from (ms), when the wait after the last try is what keeps it closed. */
+const lockedUntil = examBlock?.open ? examBlock.retakeAt : 0
+const lockedWhen = lockedUntil ? new Date(lockedUntil).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
 
 const praise = [t('Correct.'), t('Nice work.'), t('Exactly right.'), t('Well done.')]
 const praiseLine = computed(() => praise[renderKey.value % praise.length])
@@ -447,6 +501,9 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <div class="progress" role="progressbar" :aria-label="t('{title} progress', { title })" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress"><i :style="{ width: progress + '%' }"></i></div>
         <span v-if="boostMs() > 0" class="stat boost" :title="t('Double XP is on')"><span aria-hidden="true">⚡</span>2×</span>
         <span v-if="usesHearts" class="stat hearts" :title="t('Hearts left today')"><AppIcon name="heart" />{{ P.settings.relaxed ? '∞' : P.hearts }}</span>
+        <span v-else-if="mode === 'exam'" class="chip lapis exam-clock" :class="{ over: elapsed > examLimit }" role="timer" :aria-label="t('Time: {time} of a suggested {limit}', { time: clock(elapsed), limit: clock(examLimit) })">
+          <span aria-hidden="true">⏱</span>{{ clock(elapsed) }} / {{ clock(examLimit) }}
+        </span>
         <span v-else class="chip lapis">{{ mode === 'test' ? t('Test') : t('Review') }}</span>
       </div>
     </header>
@@ -518,7 +575,11 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       </div>
     </footer>
 
-    <main v-if="phase === 'done'" class="wrap end">
+    <ExamResult
+      v-if="phase === 'done' && mode === 'exam' && examLevel && examResult"
+      :level="examLevel" :score="examResult" :xp="summary.xp" :fish="summary.fish" :time="summary.time" :retake-at="examRetakeAt" @leave="leave"
+    />
+    <main v-else-if="phase === 'done'" class="wrap end">
       <MeowCat :mood="mode === 'test' && !summary.passed ? 'sad' : 'cheer'" :size="150" />
       <template v-if="pep">
         <div class="big-fa fa keep" :lang="APP.target" :dir="APP.targetDir" :class="{ bad: mode === 'test' && !summary.passed }">{{ endFa }}</div>
@@ -575,6 +636,14 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       </div>
     </main>
 
+    <main v-if="phase === 'locked' && examLevel" class="wrap end">
+      <MeowCat mood="sleep" :size="130" />
+      <h1>{{ t('{level} exam', { level: examLevel }) }}</h1>
+      <p v-if="lockedUntil" class="muted msg">{{ t('You can take it again from {date}.', { date: lockedWhen }) }}</p>
+      <p v-else class="muted msg">{{ t('Finish {n} of the {total} {level} units to open the exam.', { n: Math.ceil(examBlock!.total * EXAM_UNLOCK - 1e-9), total: examBlock!.total, level: examLevel }) }}</p>
+      <RouterLink class="btn primary" to="/">{{ t('Go to the course') }}</RouterLink>
+    </main>
+
     <main v-if="phase === 'empty'" class="wrap end">
       <MeowCat mood="think" :size="130" />
       <h1>{{ t('Nothing to practise yet') }}</h1>
@@ -584,8 +653,8 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 
     <div v-if="quitOpen" class="scrim" @click.self="quitOpen = false">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="quit-title">
-        <h2 id="quit-title">{{ mode === 'test' ? t('Quit this test?') : t('Quit this lesson?') }}</h2>
-        <p class="muted">{{ t('Your progress in it will be lost. Hearts already lost stay lost.') }}</p>
+        <h2 id="quit-title">{{ mode === 'exam' ? t('Quit this exam?') : mode === 'test' ? t('Quit this test?') : t('Quit this lesson?') }}</h2>
+        <p class="muted">{{ mode === 'exam' ? t('Your answers will be lost, and the next try opens 24 hours after this one started.') : t('Your progress in it will be lost. Hearts already lost stay lost.') }}</p>
         <div class="actions end-row">
           <button type="button" class="btn ghost sm" @click="quitOpen = false">{{ t('Keep going') }}</button>
           <button type="button" class="btn danger sm" @click="leave">{{ t('Quit') }}</button>
@@ -651,6 +720,8 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; display: grid; place-items: end center; padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
 .sheet { background: var(--surface); border-radius: 20px; padding: 22px; max-width: 440px; width: 100%; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow) }
 @media (max-width: 520px) { .go { width: 100%; margin-inline-start: 0 } .kicker { font-size: 1.22rem } .fb-cat { display: none } }
+.exam-clock { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap }
+.exam-clock.over { color: var(--saffron) }
 .stat.boost { background: var(--saffron-soft); border-color: var(--saffron) }
 .new-badge.fish { background: var(--accent-soft) }
 .streak-up { margin: 0; display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-display); font-size: 2rem; font-weight: 800; color: var(--saffron) }

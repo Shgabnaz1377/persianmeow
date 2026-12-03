@@ -1,21 +1,30 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Classes: teachers, join codes, homework and a class progress page. Safe to run again.
--- Needs the earlier sections of supabase/schema.sql (profiles, is_blocked(), json_int()).
+-- Needs the earlier sections of supabase/schema.sql (profiles, progress, is_blocked(), json_int()).
 -- Run in the Supabase dashboard: SQL Editor → New query → paste → Run.
 --
--- Who can do what (row level security; nothing is granted to anon):
---   classes        Teachers read and change (name, archived) only the classes they teach. New classes go through
---                  create_class() (it makes the join code and needs a saved account: not a name-only guest).
---                  Students never read this table: they get the class name and teacher name from the functions below.
---   class_members  A student reads and deletes (= leaves) only their own memberships; a teacher reads and deletes
---                  (= removes a student) the memberships of their own classes. Joining goes through join_class()
---                  (it needs the code). Nobody can insert rows directly.
---   homework       The teacher of a class adds, changes and deletes its homework; the class's students read it.
---                  Items are a short list of unit ids / lesson keys (homework_items_ok()).
--- Teachers see their students' learning only through class_progress(): it checks the caller teaches the class
--- and returns the class page's numbers (display name, last active, streak, XP, lessons done, level tests,
--- words learned, most-missed words). Never emails, never another class's students, never the raw progress.
--- No student can read another student's data: no policy or function gives a student anyone's progress.
+-- Nothing is granted to anon. Every table has row level security; the policies are:
+--   classes
+--     "teacher reads own classes"         select: only rows where teacher = you.
+--     "teacher changes own classes"       update (only name, archived are granted): only your own classes.
+--     (no insert/delete policy)           new classes only through create_class(); a teacher's classes go when
+--                                         their account is deleted (on delete cascade).
+--   class_members
+--     "read own or taught memberships"    select: your own memberships, or the members of a class you teach.
+--     "leave or remove"                   delete: a student leaves (own row) or a teacher removes one of their students.
+--     (no insert/update policy)           joining only through join_class(), which needs the code.
+--   homework
+--     "teacher or student reads homework" select: the class's teacher and its students.
+--     "teacher adds homework"             insert: the class's teacher, not blocked, class not archived.
+--     "teacher changes homework"          update (only items, due are granted): the class's teacher.
+--     "teacher deletes homework"          delete: the class's teacher.
+--
+-- Students never read the classes table or anyone's progress: they get class and teacher display names from
+-- security definer functions (class_preview, student_classes, student_homework) that only return their own classes.
+-- Teachers see students' learning only through class_progress() (security definer): it checks the caller teaches
+-- that class and returns display name, last active, streak, weekly XP, finished lessons, passed level tests, words
+-- learned and the 8 most-missed words. Never an email, never the raw progress document, never another class.
+-- Creating a class and joining one need a saved account (not a name-only anonymous guest) and an unblocked profile.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 create table if not exists public.classes (
@@ -104,7 +113,7 @@ drop policy if exists "teacher adds homework" on public.homework;
 create policy "teacher adds homework" on public.homework
   for insert to authenticated with check (
     public.teaches_class(class_id) and not (select public.is_blocked())
-    and not exists (select 1 from public.classes c where c.id = class_id and c.archived)
+    and not exists (select 1 from public.classes c where c.id = homework.class_id and c.archived)
   );
 drop policy if exists "teacher changes homework" on public.homework;
 create policy "teacher changes homework" on public.homework

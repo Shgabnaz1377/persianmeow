@@ -71,7 +71,7 @@ async function remove(userId: string) {
 /* ---------- Homework ---------- */
 
 const hwRows = computed(() => homework.value.map((h) => {
-  const per = students.value.map((s) => ({ name: s.name, p: homeworkProgress(h.items, s.r.done) }))
+  const per = students.value.map((s) => ({ id: s.r.user_id, name: s.name, p: homeworkProgress(h.items, s.r.done) }))
   return {
     h,
     labels: homeworkProgress(h.items, {}).list.map((i) => i.label),
@@ -185,8 +185,8 @@ async function saveHomework() {
           <details v-if="students.length" class="small">
             <summary>{{ t('Who finished') }}</summary>
             <ul class="who">
-              <li v-for="s in x.finished" :key="'f' + s.name"><AppIcon name="check" class="ok" /> {{ s.name }}</li>
-              <li v-for="s in x.open" :key="'o' + s.name" class="muted">{{ s.name }} · {{ s.p.done }}/{{ s.p.total }}</li>
+              <li v-for="s in x.finished" :key="'f' + s.id"><AppIcon name="check" class="ok" /> {{ s.name }}</li>
+              <li v-for="s in x.open" :key="'o' + s.id" class="muted">{{ s.name }} · {{ s.p.done }}/{{ s.p.total }}</li>
             </ul>
           </details>
           <button type="button" class="linkish small" @click="dropHomework(x.h.id)">{{ t('Delete homework') }}</button>

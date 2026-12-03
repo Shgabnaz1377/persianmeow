@@ -25,6 +25,10 @@ jobs:
           - { id: begociao, name: Bego Ciao, build: 'build:bego', project: native/begociao/android }
     env:
       APP: ${{ matrix.app.id }}
+      # Build number: the APK's versionCode (android/app/build.gradle) and the app's own number, which it compares
+      # with the release notes to offer an update (src/lib/appUpdate.ts).
+      BUILD_NUMBER: ${{ github.run_number }}
+      VITE_APP_BUILD: ${{ github.run_number }}
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       # Sign-in buttons shown (repo variable AUTH_PROVIDERS, e.g. "google"); each must be switched on in Supabase.
@@ -84,6 +88,8 @@ jobs:
           - { name: Linux, runner: ubuntu-latest, flag: --linux }
     env:
       APP: ${{ matrix.app.id }}
+      # The app's version (1.0.<run number>), which installed apps compare to update themselves (desktop/main.mjs).
+      BUILD_NUMBER: ${{ github.run_number }}
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
     steps:
@@ -106,6 +112,20 @@ jobs:
       - name: Start the app and check it loads
         if: matrix.os.name == 'Linux'
         run: xvfb-run --auto-servernum node desktop/smoke.mjs
+      # Installed apps update from these files (desktop/main.mjs); without them updates silently stop.
+      - name: Check the update files
+        if: matrix.os.name != 'Mac'
+        working-directory: desktop
+        shell: bash
+        run: |
+          ls out
+          yml="out/$APP$([ "$RUNNER_OS" = Linux ] && echo -linux).yml"
+          cat "$yml"
+          grep -q "^version: 1\.0\.$BUILD_NUMBER\$" "$yml"
+          if [ "$RUNNER_OS" = Linux ]; then
+            grep "channel: $APP" out/linux-unpacked/resources/app-update.yml
+            npx --no-install asar list out/linux-unpacked/resources/app.asar | grep -q '/node_modules/electron-updater/package.json'
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.app.id }}-desktop-${{ matrix.os.name }}
@@ -113,6 +133,9 @@ jobs:
             desktop/out/*.exe
             desktop/out/*.dmg
             desktop/out/*.AppImage
+            desktop/out/*.yml
+            desktop/out/*.blockmap
+            !desktop/out/builder-debug.yml
           if-no-files-found: error
           retention-days: 30
 
@@ -137,7 +160,7 @@ jobs:
           mkdir -p files
           [ -f artifacts/persianmeow-android-apk/app.apk ] && cp artifacts/persianmeow-android-apk/app.apk files/PersianMeow.apk
           [ -f artifacts/begociao-android-apk/app.apk ] && cp artifacts/begociao-android-apk/app.apk files/BegoCiao.apk
-          find artifacts -path '*-desktop-*' -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' \) -exec cp {} files/ \;
+          find artifacts -path '*-desktop-*' -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.yml' -o -name '*.blockmap' \) ! -name 'builder-*' -exec cp {} files/ \;
           ls -la files
           test -n "$(ls files)"
       - name: Create the release once
@@ -147,6 +170,25 @@ jobs:
         run: |
           gh release upload app-latest files/* --clobber
           gh api -X PATCH "repos/$GH_REPO/git/refs/tags/app-latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null || true
+      # The Android app reads its line here to offer an update (src/lib/appUpdate.ts). An app whose APK did not
+      # build this time keeps its previous number, so nobody is sent to download the same APK again.
+      - name: Write the build numbers into the release notes
+        env:
+          RUN: ${{ github.run_number }}
+        run: |
+          old="$(gh release view app-latest --json body -q .body | tr -d '\r')"
+          keep() { printf '%s\n' "$old" | sed -nE "s/^$1: *([0-9]+).*/\1/p" | head -1; }
+          pm=$([ -f files/PersianMeow.apk ] && echo "$RUN" || keep android-persianmeow)
+          bc=$([ -f files/BegoCiao.apk ] && echo "$RUN" || keep android-begociao)
+          {
+            echo "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://shgabnaz1377.github.io/persianmeow/#/download"
+            echo
+            echo "build: $RUN"
+            if [ -n "$pm" ]; then echo "android-persianmeow: $pm"; fi
+            if [ -n "$bc" ]; then echo "android-begociao: $bc"; fi
+          } > notes.md
+          cat notes.md
+          gh release edit app-latest --notes-file notes.md
 
   ios:
     name: iOS ${{ matrix.app.name }} (simulator build, unsigned)

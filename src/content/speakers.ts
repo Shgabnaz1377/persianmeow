@@ -21,6 +21,9 @@ const NAMES: Record<string, Gender> = {
   // Italian role nouns whose ending shows the gender
   Cameriere: 'm', Commesso: 'm', Fruttivendolo: 'm', Signore: 'm',
   Direttrice: 'f', Impiegata: 'f', Professoressa: 'f', Segretaria: 'f',
+  Marco: 'm', Matteo: 'm', Simone: 'm', Tommaso: 'm', Giorgio: 'm',
+  Anna: 'f', Elisa: 'f', Martina: 'f', Nadia: 'f', Sofia: 'f',
+  Impiegato: 'm', Nonno: 'm', Commessa: 'f', Dottoressa: 'f', Nonna: 'f', Vicina: 'f',
 }
 
 /**
@@ -33,6 +36,12 @@ const BY_UNIT: Record<string, Gender> = {
   'a2-health:Farmacista': 'f',
   'a2-health:Cliente': 'm',
   'b1-italian-culture:Ospite': 'm',
+  'b1-health:Paziente': 'm',
+  'b1-housing:Agente': 'm',
+  'b1-bureaucracy:Utente': 'f',
+  'b1-bank-post:Cliente': 'm',
+  'b1-history-places:Guida': 'm',
+  'b1-complaints:Cliente': 'm',
 }
 
 /** The gender of a dialogue speaker, or undefined if nobody has said (the voice check then fails). */

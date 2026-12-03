@@ -60,7 +60,7 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
           <RouterLink class="chip-btn league-link friends-link" :to="{ name: 'league', query: { tab: 'friends' } }"><AppIcon name="user" />{{ t('Friends') }}</RouterLink>
         </span>
       </div>
-      <CoachCard v-if="APP.id === 'persianmeow' && pep" mini />
+      <CoachCard v-if="pep" mini />
       <MeowCat v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="pep && streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
     </div>
     <div class="tiles">

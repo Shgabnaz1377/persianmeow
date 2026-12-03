@@ -1,3 +1,6 @@
+import { APP_ID } from '../app.ts'
+import { BEGO_IDIOMS } from '../courses/begociao/idioms.ts'
+
 /**
  * Persian idioms that Pishi acts out (IdiomsView): the saying, what it says word for word, what it
  * really means, a close English / Italian saying, and an example. Learning a new one earns a heart.
@@ -143,3 +146,9 @@ export const IDIOMS: Idiom[] = [
     example: { fa: 'هندونه زیرِ بغلم نذار، می‌دونم کارِ تو بوده!', tr: 'hendune zir-e baghalam nazâr, midunam kâr-e to bude!', en: 'Don’t butter me up, I know it was you!', it: 'Non lisciarmi il pelo, so che sei stato tu!' },
   },
 ]
+
+/**
+ * The idioms this app teaches: Persian sayings in PersianMeow, Italian modi di dire in Bego Ciao
+ * (src/courses/begociao/idioms.ts: `fa` holds the Italian, the meaning fields hold Persian).
+ */
+export const APP_IDIOMS: Idiom[] = APP_ID === 'begociao' ? BEGO_IDIOMS : IDIOMS

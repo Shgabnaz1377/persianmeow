@@ -1,5 +1,4 @@
-import { APP } from '@/app.ts'
-import { FACTS } from '@/content/facts.ts'
+import { APP_FACTS } from '@/content/facts.ts'
 import { t } from '@/i18n/index.ts'
 import { mulberry32 } from './random.ts'
 import { MAX_HEARTS, P, addXp, countMonthQuest, earnFish, gainHeart, questToday, today, xpToday, type Progress, type QuestState } from './store.ts'
@@ -30,12 +29,12 @@ const XP: Quest = {
   progress: () => xpToday(),
 }
 
-/** The quests that can join the XP quest. Facts are PersianMeow only. */
+/** The quests that can join the XP quest. Each app reads its own facts (APP_FACTS). */
 export const QUEST_POOL: Quest[] = [
   { id: 'lessons', icon: '📘', label: () => t('Finish {n} lessons', { n: 2 }), target: () => 2, progress: (_, q) => q.lessons },
   { id: 'review', icon: '🔁', label: () => t('Review {n} words', { n: 10 }), target: () => 10, progress: (_, q) => q.reviewed },
   { id: 'speak', icon: '🎙️', label: () => t('Practise speaking'), target: () => 1, progress: (_, q) => q.spoke },
-  ...(APP.id === 'persianmeow'
+  ...(APP_FACTS.length
     ? [{ id: 'fact', icon: '💡', label: () => t('Read a new “Did you know?” fact'), target: () => 1, progress: (_: Progress, q: QuestState) => q.facts }]
     : []),
 ]
@@ -44,7 +43,7 @@ export const QUEST_POOL: Quest[] = [
 export function questsFor(day: number, p: Progress = P): Quest[] {
   const pool = QUEST_POOL.filter((q) =>
     // A fact quest only while there is a new fact to read (or one was already read today).
-    q.id !== 'fact' || Object.keys(p.facts).length < FACTS.length || (p.quest.day === day && p.quest.facts > 0))
+    q.id !== 'fact' || Object.keys(p.facts).length < APP_FACTS.length || (p.quest.day === day && p.quest.facts > 0))
   const r = mulberry32(day * 7919 + 17)
   const picked: Quest[] = []
   while (picked.length < QUESTS_PER_DAY - 1 && pool.length) picked.push(pool.splice(Math.floor(r() * pool.length), 1)[0])

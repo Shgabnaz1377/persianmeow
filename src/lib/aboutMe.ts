@@ -1,5 +1,7 @@
 import type { Level } from '@/content/types.ts'
-import { gradeDictation, lev, normFa, normFinglish } from './grade.ts'
+import { APP_ID } from '@/app.ts'
+import { BEGO_SLOTS, buildBegoLines } from '@/courses/begociao/aboutMe.ts'
+import { gradeDictation, lev, normFa, normFinglish, squashLatin } from './grade.ts'
 
 /**
  * "Talk about yourself": the learner picks their own facts (country, job, family, hobbies…) from words the
@@ -10,6 +12,10 @@ import { gradeDictation, lev, normFa, normFinglish } from './grade.ts'
  * Sentences are built from templates, so whole lines are not recorded: only the words in them have clips
  * (each piece names its course words by ALL_WORDS key, tests/aboutMe.test.ts checks they exist).
  * Every Persian template and piece is listed for review in the owner's review file.
+ *
+ * Bego Ciao builds the same kind of paragraph in Italian (src/courses/begociao/aboutMe.ts): there a Line's `fa` is
+ * the Italian, `tr` its pronunciation in Persian letters and `en` the Persian meaning. SLOTS and buildLines pick
+ * the app's own.
  */
 
 /** A bit of text in every form the builder shows. `sfa`/`str` (spoken) default to the written ones. */
@@ -42,6 +48,8 @@ export interface Line {
   keys: string[]
   /** The learner's own name is in it (graded around the name). */
   name?: { fa: string; latin: string }
+  /** Other written forms accepted when practising (Italian: both genders, until the learner picks one). */
+  alts?: string[]
 }
 
 /* ---------- Choices (from words the course teaches) ---------- */
@@ -194,7 +202,7 @@ const countOptions = (): Option[] => COUNTS.map((n) => ({ id: n, fa: n, tr: n, e
 /** Most a "many" slot takes (two keeps every sentence short). */
 export const MAX_MANY = 2
 
-export const SLOTS: Slot[] = [
+const PERSIAN_SLOTS: Slot[] = [
   { id: 'from', level: 'A1', kind: 'one', options: countryOptions('from') },
   { id: 'live', level: 'A1', kind: 'one', options: countryOptions('in') },
   { id: 'job', level: 'A1', kind: 'one', options: JOBS },
@@ -211,6 +219,8 @@ export const SLOTS: Slot[] = [
   { id: 'ifCond', level: 'B2', kind: 'one', options: IF_COND },
   { id: 'ifResult', level: 'B2', kind: 'one', options: IF_RESULT },
 ]
+/** What this app's learner chooses: PersianMeow's slots, or Bego Ciao's (the same ids, plus `gender`). */
+export const SLOTS: Slot[] = APP_ID === 'begociao' ? BEGO_SLOTS : PERSIAN_SLOTS
 export const slotById = new Map(SLOTS.map((s) => [s.id, s]))
 
 /* ---------- Saved choices ---------- */
@@ -337,7 +347,9 @@ const BROTHER = { fa: 'برادر', tr: 'barâdar', en: ['brother', 'brothers'] 
 const SISTER = { fa: 'خواهر', tr: 'khâhar', en: ['sister', 'sisters'] as [string, string], it: ['una sorella', 'sorelle'] as [string, string], key: 'a1-family:خواهر' }
 
 /** Every sentence the choices make, in paragraph order (locked levels included; see lineOpen). */
-export function buildLines(me: AboutMe): Line[] {
+export const buildLines = (me: AboutMe): Line[] => (APP_ID === 'begociao' ? buildBegoLines(me) : buildPersianLines(me))
+
+function buildPersianLines(me: AboutMe): Line[] {
   const out: Line[] = []
   const add = (l: Line | null | undefined) => { if (l) out.push(l) }
   add(nameLine(me))
@@ -482,9 +494,18 @@ function aroundName(answer: string, target: string, name: string, norm: (s: stri
   return near(a.slice(0, pre.length), pre) && near(a.slice(a.length - post.length), post)
 }
 
-/** A typed answer: Persian script or Finglish, written or spoken form. */
+/** Italian (Bego Ciao): the written line or one of its other forms, case, accents and punctuation ignored. */
+function gradeItalian(answer: string, l: Line): boolean {
+  const tries = String(answer ?? '').split('\n').filter((a) => a.trim())
+  return tries.some((a) => [l.fa, ...(l.alts ?? [])].some((target) => (l.name
+    ? aroundName(a, target, l.name.latin || l.name.fa, squashLatin)
+    : near(squashLatin(a), squashLatin(target)))))
+}
+
+/** A typed answer: Persian script or Finglish, written or spoken form (in Bego Ciao: the Italian). */
 export function gradeTypedLine(answer: string, l: Line): boolean {
   if (!String(answer ?? '').trim()) return false
+  if (APP_ID === 'begociao') return gradeItalian(answer, l)
   if (l.name) {
     const script = ARABIC.test(answer.replace(l.name.latin, ''))
     const pairs: [string, string][] = script
@@ -498,6 +519,7 @@ export function gradeTypedLine(answer: string, l: Line): boolean {
 
 /** What speech recognition heard (alternatives one per line) against the written and spoken forms. */
 export function gradeHeardLine(heard: string, l: Line): boolean {
+  if (APP_ID === 'begociao') return gradeItalian(heard, l)
   const alts = String(heard ?? '').split('\n').filter((h) => h.trim())
   const targets = [l.fa, l.sfa]
   return alts.some((h) => targets.some((target) => (l.name

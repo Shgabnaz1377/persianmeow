@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { MAX_HEARTS, P, bumpQuest, freshProgress, freshQuest, parseProgress, readFact, today } from '@/lib/store.ts'
 import { mergeProgress, mergeQuest, sameLearning } from '@/lib/merge.ts'
 import { QUESTS_PER_DAY, QUEST_POOL, QUEST_XP, claimQuest, questRows, questsFor } from '@/lib/quests.ts'
-import { APP } from '@/app.ts'
 
 describe('daily quests: picking', () => {
   it('gives three different quests a day, the XP quest first', () => {
@@ -19,8 +18,8 @@ describe('daily quests: picking', () => {
     const seen = new Set(Array.from({ length: 30 }, (_, i) => ids(20400 + i)))
     expect(seen.size).toBeGreaterThan(1)
   })
-  it('offers the fact quest only in PersianMeow', () => {
-    expect(QUEST_POOL.some((q) => q.id === 'fact')).toBe(APP.id === 'persianmeow')
+  it('offers the fact quest in both apps (each reads its own facts)', () => {
+    expect(QUEST_POOL.some((q) => q.id === 'fact')).toBe(true)
   })
   it('scales the XP quest with the daily goal', () => {
     const p = freshProgress()

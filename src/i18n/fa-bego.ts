@@ -1087,4 +1087,7 @@ export const FA_BEGO: Record<string, string> = {
   "Every version is built from the same open code.": "همهٔ نسخه‌ها از همان کد باز ساخته می‌شوند.",
   "See all files": "دیدن همهٔ فایل‌ها",
   "Apps for Android, Windows, Mac and Linux": "برنامه برای اندروید، ویندوز، مک و لینوکس",
+  "More words": "واژه‌های بیشتر",
+  "More {level} words": "واژه‌های بیشتر {level}",
+  "{n} to review": "{n} برای مرور",
 }

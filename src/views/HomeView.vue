@@ -21,6 +21,7 @@ import { LANGS, t } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import FaText from '@/components/FaText.vue'
+import VocabBar from '@/components/VocabBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
 
 const router = useRouter()
@@ -293,6 +294,7 @@ function testA1() {
       </div>
       <span class="chip" :class="doneIn(group) === group.units.length ? 'accent' : ''">{{ doneIn(group) }}/{{ group.units.length }}</span>
     </header>
+    <VocabBar v-if="APP.id === 'persianmeow' && group.level && groupOpen(group)" :level="group.level" class="wrap-in vocab-bar" />
 
     <div ref="scroller" class="path-scroll">
       <div class="path" :style="{ width: W + 'px', height: pathHeight + 'px' }">

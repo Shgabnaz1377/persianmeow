@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   android:
-    name: Android ${{ matrix.app.name }} (debug APK)
+    name: Android ${{ matrix.app.name }} (APK)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -44,14 +44,109 @@ jobs:
       - name: Build the web app
         run: npm run ${{ matrix.app.build }}
       - run: npx cap sync android
+      # Signed with the permanent key (repo secrets) so people can update without uninstalling;
+      # pull requests from forks have no secrets and get a debug build instead.
       - name: Build APK
         working-directory: ${{ matrix.app.project }}
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            ANDROID_KEYSTORE="$RUNNER_TEMP/upload.p12" ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/app.apk"
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs "$GITHUB_WORKSPACE/app.apk" | grep -i "certificate DN\|SHA-256"
+            rm -f "$RUNNER_TEMP/upload.p12"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app.apk"
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.app.id }}-android-debug-apk
-          path: ${{ matrix.app.project }}/app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ matrix.app.id }}-android-apk
+          path: app.apk
           retention-days: 30
+
+  desktop:
+    name: Desktop ${{ matrix.app.name }} (${{ matrix.os.name }})
+    runs-on: ${{ matrix.os.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - { id: persianmeow, name: PersianMeow, build: build }
+          - { id: begociao, name: Bego Ciao, build: 'build:bego' }
+        os:
+          - { name: Windows, runner: windows-latest, flag: --win }
+          - { name: Mac, runner: macos-latest, flag: --mac }
+          - { name: Linux, runner: ubuntu-latest, flag: --linux }
+    env:
+      APP: ${{ matrix.app.id }}
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - name: Build the web app
+        run: npm run ${{ matrix.app.build }}
+      - run: npm ci
+        working-directory: desktop
+      - name: Pack the desktop app
+        working-directory: desktop
+        run: node build.mjs ${{ matrix.os.flag }}
+      - name: Start the app and check it loads
+        if: matrix.os.name == 'Linux'
+        run: xvfb-run --auto-servernum node desktop/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.id }}-desktop-${{ matrix.os.name }}
+          path: |
+            desktop/out/*.exe
+            desktop/out/*.dmg
+            desktop/out/*.AppImage
+          if-no-files-found: error
+          retention-days: 30
+
+  # Every push to main refreshes the "app-latest" release, whose files the in-app Download page links to
+  # under fixed names. Whatever built is published, so one late Mac runner never holds back Android.
+  release:
+    name: Publish downloads (app-latest release)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled()
+    needs: [android, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect files under their download names
+        run: |
+          mkdir -p files
+          [ -f artifacts/persianmeow-android-apk/app.apk ] && cp artifacts/persianmeow-android-apk/app.apk files/PersianMeow.apk
+          [ -f artifacts/begociao-android-apk/app.apk ] && cp artifacts/begociao-android-apk/app.apk files/BegoCiao.apk
+          find artifacts -path '*-desktop-*' -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' \) -exec cp {} files/ \;
+          ls -la files
+          test -n "$(ls files)"
+      - name: Create the release once
+        run: |
+          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --target "$GITHUB_SHA" --latest --title "PersianMeow and Bego Ciao apps (latest)" --notes "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://shgabnaz1377.github.io/persianmeow/#/download"
+      - name: Upload the files
+        run: |
+          gh release upload app-latest files/* --clobber
+          gh api -X PATCH "repos/$GH_REPO/git/refs/tags/app-latest" -f sha="$GITHUB_SHA" -F force=true >/dev/null || true
 
   ios:
     name: iOS ${{ matrix.app.name }} (simulator build, unsigned)

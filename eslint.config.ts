@@ -8,7 +8,7 @@ export default defineConfigWithVueTs(
   },
   {
     name: 'app/files-to-ignore',
-    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'android/**', 'ios/**', 'native/**', 'dist-begociao/**'],
+    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'android/**', 'ios/**', 'native/**', 'dist-begociao/**', 'desktop/web/**', 'desktop/out/**'],
   },
   pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watchEffect } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { P, freezeSavedToday, rollDay, streakActiveToday } from '@/lib/store.ts'
 import { account, initAccount } from '@/lib/account.ts'
 import { initLeague } from '@/lib/league.ts'
@@ -22,12 +22,15 @@ const PronFlag = defineAsyncComponent(() => import('@/components/PronFlag.vue'))
 const route = useRoute()
 
 // Install button on every page: one tap puts the app on the home screen / desktop (Chrome, Edge, Android);
-// iPhone Safari has no prompt, so the button shows how to do it by hand.
-const showInstall = computed(() => !installed.value && (canPrompt.value || isIOS))
+// iPhone Safari has no prompt, so the button shows how to do it by hand; other browsers go to the
+// download page (Android, Windows, Mac and Linux apps).
+const showInstall = computed(() => !installed.value)
 const iosHint = ref(false)
+const router = useRouter()
 function install() {
   if (canPrompt.value) void promptInstall()
-  else iosHint.value = !iosHint.value
+  else if (isIOS) iosHint.value = !iosHint.value
+  else void router.push('/download')
 }
 
 // Hash routing: a plain #main link would change the route, so the skip link moves focus itself.

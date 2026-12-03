@@ -36,6 +36,7 @@ export const router = createRouter({
     { path: '/shadow/:id', name: 'shadow', component: () => import('./views/ShadowView.vue'), props: true },
     { path: '/privacy', name: 'privacy', component: () => import('./views/LegalView.vue'), props: { doc: 'privacy' } },
     { path: '/terms', name: 'terms', component: () => import('./views/LegalView.vue'), props: { doc: 'terms' } },
+    { path: '/download', name: 'download', component: () => import('./views/DownloadView.vue') },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFoundView.vue') },
   ],
   scrollBehavior: () => ({ top: 0 }),

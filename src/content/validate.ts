@@ -70,11 +70,14 @@ export function validateUnits(units: Unit[], level: Level, target: 'fa' | 'it' =
 
     if (level === 'B1' || level === 'B2') {
       if (!u.reading) at('B1/B2 units need a reading')
-      else {
-        if (u.reading.paragraphs.length < 2) at('reading needs 2+ paragraphs')
-        if (u.reading.questions.length < 3) at('reading needs 3 questions')
-        for (const q of u.reading.questions) if (q.answer < 0 || q.answer >= q.options.length) at(`reading answer out of range: ${q.q}`)
-      }
+    }
+    for (const r of [u.reading, u.reading2]) {
+      if (!r) continue
+      if (!r.title) at('reading missing title')
+      if (r.paragraphs.length < 2) at('reading needs 2+ paragraphs')
+      if (r.questions.length < 3) at('reading needs 3 questions')
+      for (const p of r.paragraphs) if (!p.fa?.trim() || !p.tr?.trim() || !p.en?.trim()) at(`reading paragraph missing fa/tr/en: ${p.fa?.slice(0, 40)}`)
+      for (const q of r.questions) if (q.answer < 0 || q.answer >= q.options.length) at(`reading answer out of range: ${q.q}`)
     }
   }
   return errs

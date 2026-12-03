@@ -119,7 +119,7 @@ export function allSpeech(): SpeechItem[] {
         for (const l of [c.call, c.reply]) add(l.fa, `${at} · call and response · ${l.who}`, { tr: l.tr, en: l.en, voice: cv.get(l.who) })
         for (const w of c.wrong) add(w.fa, `${at} · call and response · wrong reply`, { tr: w.tr, en: w.en, voice: cv.get(c.reply.who) })
       }
-      for (const p of u.reading?.paragraphs ?? []) add(p.fa, `${at} · reading`, { tr: p.tr, en: p.en })
+      for (const p of [...(u.reading?.paragraphs ?? []), ...(u.reading2?.paragraphs ?? [])]) add(p.fa, `${at} · reading`, { tr: p.tr, en: p.en })
     }
   }
   if (INCLUDE_DICTIONARY_AUDIO && APP.id === 'persianmeow') {

@@ -1,0 +1,29 @@
+{"unit":"b1-relative-ke",
+ "reading2":{"title":"Diary: the first day of class","paragraphs":[
+  {"fa":"امروز اولین روز کلاس زبان انگلیسی بود. کلاس در طبقه‌ی سوم ساختمانی است که نزدیک پارک شهر است. وقتی وارد کلاس شدم، کسی را نمی‌شناختم و کمی خجالت کشیدم. در کلاس ما ده نفر هستند که بیشتر آن‌ها دانشجو هستند. ولی بعد از یک ساعت با چند نفر آشنا شدم.",
+   "tr":"emruz avvalin ruz-e kelâs-e zabân-e engelisi bud. kelâs dar tabaghe-ye sevvom-e sâkhtemâni ast ke nazdik-e pârk-e shahr ast. vaghti vâred-e kelâs shodam, kasi râ nemishenâkhtam va kami khejâlat keshidam. dar kelâs-e mâ dah nafar hastand ke bishtar-e ânhâ dâneshju hastand. vali ba'd az yek sâ'at bâ chand nafar âshnâ shodam.",
+   "en":"Today was the first day of my English class. The class is on the third floor of a building near the city park. When I walked into the classroom I didn't know anyone, and I felt a bit shy. There are ten of us in the class, and most of them are university students. But after an hour I had got to know a few people."},
+  {"fa":"کسی که کنار من نشسته بود، ترانه بود. ترانه دختر قدبلندی است که عینک می‌زند و همیشه لبخند می‌زند. او خیلی مهربان است. چون من کتابم را در خانه جا گذاشته بودم، با هم از کتاب او استفاده کردیم.",
+   "tr":"kasi ke kenâr-e man neshaste bud, Tarâne bud. Tarâne dokhtar-e ghadbolandi ast ke eynak mizanad va hamishe labkhand mizanad. u kheyli mehrabân ast. chon man ketâbam râ dar khâne jâ gozâshte budam, bâ ham az ketâb-e u estefâde kardim.",
+   "en":"The person sitting next to me was Taraneh. Taraneh is a tall girl who wears glasses and is always smiling. She is very kind. Because I had left my book at home, we shared hers."},
+  {"fa":"معلم ما مرد میانسالی است که ریش خاکستری دارد. او قبلاً سال‌ها در لندن زندگی می‌کرد. ظاهرش کمی جدی است، ولی شخصیتش اصلاً جدی نیست و در کلاس خیلی شوخی می‌کند. در ردیف آخر هم پسر جوانی نشسته بود که در تمام کلاس فقط یک کلمه گفت.",
+   "tr":"mo'allem-e mâ mard-e miyânsâli ast ke rish-e khâkestari dârad. u ghablan sâlhâ dar Landan zendegi mikard. zâherash kami jeddi ast, vali shakhsiyatash aslan jeddi nist va dar kelâs kheyli shukhi mikonad. dar radif-e âkhar ham pesar-e javâni neshaste bud ke dar tamâm-e kelâs faghat yek kalame goft.",
+   "en":"Our teacher is a middle-aged man with a grey beard. He lived in London for years. He looks a little serious, but his personality isn't serious at all, and he jokes a lot in class. In the back row sat a young man who said only one word in the whole lesson."},
+  {"fa":"بعد از کلاس، وقتی داشتم از پله‌ها پایین می‌رفتم، دیدم آن پسر خجالتی دنبالم می‌دود. کیفی را که من در کلاس جا گذاشته بودم در دست داشت! از او تشکر کردم و فهمیدم که اسمش بهرام است. فردا حتماً کتابم را با خودم می‌آورم. انگار من آدمی هستم که همه‌چیز را جا می‌گذارد!",
+   "tr":"ba'd az kelâs, vaghti dâshtam az pellehâ pâyin miraftam, didam ân pesar-e khejâlati donbâlam midavad. kifi râ ke man dar kelâs jâ gozâshte budam dar dast dâsht! az u tashakkor kardam va fahmidam ke esmash Bahrâm ast. fardâ hatman ketâbam râ bâ khodam miâvaram. engâr man âdami hastam ke hamechiz râ jâ migozârad!",
+   "en":"After class, as I was going down the stairs, I saw that shy young man running after me. He had in his hand the bag I had left in the classroom! I thanked him and found out that his name is Bahram. Tomorrow I'll definitely bring my book with me. It seems I'm someone who leaves everything behind!"}],
+ "questions":[
+  {"q":"Where is the class?","options":["On the ground floor","On the third floor","In the city park","At Taraneh's house"],"answer":1},
+  {"q":"Why did the writer and Taraneh use the same book?","options":["The writer had left her book at home","Taraneh had no book","The teacher asked them to","The book was very expensive"],"answer":0},
+  {"q":"What is the teacher like?","options":["Young and shy","Tall, with glasses","He looks serious but jokes a lot","Strict, and he never laughs"],"answer":2},
+  {"q":"What did Bahram bring to the writer?","options":["Her book","Her glasses","Her phone","Her bag"],"answer":3}]},
+ "it":{"title":"Diario: il primo giorno di corso","paragraphs":[
+  {"it":"Oggi era il primo giorno del corso di inglese. L'aula è al terzo piano di un edificio vicino al parco della città. Quando sono entrata in classe non conoscevo nessuno e mi sono sentita un po' in imbarazzo. Nella nostra classe siamo in dieci e quasi tutti sono studenti universitari. Ma dopo un'ora avevo già conosciuto alcune persone."},
+  {"it":"La persona seduta accanto a me era Taraneh. Taraneh è una ragazza alta che porta gli occhiali e sorride sempre. È molto gentile. Siccome avevo dimenticato il libro a casa, abbiamo usato il suo insieme."},
+  {"it":"Il nostro insegnante è un uomo di mezza età con la barba grigia. Ha vissuto per anni a Londra. Ha un aspetto un po' serio, ma di carattere non è per niente serio e in classe scherza molto. Nell'ultima fila era seduto un ragazzo che in tutta la lezione ha detto una sola parola."},
+  {"it":"Dopo la lezione, mentre scendevo le scale, ho visto quel ragazzo timido che mi correva dietro. Aveva in mano la borsa che avevo dimenticato in classe! L'ho ringraziato e ho scoperto che si chiama Bahram. Domani porto di sicuro il libro con me. A quanto pare sono una che dimentica tutto in giro!"}],
+ "questions":[
+  {"q":"Dove si trova l'aula?","options":["Al piano terra","Al terzo piano","Nel parco della città","A casa di Taraneh"]},
+  {"q":"Perché chi scrive e Taraneh hanno usato lo stesso libro?","options":["Chi scrive aveva dimenticato il libro a casa","Taraneh non aveva il libro","Gliel'aveva chiesto l'insegnante","Il libro costava molto"]},
+  {"q":"Com'è l'insegnante?","options":["Giovane e timido","Alto, con gli occhiali","Ha un'aria seria ma scherza molto","Severo, non ride mai"]},
+  {"q":"Che cosa ha riportato Bahram a chi scrive?","options":["Il libro","Gli occhiali","Il telefono","La borsa"]}]}}

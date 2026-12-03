@@ -51,17 +51,15 @@ export function validateTranslation(units: Unit[], tr: CourseTr): string[] {
     const calls = u.calls ?? []
     if (calls.length && (t.calls?.length !== calls.length || t.calls.some((c, i) => !c.call?.trim() || !c.reply?.trim() || !c.note?.trim() || c.wrong?.length !== calls[i].wrong.length)))
       at(`calls: ${t.calls?.length ?? 0} translated, course has ${calls.length}`)
-    if (u.reading) {
-      const r = t.reading
-      if (!r) at('reading missing')
-      else {
-        if (!r.title) at('reading title missing')
-        if (r.paragraphs.length !== u.reading.paragraphs.length || r.paragraphs.some((p) => !p.it?.trim())) at('reading paragraphs incomplete')
-        if (r.questions.length !== u.reading.questions.length) at('reading questions count differs')
-        else r.questions.forEach((q, i) => {
-          if (!q.q?.trim() || q.options.length !== u.reading!.questions[i].options.length) at(`reading question #${i + 1} incomplete`)
-        })
-      }
+    for (const [name, src, r] of [['reading', u.reading, t.reading], ['reading2', u.reading2, t.reading2]] as const) {
+      if (!src) continue
+      if (!r) { at(`${name} missing`); continue }
+      if (!r.title) at(`${name} title missing`)
+      if (r.paragraphs.length !== src.paragraphs.length || r.paragraphs.some((p) => !p.it?.trim())) at(`${name} paragraphs incomplete`)
+      if (r.questions.length !== src.questions.length) at(`${name} questions count differs`)
+      else r.questions.forEach((q, i) => {
+        if (!q.q?.trim() || q.options.length !== src.questions[i].options.length) at(`${name} question #${i + 1} incomplete`)
+      })
     }
   }
   return errs

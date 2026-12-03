@@ -149,9 +149,9 @@ function go(key: string) {
       <DialogueList :lines="unit.dialogue" :unit-id="unit.id" />
     </FoldSection>
 
-    <FoldSection v-if="unit.reading">
-      <template #title>{{ t('Reading') }}: {{ unit.reading.title }}</template>
-      <PassageText :paragraphs="unit.reading.paragraphs" />
+    <FoldSection v-for="(r, ri) in [unit.reading, unit.reading2].filter((x) => !!x)" :key="`r${ri}`">
+      <template #title>{{ t('Reading') }}: {{ r!.title }}</template>
+      <PassageText :paragraphs="r!.paragraphs" />
     </FoldSection>
 
     <div v-if="unitUnlocked(unit) && startKey" class="start-bar">

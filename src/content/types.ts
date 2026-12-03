@@ -148,4 +148,9 @@ export interface Unit {
   calls?: CallResponse[]
   /** B1 and up: a reading passage. */
   reading?: Reading
+  /**
+   * A second, longer reading on the unit's theme, added after the course was published
+   * (its own "More reading" lesson, an extra: finishing the unit does not need it). Same rules as reading.
+   */
+  reading2?: Reading
 }

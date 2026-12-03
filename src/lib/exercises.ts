@@ -1,4 +1,4 @@
-import type { DialogueLine, GrammarPoint, Level, Phrase, Sentence, Unit, Word } from '@/content/types.ts'
+import type { DialogueLine, GrammarPoint, Level, Phrase, Reading, Sentence, Unit, Word } from '@/content/types.ts'
 import { ALL_UNITS, ALL_WORDS, LEVELS, type LessonKind, type WordRef, unitById, wordByKey, wordsFor } from '@/content/course.ts'
 import { LETTERS, LETTER_GROUPS, letterByFa, letterForms, type Letter } from '@/content/alphabet.ts'
 import { stripPunct } from '@/content/validate.ts'
@@ -656,7 +656,9 @@ export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
     case 'dialogue':
       return dialogueLesson(u, o)
     case 'reading':
-      return readingLesson(u)
+      return u.reading ? readingLesson(u, u.reading) : []
+    case 'reading-2':
+      return u.reading2 ? readingLesson(u, u.reading2) : []
     case 'calls':
       return callsLesson(u)
     case 'roleplay':
@@ -771,9 +773,7 @@ function dialogueLesson(u: Unit, o: LessonOptions): Ex[] {
   return ex
 }
 
-function readingLesson(u: Unit): Ex[] {
-  const r = u.reading
-  if (!r) return []
+function readingLesson(u: Unit, r: Reading): Ex[] {
   const ex: Ex[] = [{ kind: 'card', title: r.title, passage: r.paragraphs }]
   r.questions.forEach((q) => ex.push({
     kind: 'choice', title: q.q, prompt: { passage: r.paragraphs }, options: q.options.map((en) => ({ en })),

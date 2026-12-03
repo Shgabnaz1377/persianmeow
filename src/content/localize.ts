@@ -37,6 +37,7 @@ const FA_LESSON_NAMES: Record<string, string> = {
   sentences: 'جمله‌ها',
   dialogue: 'گفت‌وگو',
   reading: 'خواندن',
+  'reading-2': 'خواندن بیشتر',
   calls: 'پرسش و پاسخ',
   roleplay: 'نقش‌آفرینی',
 }
@@ -76,10 +77,11 @@ function restore(u: Unit, o: Unit) {
     c.wrong.forEach((w, j) => { w.en = oc.wrong[j].en })
     c.note = oc.note
   })
-  if (u.reading && o.reading) {
-    u.reading.title = o.reading.title
-    u.reading.paragraphs.forEach((p, i) => { p.en = o.reading!.paragraphs[i].en })
-    u.reading.questions.forEach((q, i) => { q.q = o.reading!.questions[i].q; q.options = [...o.reading!.questions[i].options] })
+  for (const [r, or] of [[u.reading, o.reading], [u.reading2, o.reading2]]) {
+    if (!r || !or) continue
+    r.title = or.title
+    r.paragraphs.forEach((p, i) => { p.en = or.paragraphs[i].en })
+    r.questions.forEach((q, i) => { q.q = or.questions[i].q; q.options = [...or.questions[i].options] })
   }
 }
 
@@ -122,11 +124,12 @@ function translate(u: Unit, tr: CourseTr[string] | undefined) {
     c.wrong.forEach((w, j) => { w.en = t.wrong[j] })
     c.note = t.note
   })
-  if (u.reading && tr.reading) {
-    u.reading.title = tr.reading.title
-    u.reading.paragraphs.forEach((p, i) => { if (tr.reading!.paragraphs[i]) p.en = tr.reading!.paragraphs[i].it })
-    u.reading.questions.forEach((q, i) => {
-      const x = tr.reading!.questions[i]
+  for (const [r, rt] of [[u.reading, tr.reading], [u.reading2, tr.reading2]] as const) {
+    if (!r || !rt) continue
+    r.title = rt.title
+    r.paragraphs.forEach((p, i) => { if (rt.paragraphs[i]) p.en = rt.paragraphs[i].it })
+    r.questions.forEach((q, i) => {
+      const x = rt.questions[i]
       if (x && x.options.length === q.options.length) { q.q = x.q; q.options = [...x.options] }
     })
   }

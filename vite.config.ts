@@ -147,12 +147,13 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           // The cast's faces the app shows (idle, happy, sad, confused, waving, talking, avatar) are precached for
           // offline lessons (src/lib/castMood.ts); the shocked and head-scratching faces are not used yet.
-          globIgnores: ['**/node_modules/**', 'characters/*_shock*.svg', 'characters/*_happy_scratch.svg'],
+          globIgnores: ['**/node_modules/**', 'characters/*_shock*.svg', 'characters/*_happy_scratch.svg', 'push-sw.js'],
           navigateFallback: 'index.html',
           // Bego Ciao lives in a subfolder of PersianMeow's site; PersianMeow's worker must leave it alone.
           navigateFallbackDenylist: appId === 'persianmeow' ? [/\/begociao(\/|$)/, /\/learn-persian(\/|$)/] : [],
           cleanupOutdatedCaches: true,
-          // Daily web reminders (src/sw/push.js): adds push handlers only; the caching above is unchanged.
+          // Daily web reminders (src/sw/push.js): adds push handlers only; the caching above is unchanged (push-sw.js is
+          // kept out of the precache list above: the browser stores imported scripts with the worker itself).
           importScripts: ['push-sw.js'],
           runtimeCaching: [
             {

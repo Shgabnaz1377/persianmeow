@@ -638,7 +638,8 @@ revoke all on public.push_subs from anon, authenticated;
 grant select, delete on public.push_subs to authenticated;
 -- last_sent_day is the sender's to write, not the app's.
 grant insert (user_id, endpoint, keys, time, tz, lang, app, last_practice_day, streak, msgs, updated_at) on public.push_subs to authenticated;
-grant update (keys, time, tz, lang, app, last_practice_day, streak, msgs, updated_at) on public.push_subs to authenticated;
+-- An upsert sets every column it sends, user_id and endpoint included; the policies keep user_id the learner's own.
+grant update (user_id, endpoint, keys, time, tz, lang, app, last_practice_day, streak, msgs, updated_at) on public.push_subs to authenticated;
 -- The sender (scripts/send-reminders.mjs) uses the service role: it bypasses row level security but still needs the grant.
 grant select, update, delete on public.push_subs to service_role;
 

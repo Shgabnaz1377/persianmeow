@@ -39,6 +39,7 @@ const FA_LESSON_NAMES: Record<string, string> = {
   reading: 'خواندن',
   calls: 'پرسش و پاسخ',
   roleplay: 'نقش‌آفرینی',
+  writing: 'نوشتن',
 }
 
 let applied: Lang | null = null
@@ -68,6 +69,7 @@ function restore(u: Unit, o: Unit) {
     u.grammar2.checks.forEach((c, i) => { c.q = o.grammar2!.checks[i].q; c.why = o.grammar2!.checks[i].why })
   }
   if (u.dialogue && o.dialogue) u.dialogue.forEach((d, i) => { d.en = o.dialogue![i].en })
+  if (u.writing && o.writing) { u.writing.prompt = o.writing.prompt; u.writing.model.en = o.writing.model.en }
   u.grammar.transforms?.forEach((x, i) => { x.from.en = o.grammar.transforms![i].from.en; x.to.en = o.grammar.transforms![i].to.en })
   u.calls?.forEach((c, i) => {
     const oc = o.calls![i]
@@ -112,6 +114,7 @@ function translate(u: Unit, tr: CourseTr[string] | undefined) {
     overlay(u.grammar2.examples, g2.examples)
     u.grammar2.checks.forEach((c, i) => { if (g2.checks[i]) { c.q = g2.checks[i].q; c.why = g2.checks[i].why } })
   }
+  if (u.writing && tr.writing) { u.writing.prompt = tr.writing.prompt; u.writing.model.en = tr.writing.model }
   if (u.dialogue && tr.dialogue) u.dialogue.forEach((d, i) => { if (tr.dialogue![i]?.fa === d.fa) d.en = tr.dialogue![i].it })
   u.grammar.transforms?.forEach((x, i) => { const t = tr.grammar.transforms?.[i]; if (t) { x.from.en = t.from; x.to.en = t.to } })
   u.calls?.forEach((c, i) => {

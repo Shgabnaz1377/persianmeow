@@ -16,6 +16,7 @@ export const IT_LESSON_NAMES: Record<string, string> = {
   reading: 'Lettura',
   calls: 'Botta e risposta',
   roleplay: 'Gioco di ruolo',
+  writing: 'Scrivi',
 }
 
 /** Alphabet example words, keyed by the Persian word. */

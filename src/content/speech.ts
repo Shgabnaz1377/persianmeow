@@ -120,6 +120,11 @@ export function allSpeech(): SpeechItem[] {
         for (const w of c.wrong) add(w.fa, `${at} · call and response · wrong reply`, { tr: w.tr, en: w.en, voice: cv.get(c.reply.who) })
       }
       for (const p of u.reading?.paragraphs ?? []) add(p.fa, `${at} · reading`, { tr: p.tr, en: p.en })
+      // Free writing: the model answer and the words to use (so their Finglish is checked like everything else).
+      if (u.writing) {
+        add(u.writing.model.fa, `${at} · writing model`, { tr: u.writing.model.tr, en: u.writing.model.en })
+        for (const m of u.writing.mustUse) add(m.fa, `${at} · writing`, { tr: m.tr })
+      }
     }
   }
   if (INCLUDE_DICTIONARY_AUDIO && APP.id === 'persianmeow') {

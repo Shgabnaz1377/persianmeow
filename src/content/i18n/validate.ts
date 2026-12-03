@@ -51,6 +51,7 @@ export function validateTranslation(units: Unit[], tr: CourseTr): string[] {
     const calls = u.calls ?? []
     if (calls.length && (t.calls?.length !== calls.length || t.calls.some((c, i) => !c.call?.trim() || !c.reply?.trim() || !c.note?.trim() || c.wrong?.length !== calls[i].wrong.length)))
       at(`calls: ${t.calls?.length ?? 0} translated, course has ${calls.length}`)
+    if (u.writing && (!t.writing?.prompt?.trim() || !t.writing.model?.trim())) at('writing prompt/model not translated')
     if (u.reading) {
       const r = t.reading
       if (!r) at('reading missing')

@@ -32,6 +32,8 @@ export interface UnitTr {
   dialogue?: PhraseTr[]
   /** Same order as the unit's ta'ârof calls: meanings of the call, the reply and the wrong replies, and the note. */
   calls?: { call: string; reply: string; wrong: string[]; note: string }[]
+  /** The free-writing task (Unit.writing): its prompt and the meaning of the model answer. */
+  writing?: { prompt: string; model: string }
   reading?: {
     title: string
     /** Same order as the reading's paragraphs. */

@@ -37,6 +37,8 @@ import TypeEx from '@/components/ex/TypeEx.vue'
 import CardEx from '@/components/ex/CardEx.vue'
 import SpeakEx from '@/components/ex/SpeakEx.vue'
 import ProduceEx from '@/components/ex/ProduceEx.vue'
+import WriteEx from '@/components/ex/WriteEx.vue'
+import { SELF_RATINGS, type SelfRating } from '@/lib/writing.ts'
 import MeowCat from '@/components/MeowCat.vue'
 import { t, tn } from '@/i18n/index.ts'
 import { APP } from '@/app.ts'
@@ -121,6 +123,8 @@ type Phase = 'run' | 'done' | 'hearts' | 'empty'
 const phase = ref<Phase>(!queue.length ? 'empty' : usesHearts && outOfHearts() ? 'hearts' : 'run')
 const current = shallowRef<Ex | null>(null)
 const answer = ref<Answer>(null)
+/** What the learner wrote in a "Write" exercise (the answer is their self-rating). */
+const writeText = ref('')
 const result = ref<Grade | null>(null)
 /** Right answers in a row (a combo), and the best run of the lesson: every 5 in a row is worth 1 bonus XP. */
 const run = ref(0)
@@ -147,6 +151,7 @@ const ready = computed(() => {
   const ex = current.value
   if (!ex) return false
   if (ex.kind === 'card') return true
+  if (ex.kind === 'write') return SELF_RATINGS.includes(answer.value as SelfRating) && writeText.value.trim().length > 0
   if (ex.kind === 'match') return false
   if (ex.kind === 'type' || ex.kind === 'speak') return typeof answer.value === 'string' && answer.value.trim().length > 0
   if (ex.kind === 'produce') return (typeof answer.value === 'string' && answer.value.trim().length > 0) || (!!answer.value && typeof answer.value === 'object' && 'heard' in answer.value)
@@ -157,6 +162,7 @@ const ready = computed(() => {
 function next() {
   result.value = null
   answer.value = null
+  writeText.value = ''
   const ex = queue.shift()
   if (!ex) return finish()
   current.value = ex
@@ -171,6 +177,14 @@ function check() {
   const ex = current.value
   if (!ex || result.value) return
   if (ex.kind === 'card') { correct.value++; answered.value++; next(); return }
+  // Free writing is not graded: the text and the learner's own rating are kept, and finishing earns the lesson's XP.
+  if (ex.kind === 'write') {
+    P.writing[ex.unitId] = { text: writeText.value.trim(), rating: answer.value as SelfRating, at: Date.now() }
+    correct.value++
+    answered.value++
+    next()
+    return
+  }
   const g = grade(ex, answer.value)
   result.value = g
   answered.value++
@@ -347,7 +361,7 @@ function leave() {
   else router.replace({ name: 'home' })
 }
 function askQuit() {
-  if (phase.value === 'run' && answered.value > 0) quitOpen.value = true
+  if (phase.value === 'run' && (answered.value > 0 || writeText.value.trim())) quitOpen.value = true
   else leave()
 }
 
@@ -355,6 +369,8 @@ function onKey(e: KeyboardEvent) {
   if (quitOpen.value) { if (e.key === 'Escape') quitOpen.value = false; return }
   if (phase.value !== 'run') return
   const typing = (e.target as HTMLElement | null)?.id === 'type-answer'
+  // Enter starts a new line in the free-writing box.
+  if (e.key === 'Enter' && (e.target as HTMLElement | null)?.id === 'write-answer') return
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
     primary()
@@ -466,6 +482,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
         <TypeEx v-else-if="current.kind === 'type'" :key="'t' + renderKey" v-model="(answer as string | null)" :ex="current" :locked="!!result" />
         <ProduceEx v-else-if="current.kind === 'produce'" :key="'p' + renderKey" v-model="(answer as string | Heard | null)" :ex="current" :locked="!!result" />
         <SpeakEx v-else-if="current.kind === 'speak'" :key="'s' + renderKey" v-model="(answer as string | null)" :ex="current" :locked="!!result" @skip="skipCurrent" />
+        <WriteEx v-else-if="current.kind === 'write'" :key="'w' + renderKey" v-model="(answer as string | null)" v-model:text="writeText" :ex="current" :locked="!!result" />
         <CardEx v-else :key="'k' + renderKey" :ex="current" />
         <div v-if="!result && (isListening(current) || isSpeaking(current))" class="cant">
           <button v-if="isListening(current)" type="button" class="btn ghost sm" @click="cantDo('listen')"><AppIcon name="speaker" /> {{ t("Can't listen now") }}</button>
@@ -513,7 +530,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           :disabled="!result && !ready"
           @click="primary"
         >
-          {{ result || current.kind === 'card' ? t('Continue') : t('Check') }}
+          {{ result || current.kind === 'card' ? t('Continue') : current.kind === 'write' ? t('Save and finish') : t('Check') }}
         </button>
       </div>
     </footer>

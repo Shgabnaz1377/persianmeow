@@ -62,7 +62,7 @@ export const ALL_WORDS: WordRef[] = ALL_UNITS.flatMap((unit) =>
 export const wordByKey = new Map(ALL_WORDS.map((w) => [w.key, w]))
 
 /** 'roleplay' is optional practice after the dialogue: it is never in lessonsOf, so it never decides unit completion. */
-export type LessonKind = 'words-1' | 'words-2' | 'grammar' | 'grammar-2' | 'sentences' | 'dialogue' | 'reading' | 'roleplay' | 'calls'
+export type LessonKind = 'words-1' | 'words-2' | 'grammar' | 'grammar-2' | 'sentences' | 'dialogue' | 'reading' | 'roleplay' | 'calls' | 'writing'
 
 export interface LessonDef {
   kind: LessonKind
@@ -86,10 +86,11 @@ export const LESSON_NAMES: Record<LessonKind, string> = {
   reading: 'Reading',
   calls: 'Call and response',
   roleplay: 'Role-play',
+  writing: 'Write',
 }
 
 /** Lessons that came after the unit was published (see LessonDef.extra). */
-const isExtra = (u: Unit, kind: LessonKind) => kind === 'calls' || kind === 'grammar-2' || (kind === 'dialogue' && u.level === 'A1' && APP_ID === 'persianmeow')
+const isExtra = (u: Unit, kind: LessonKind) => kind === 'calls' || kind === 'grammar-2' || kind === 'writing' || (kind === 'dialogue' && u.level === 'A1' && APP_ID === 'persianmeow')
 
 export function lessonsOf(u: Unit): LessonDef[] {
   const kinds: LessonKind[] = ['words-1', 'words-2', 'grammar', 'sentences']
@@ -97,6 +98,8 @@ export function lessonsOf(u: Unit): LessonDef[] {
   if (u.dialogue?.length) kinds.push('dialogue')
   if (u.reading) kinds.push('reading')
   if (u.calls?.length) kinds.push('calls')
+  // Free writing: PersianMeow's A2–B2 units (Bego Ciao has no writing tasks).
+  if (u.writing && APP_ID === 'persianmeow') kinds.push('writing')
   return kinds.map((kind) => ({ kind, name: LESSON_NAMES[kind], key: `${u.id}/${kind}`, ...(isExtra(u, kind) ? { extra: true } : {}) }))
 }
 

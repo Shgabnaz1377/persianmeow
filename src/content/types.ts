@@ -112,6 +112,33 @@ export interface DialogueLine {
   en: string
 }
 
+/**
+ * A free-writing task (the unit's optional "Write" lesson, A2–B2). There is no grading: the learner writes,
+ * watches the checklist tick, compares with the model answer and rates themselves.
+ */
+export interface WritingTask {
+  /** What to write, in English, with the size: 'Write 4–5 sentences about your last trip: where, with whom, what you did.' */
+  prompt: string
+  /** Words the learner should reach (the model answer has at least this many). */
+  minWords: number
+  /**
+   * 3–5 words or structures from the unit to use. Ticked when the text has `fa` (or its Finglish `tr`, or one of
+   * `also`) at the start of a word: letter variants, vowel marks, spaces and ZWNJ are ignored, and endings may follow
+   * (رفت ticks رفتم). The model answer uses every one.
+   */
+  mustUse: MustUse[]
+  /** A model answer: one paragraph of Persian at the unit's level, with its Finglish and English. */
+  model: Phrase
+}
+
+export interface MustUse {
+  /** The word or structure as the unit teaches it, e.g. 'دیروز' or 'می‌خواهم'. */
+  fa: string
+  tr: string
+  /** Other forms that also count (script or Finglish): another person of the verb, the spoken form… */
+  also?: string[]
+}
+
 export interface Reading {
   title: string
   /** Paragraphs of Persian. Each paragraph has fa, tr and en. */
@@ -142,6 +169,8 @@ export interface Unit {
    * (its own "More grammar" lesson, an extra: finishing the unit does not need it). Same rules as grammar.
    */
   grammar2?: GrammarPoint
+  /** A free-writing task (PersianMeow, A2–B2): the unit's optional "Write" lesson, an extra like "More grammar". */
+  writing?: WritingTask
   /** A short dialogue of 6–10 lines: every unit from A2 on, and PersianMeow's A1 units. */
   dialogue?: DialogueLine[]
   /** Ta'ârof call and response: the unit gets a "Call and response" lesson (src/lib/drills.ts). */

@@ -76,6 +76,18 @@ export function validateUnits(units: Unit[], level: Level, target: 'fa' | 'it' =
         for (const q of u.reading.questions) if (q.answer < 0 || q.answer >= q.options.length) at(`reading answer out of range: ${q.q}`)
       }
     }
+
+    // Free writing (PersianMeow A2–B2). That the model ticks its own checklist is tested in tests/writing.test.ts.
+    const w = u.writing
+    if (w) {
+      if (target !== 'fa' || level === 'A1') at('writing tasks are for PersianMeow A2–B2 units')
+      if (!w.prompt?.trim()) at('writing prompt missing')
+      if (!(w.minWords > 0)) at('writing minWords must be a positive number')
+      if (w.mustUse.length < 3 || w.mustUse.length > 5) at('writing needs 3–5 mustUse items')
+      for (const m of w.mustUse) if (!m.fa?.trim() || !m.tr?.trim() || !SCRIPT.test(m.fa)) at(`writing mustUse incomplete: ${m.fa}`)
+      if (!w.model.fa?.trim() || !w.model.tr?.trim() || !w.model.en?.trim()) at('writing model needs fa, tr and en')
+      else if (!SCRIPT.test(w.model.fa)) at(`writing model has non-${scriptName} characters`)
+    }
   }
   return errs
 }

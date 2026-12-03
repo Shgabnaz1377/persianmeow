@@ -1,4 +1,4 @@
-import type { DialogueLine, GrammarPoint, Level, Phrase, Sentence, Unit, Word } from '@/content/types.ts'
+import type { DialogueLine, GrammarPoint, Level, Phrase, Sentence, Unit, Word, WritingTask } from '@/content/types.ts'
 import { ALL_UNITS, ALL_WORDS, LEVELS, type LessonKind, type WordRef, unitById, wordByKey, wordsFor } from '@/content/course.ts'
 import { LETTERS, LETTER_GROUPS, letterByFa, letterForms, type Letter } from '@/content/alphabet.ts'
 import { stripPunct } from '@/content/validate.ts'
@@ -176,7 +176,18 @@ export interface ProduceEx {
   srs?: string
 }
 
-export type Ex = ChoiceEx | MatchEx | BuildEx | TypeEx | CardEx | SpeakEx | ProduceEx
+/**
+ * Free writing (the unit's "Write" lesson): the learner writes, watches the checklist tick, compares with the
+ * model answer and rates themselves. Nothing is graded; the answer is the self-rating (lib/writing.ts).
+ */
+export interface WriteEx {
+  kind: 'write'
+  title: string
+  task: WritingTask
+  unitId: string
+}
+
+export type Ex = ChoiceEx | MatchEx | BuildEx | TypeEx | CardEx | SpeakEx | ProduceEx | WriteEx
 /** What speech recognition heard (alternatives one per line), as opposed to a typed answer. */
 export interface Heard { heard: string }
 export type Answer = number | number[] | string | Heard | 'done' | null
@@ -194,6 +205,7 @@ export function grade(ex: Ex, answer: Answer): Grade {
       return { ok: answer === ex.answer }
     case 'match':
     case 'card':
+    case 'write':
       return { ok: true }
     case 'speak':
       // 'done' = skipped (no microphone, "can't speak now"): it never counts against the learner.
@@ -661,6 +673,8 @@ export function unitLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
       return callsLesson(u)
     case 'roleplay':
       return roleplayLesson(u, o)
+    case 'writing':
+      return u.writing ? [{ kind: 'write', title: t('Write in Persian'), task: u.writing, unitId: u.id }] : []
   }
 }
 

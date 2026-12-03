@@ -21,6 +21,7 @@ import BottomSheet from '@/components/BottomSheet.vue'
 import RepeatAfterMe from '@/components/RepeatAfterMe.vue'
 import { rolesOf } from '@/lib/exercises.ts'
 import { canShadow } from '@/lib/shadow.ts'
+import type { SelfRating } from '@/lib/writing.ts'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -60,6 +61,11 @@ function roleplay(who: string) {
   if (unit.value) router.push({ name: 'lesson', query: { u: unit.value.id, k: 'roleplay', role: who } })
 }
 const shadowing = computed(() => !!unit.value && canShadow(unit.value))
+/** The unit's free-writing task (when it has a Write lesson) and what the learner wrote for it. */
+const writeLesson = computed(() => lessons.value.find((l) => l.kind === 'writing'))
+const written = computed(() => (unit.value ? P.writing[unit.value.id] : undefined))
+const RATED: Record<SelfRating, () => string> = { yes: () => t('I did it'), almost: () => t('Almost'), 'not-yet': () => t('Not yet') }
+const writtenOn = (at: number) => new Date(at).toLocaleDateString()
 function go(key: string) {
   const [u, k] = key.split('/')
   router.push({ name: 'lesson', query: { u, k } })
@@ -154,6 +160,24 @@ function go(key: string) {
       <PassageText :paragraphs="unit.reading.paragraphs" />
     </FoldSection>
 
+    <FoldSection v-if="unit.writing && writeLesson" :open="!!written">
+      <template #title>{{ t('Your writing') }}</template>
+      <p class="small">{{ unit.writing.prompt }}</p>
+      <template v-if="written">
+        <p class="my-text fa keep" dir="auto" lang="fa">{{ written.text }}</p>
+        <p class="small muted">{{ t('Written on {date}. You said: {rating}.', { date: writtenOn(written.at), rating: RATED[written.rating]() }) }}</p>
+        <details class="model">
+          <summary class="small">{{ t('A model answer') }}</summary>
+          <FaText :fa="unit.writing.model.fa" :tr="unit.writing.model.tr" keep-fa class="model-fa" />
+          <p class="muted small">{{ unit.writing.model.en }}</p>
+        </details>
+      </template>
+      <p v-else class="small muted">{{ t('You have not written this one yet.') }}</p>
+      <button v-if="state(writeLesson.key) !== 'locked'" type="button" class="chip-btn write-again" @click="go(writeLesson.key)">
+        {{ written ? t('Write it again') : t('Start writing') }}
+      </button>
+    </FoldSection>
+
     <div v-if="unitUnlocked(unit) && startKey" class="start-bar">
       <button type="button" class="btn primary start" @click="go(startKey)">{{ startLabel }} <span class="start-sub">{{ lessons.find((l) => l.key === startKey)?.name }}</span></button>
     </div>
@@ -193,6 +217,11 @@ function go(key: string) {
 .rep { margin-inline-start: auto; flex: none; font-size: 0.78rem; padding: 4px 10px }
 .ram-title { font-size: 1.1rem; margin: 0; padding-inline-end: 40px }
 .tip-text { font-size: 0.95rem; color: var(--muted) }
+.my-text { white-space: pre-wrap; font-size: 1.1rem; line-height: 1.8; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sunk) }
+.model summary { cursor: pointer; font-weight: 600 }
+.model-fa { align-items: flex-start; margin-top: 6px }
+.write-again { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px }
+.write-again .ico { width: 16px; height: 16px }
 .tip-text :deep(i), .tip-text :deep(b) { color: var(--ink) }
 .btns { display: flex; flex-direction: column; gap: 4px }
 .btns :deep(.spk + .spk) { width: 36px; height: 26px; border-radius: 8px; opacity: 0.85 }

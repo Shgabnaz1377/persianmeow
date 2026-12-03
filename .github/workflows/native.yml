@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   android:
-    name: Android ${{ matrix.app.name }} (debug APK)
+    name: Android ${{ matrix.app.name }} (APK)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -44,13 +44,29 @@ jobs:
       - name: Build the web app
         run: npm run ${{ matrix.app.build }}
       - run: npx cap sync android
+      # Signed with the permanent key (repo secrets) so people can update without uninstalling;
+      # pull requests from forks have no secrets and get a debug build instead.
       - name: Build APK
         working-directory: ${{ matrix.app.project }}
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            ANDROID_KEYSTORE="$RUNNER_TEMP/upload.p12" ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/app.apk"
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs "$GITHUB_WORKSPACE/app.apk" | grep -i "certificate DN\|SHA-256"
+            rm -f "$RUNNER_TEMP/upload.p12"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app.apk"
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.app.id }}-android-debug-apk
-          path: ${{ matrix.app.project }}/app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ matrix.app.id }}-android-apk
+          path: app.apk
           retention-days: 30
 
   desktop:
@@ -119,8 +135,8 @@ jobs:
       - name: Collect files under their download names
         run: |
           mkdir -p files
-          [ -f artifacts/persianmeow-android-debug-apk/app-debug.apk ] && cp artifacts/persianmeow-android-debug-apk/app-debug.apk files/PersianMeow.apk
-          [ -f artifacts/begociao-android-debug-apk/app-debug.apk ] && cp artifacts/begociao-android-debug-apk/app-debug.apk files/BegoCiao.apk
+          [ -f artifacts/persianmeow-android-apk/app.apk ] && cp artifacts/persianmeow-android-apk/app.apk files/PersianMeow.apk
+          [ -f artifacts/begociao-android-apk/app.apk ] && cp artifacts/begociao-android-apk/app.apk files/BegoCiao.apk
           find artifacts -path '*-desktop-*' -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' \) -exec cp {} files/ \;
           ls -la files
           test -n "$(ls files)"

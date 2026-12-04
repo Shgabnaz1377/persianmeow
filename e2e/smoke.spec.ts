@@ -208,6 +208,9 @@ test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('/#/unit/b2-news')
   await expect(page.locator('main h1').first()).toBeVisible()
   await page.goto('/#/lesson?u=a1-food&k=words-1')
+  // Two new-word cards come before the first question about the first word.
+  await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible()
@@ -283,15 +286,28 @@ test('the Culture and For-couples tracks are open from the start', async ({ page
   expect(ignoreFonts(problems)).toEqual([])
 })
 
+test('with hearts off (the default) the top bar shows no hearts and a new fact earns XP', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.goto('/#/practice')
+  await expect(page.getByRole('link', { name: /Did you know\?/ })).toBeVisible()
+  await expect(page.locator('.stat.hearts')).toHaveCount(0)
+  await page.getByRole('link', { name: /Did you know\?/ }).click()
+  await expect(page.getByRole('heading', { name: 'Did you know?' })).toBeVisible()
+  await expect(page.getByText('+2 XP! Thanks for reading.')).toBeVisible({ timeout: 8000 })
+  await expect(page.getByText('Hearts are full, so you get +2 XP instead.')).toHaveCount(0)
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
 test('reading a new "Did you know?" fact earns a heart', async ({ page }) => {
   const problems = watchConsole(page)
   await page.goto('/#/')
+  // Hearts switched on (they are off by default) and two to win back; reload so the app starts from this save.
   await page.evaluate(() => {
-    const k = Object.keys(localStorage).find((x) => x.endsWith(':v1'))
-    const p = k ? JSON.parse(localStorage.getItem(k)!) : null
-    if (p) { p.hearts = 2; p.heartsDay = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); p.settings = { ...p.settings, relaxed: false, relaxedV2: true }; localStorage.setItem(k!, JSON.stringify(p)) }
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)
+    localStorage.setItem('bale-farsi:v1', JSON.stringify({ v: 1, hearts: 2, heartsDay: day, settings: { relaxed: false, relaxedV2: true } }))
   })
   await page.goto('/#/practice')
+  await page.reload()
   await page.getByRole('link', { name: /Did you know\?/ }).click()
   await expect(page).toHaveURL(/#\/did-you-know/)
   await expect(page.getByRole('heading', { name: 'Did you know?' })).toBeVisible()
@@ -329,12 +345,13 @@ test('daily quests open from Practice and a finished one can be claimed', async 
 test('Pishi acts out an idiom and learning it earns a heart', async ({ page }) => {
   const problems = watchConsole(page)
   await page.goto('/#/')
+  // Hearts switched on (they are off by default) and two to win back; reload so the app starts from this save.
   await page.evaluate(() => {
-    const k = Object.keys(localStorage).find((x) => x.endsWith(':v1'))
-    const p = k ? JSON.parse(localStorage.getItem(k)!) : null
-    if (p) { p.hearts = 2; p.heartsDay = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5); p.settings = { ...p.settings, relaxed: false, relaxedV2: true }; localStorage.setItem(k!, JSON.stringify(p)) }
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)
+    localStorage.setItem('bale-farsi:v1', JSON.stringify({ v: 1, hearts: 2, heartsDay: day, settings: { relaxed: false, relaxedV2: true } }))
   })
   await page.goto('/#/practice')
+  await page.reload()
   await page.getByRole('link', { name: /Persian idioms/ }).click()
   await expect(page.getByRole('heading', { name: 'Persian idioms' })).toBeVisible()
   await page.getByRole('button', { name: 'Play' }).click()

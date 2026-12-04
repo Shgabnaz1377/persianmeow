@@ -67,7 +67,7 @@ test('the fish shop refills hearts, repairs a lost streak and starts double XP; 
 
 test('reaching a 7-day streak opens the celebration with Pishi, unless motivational messages are off', async ({ page }) => {
   const problems = watchConsole(page)
-  // Reading a new fact with full hearts earns XP: the first XP today moves the streak to 7.
+  // Reading a new fact without hearts (the default) earns XP: the first XP today moves the streak to 7.
   await seed(page, (day) => ({ xp: 100, streak: 6, bestStreak: 6, lastDay: day - 1, hearts: 5, heartsDay: day }), '/#/did-you-know')
   const party = page.getByRole('dialog', { name: '7-day streak!' })
   await expect(party).toBeVisible({ timeout: 8000 })
@@ -77,7 +77,7 @@ test('reaching a 7-day streak opens the celebration with Pishi, unless motivatio
   await expect(party).toBeHidden()
 
   await seed(page, (day) => ({ xp: 100, streak: 6, bestStreak: 6, lastDay: day - 1, hearts: 5, heartsDay: day, settings: { motivation: false } }), '/#/did-you-know')
-  await expect(page.getByText(/Hearts are full/)).toBeVisible({ timeout: 8000 })
+  await expect(page.getByText('+2 XP! Thanks for reading.')).toBeVisible({ timeout: 8000 })
   await expect(page.getByRole('dialog', { name: '7-day streak!' })).toHaveCount(0)
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('bale-farsi:v1') ?? '{}'))
   expect(saved).toMatchObject({ streak: 7, fishGot: 25 })

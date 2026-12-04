@@ -621,6 +621,8 @@ export const IT: Record<string, string> = {
   "+1 heart! Thanks for reading.": "+1 cuore! Grazie per aver letto.",
   "Hearts are full, so you get +2 XP instead.": "I cuori sono pieni, quindi ricevi +2 XP.",
   "Keep reading… a heart is on its way": "Continua a leggere… sta arrivando un cuore",
+  "+2 XP! Thanks for reading.": "+2 XP! Grazie per aver letto.",
+  "Keep reading… +2 XP are on their way": "Continua a leggere… stanno arrivando 2 XP",
   "Already read: no heart this time, but it’s still true!": "Già letta: niente cuore stavolta, ma è sempre vera!",
   "Previous fact": "Curiosità precedente",
   "Next fact": "Prossima curiosità",

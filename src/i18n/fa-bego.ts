@@ -621,6 +621,8 @@ export const FA_BEGO: Record<string, string> = {
   "+1 heart! Thanks for reading.": "+۱ قلب! ممنون که خواندی.",
   "Hearts are full, so you get +2 XP instead.": "قلب‌ها پرند، پس به جایش ۲ امتیاز می‌گیری.",
   "Keep reading… a heart is on its way": "بخوان… یک قلب در راه است",
+  "+2 XP! Thanks for reading.": "+۲ امتیاز! ممنون که خواندی.",
+  "Keep reading… +2 XP are on their way": "بخوان… ۲ امتیاز در راه است",
   "Already read: no heart this time, but it’s still true!": "قبلاً خواندی: این بار قلب نداری، ولی هنوز درست است!",
   "Previous fact": "نکتهٔ قبلی",
   "Next fact": "نکتهٔ بعدی",

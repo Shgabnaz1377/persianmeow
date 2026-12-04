@@ -142,7 +142,8 @@ function prev() { i.value = (i.value - 1 + list.value.length) % list.value.lengt
 
       <div v-if="earned" class="reward" role="status">
         <template v-if="earned === 'heart'"><AppIcon name="heart" class="h" /> <b>{{ t('+1 heart! Thanks for reading.') }}</b></template>
-        <b v-else>{{ t('Hearts are full, so you get +2 XP instead.') }}</b>
+        <!-- Without hearts (relaxed mode, the default) an idiom earns XP: no talk of hearts. -->
+        <b v-else>{{ P.settings.relaxed ? t('+2 XP! Thanks for reading.') : t('Hearts are full, so you get +2 XP instead.') }}</b>
       </div>
     </article>
 

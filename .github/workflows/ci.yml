@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Lets audio.yml start CI after it pushes clips (a GITHUB_TOKEN push does not trigger CI by itself).
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}

@@ -1,0 +1,147 @@
+# Record audio: runs scripts/gen-audio.ts on GitHub, with the Azure key kept as a repo secret,
+# and commits the new clips back to the branch you name.
+#
+# One-time setup (repo owner):
+#   - Settings → Secrets and variables → Actions → Secrets:   AZURE_SPEECH_KEY
+#     (Azure portal → the Speech resource → Keys and Endpoint → KEY 1)
+#   - Settings → Secrets and variables → Actions → Variables: AZURE_SPEECH_REGION
+#     (the region of that Speech resource, as shown on the same page)
+# Then: Actions → "Record audio" → Run workflow → branch name.
+#
+# Only clips that are new or whose reading changed are recorded (the manifest remembers the rest).
+# The free tier allows ~20 requests a minute, so ~1500 clips take about 80 minutes.
+#
+# Note: a commit pushed with GITHUB_TOKEN does NOT start other workflows, so the PR's CI won't run on it
+# by itself. The last step starts CI by workflow_dispatch (which GITHUB_TOKEN is allowed to do);
+# if that fails, push an empty commit to the branch:  git commit --allow-empty -m "Re-run CI" && git push
+
+name: Record audio
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to record the audio for (the clips are committed back to it)
+        required: true
+        type: string
+      app:
+        description: Which app's clips to record
+        required: false
+        type: choice
+        options: [both, persianmeow, begociao]
+        default: both
+
+permissions:
+  contents: write # push the recorded clips
+  actions: write # start ci.yml on the branch afterwards
+
+concurrency:
+  group: audio-${{ inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record audio (${{ inputs.app }}) on ${{ inputs.branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BRANCH: ${{ inputs.branch }}
+      APPS_INPUT: ${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      - name: Check the Azure key is set
+        id: key
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ vars.AZURE_SPEECH_REGION }}
+        run: |
+          if [ -z "$AZURE_SPEECH_KEY" ] || [ -z "$AZURE_SPEECH_REGION" ]; then
+            echo "::warning::Nothing recorded: the repo secret AZURE_SPEECH_KEY and/or the repo variable AZURE_SPEECH_REGION is not set."
+            echo "Add them in Settings → Secrets and variables → Actions (see the comment at the top of .github/workflows/audio.yml), then run this workflow again."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+          case "$APPS_INPUT" in
+            persianmeow|begociao) echo "apps=$APPS_INPUT" >> "$GITHUB_OUTPUT" ;;
+            *) echo "apps=persianmeow begociao" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Count the clips to record (dry run, needs no key)
+        env:
+          APPS: ${{ steps.key.outputs.apps }}
+        run: |
+          for app in $APPS; do
+            echo "== $app"
+            APP="$app" node scripts/gen-audio.ts --dry
+          done
+
+      - name: Record the clips
+        if: steps.key.outputs.ok == 'true'
+        env:
+          APPS: ${{ steps.key.outputs.apps }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ vars.AZURE_SPEECH_REGION }}
+        run: |
+          for app in $APPS; do
+            echo "== $app"
+            APP="$app" node scripts/gen-audio.ts
+          done
+
+      # Runs even after a failure or the 90-minute timeout, so clips already recorded are kept
+      # (the manifest is saved every 25 clips; the next run records the rest and rewrites the index).
+      - name: Commit and push the new clips
+        id: push
+        if: always() && steps.key.outputs.ok == 'true'
+        run: |
+          for p in public/audio public-begociao/audio \
+                   src/content/audio-index.json src/content/audio-manifest.json \
+                   src/courses/begociao/audio-index.json src/courses/begociao/audio-manifest.json; do
+            if [ -e "$p" ]; then git add -A -- "$p"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No new clips: nothing to commit."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          n=$(git diff --cached --name-only -- '*.mp3' | wc -l | tr -d ' ')
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "audio: record $n new clips"
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:refs/heads/$BRANCH"; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              echo "Pushed $n clips to $BRANCH."
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt), rebasing on the latest $BRANCH and retrying"
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                pull --rebase origin "$BRANCH"
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not push to $BRANCH after 5 attempts."
+          exit 1
+
+      # GITHUB_TOKEN pushes don't trigger CI; a workflow_dispatch does.
+      - name: Start CI on the branch
+        if: always() && steps.push.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh workflow run ci.yml --ref "$BRANCH"; then
+            echo "CI started on $BRANCH (Actions → CI). It shows on the PR's latest commit."
+          else
+            echo "::warning::Could not start CI. To run it, push an empty commit to $BRANCH:"
+            echo "  git commit --allow-empty -m 'Re-run CI' && git push"
+          fi

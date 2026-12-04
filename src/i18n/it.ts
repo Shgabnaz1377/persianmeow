@@ -626,7 +626,7 @@ export const IT: Record<string, string> = {
   "Already read: no heart this time, but it’s still true!": "Già letta: niente cuore stavolta, ma è sempre vera!",
   "Previous fact": "Curiosità precedente",
   "Next fact": "Prossima curiosità",
-  "Read one, win a heart.": "Leggine una, vinci un cuore.",
+  "Fun facts and words.": "Curiosità e parole.",
   "Read a fun fact to win a heart": "Leggi una curiosità per vincere un cuore",
   "Persian idioms": "Modi di dire persiani",
   "Pishi acts them out.": "Pishi li recita.",

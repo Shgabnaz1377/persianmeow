@@ -626,7 +626,7 @@ export const FA_BEGO: Record<string, string> = {
   "Already read: no heart this time, but it’s still true!": "قبلاً خواندی: این بار قلب نداری، ولی هنوز درست است!",
   "Previous fact": "نکتهٔ قبلی",
   "Next fact": "نکتهٔ بعدی",
-  "Read one, win a heart.": "یکی بخوان، قلب ببر.",
+  "Fun facts and words.": "نکته‌های جالب و کلمه‌ها.",
   "Read a fun fact to win a heart": "یک نکتهٔ جالب بخوان و قلب ببر",
   "Persian idioms": "اصطلاحات ایتالیایی",
   "Pishi acts them out.": "پیشی بازی‌شان می‌کند.",

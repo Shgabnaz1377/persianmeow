@@ -106,7 +106,7 @@ const persian = APP.id === 'persianmeow'
       <RouterLink v-if="APP_FACTS.length" class="card tile act" :to="{ name: 'facts' }">
         <span class="a-ico accent" aria-hidden="true">💡</span>
         <b>{{ t('Did you know?') }}</b>
-        <span class="muted small">{{ t('Read one, win a heart.') }}</span>
+        <span class="muted small">{{ t('Fun facts and words.') }}</span>
       </RouterLink>
       <RouterLink v-if="APP_IDIOMS.length" class="card tile act" :to="{ name: 'idioms' }">
         <span class="a-ico saffron" aria-hidden="true">😼</span>

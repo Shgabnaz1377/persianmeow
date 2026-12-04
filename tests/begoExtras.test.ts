@@ -5,12 +5,14 @@ import { BEGO_FACTS } from '@/courses/begociao/facts.ts'
 import { BEGO_IDIOMS } from '@/courses/begociao/idioms.ts'
 import { BEGO_PICKS, BEGO_SLOTS } from '@/courses/begociao/aboutMe.ts'
 import { CULTURE_IT } from '@/courses/begociao/culture.ts'
+import { STUDY_IT } from '@/courses/begociao/study.ts'
 import { APP_FACTS } from '@/content/facts.ts'
 import { APP_IDIOMS } from '@/content/idioms.ts'
 import { TRACKS } from '@/content/tracks/index.ts'
 import { legalText } from '@/content/legal.ts'
 import { validateUnits } from '@/content/validate.ts'
-import { ALL_WORDS, wordByKey } from '@/content/course.ts'
+import { ALL_UNITS, ALL_WORDS, wordByKey } from '@/content/course.ts'
+import { genderOf } from '@/content/speakers.ts'
 import { BADGES } from '@/lib/badges.ts'
 import { QUEST_POOL } from '@/lib/quests.ts'
 import { SLOTS, buildLines, freshAboutMe, gradeHeardLine, gradeTypedLine, type AboutMe } from '@/lib/aboutMe.ts'
@@ -19,7 +21,7 @@ import { buildIndex, searchRows } from '@/lib/wordSearch.ts'
 
 /**
  * The PersianMeow features Bego Ciao now has with its own Italian content (src/courses/begociao/): the dictionary
- * and "More words", facts, idioms, Talk about yourself, the Culture track, Persian legal text and Italian speech checks.
+ * and "More words", facts, idioms, Talk about yourself, the Culture and Study-in-Italy tracks, Persian legal text and Italian speech checks.
  */
 const PERSIAN = /[؀-ۿ]/
 const LATIN = /[A-Za-z]/
@@ -76,8 +78,43 @@ describe('Bego Ciao Culture track', () => {
     expect(CULTURE_IT.flatMap((u) => validateUnits([u], u.level, 'it'))).toEqual([])
   })
   it.runIf(APP.id === 'begociao')('is the track Bego Ciao shows', () => {
-    expect(TRACKS.map((t) => t.id)).toEqual(['culture'])
+    expect(TRACKS.map((t) => t.id)).toEqual(['culture', 'study'])
     expect(TRACKS[0].units).toBe(CULTURE_IT)
+  })
+})
+
+describe('Bego Ciao "Study and live in Italy" track', () => {
+  it('follows the course rules', () => {
+    expect(STUDY_IT.length).toBeGreaterThanOrEqual(6)
+    expect(STUDY_IT.flatMap((u) => validateUnits([u], u.level, 'it'))).toEqual([])
+  })
+  it('has Italian where Italian goes and Persian where Persian goes', () => {
+    for (const u of STUDY_IT) {
+      for (const s of [u.title, u.can, u.tr]) expect(persianOnly(s), `${u.id}: ${s}`).toBe(true)
+      expect(italianOnly(u.fa), u.id).toBe(true)
+      for (const w of u.words) {
+        expect(italianOnly(w.fa), `${u.id}: ${w.fa}`).toBe(true)
+        expect(persianOnly(w.tr) && persianOnly(w.en), `${u.id}: ${w.fa}`).toBe(true)
+      }
+      for (const p of [...u.sentences, ...u.grammar.examples, ...(u.dialogue ?? [])]) {
+        expect(italianOnly(p.fa), `${u.id}: ${p.fa}`).toBe(true)
+        expect(persianOnly(p.tr), `${u.id}: ${p.tr}`).toBe(true)
+      }
+      for (const d of u.dialogue ?? []) expect(genderOf(d.who, u.id), `${u.id}: ${d.who}`).toBeDefined()
+    }
+  })
+  it('names no prices: procedures stay general (fees change, so they are left to official sources)', () => {
+    const text = JSON.stringify(STUDY_IT)
+    expect(text).not.toMatch(/€|euro|یورو/i)
+  })
+  it.runIf(APP.id === 'begociao')('is shown in Bego Ciao, after Culture, with its units in the course', () => {
+    const t = TRACKS.find((x) => x.id === 'study')
+    expect(t?.units).toBe(STUDY_IT)
+    for (const u of STUDY_IT) expect(ALL_UNITS.filter((x) => x.id === u.id)).toEqual([u])
+  })
+  it.runIf(APP.id === 'persianmeow')('is not in PersianMeow', () => {
+    expect(TRACKS.map((x) => x.id)).not.toContain('study')
+    expect(ALL_UNITS.some((u) => u.id.startsWith('study-'))).toBe(false)
   })
 })
 

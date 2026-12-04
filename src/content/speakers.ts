@@ -42,6 +42,7 @@ const BY_UNIT: Record<string, Gender> = {
   'b1-bank-post:Cliente': 'm',
   'b1-history-places:Guida': 'm',
   'b1-complaints:Cliente': 'm',
+  'study-arrivo:Agente': 'f',
 }
 
 /** The gender of a dialogue speaker, or undefined if nobody has said (the voice check then fails). */

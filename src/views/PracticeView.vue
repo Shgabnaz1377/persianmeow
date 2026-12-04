@@ -94,39 +94,39 @@ const persian = APP.id === 'persianmeow'
       <RouterLink class="card tile act" :to="{ name: 'quick', query: { mode: 'guess' } }">
         <span class="a-ico saffron"><AppIcon name="star" /></span>
         <b>{{ t('Quick play') }}</b>
-        <span class="muted small">{{ t('3-second challenge, or listen & repeat.') }}</span>
+        <span class="muted small">{{ t('Quiz, or listen & repeat.') }}</span>
       </RouterLink>
       <!-- Speaking opens a sheet with "Talk about yourself" too, so Practice stays one screen. -->
       <button type="button" class="card tile act" @click="speakOpen = true">
         <span class="a-ico accent"><AppIcon name="mic" /></span>
         <b>{{ t('Speaking') }}</b>
-        <span class="muted small">{{ t('Record and compare, or talk about yourself.') }}</span>
+        <span class="muted small">{{ t('Record and compare.') }}</span>
       </button>
       <!-- Each app reads its own facts and idioms (Persian ones in PersianMeow, Italian ones in Bego Ciao). -->
       <RouterLink v-if="APP_FACTS.length" class="card tile act" :to="{ name: 'facts' }">
         <span class="a-ico accent" aria-hidden="true">💡</span>
         <b>{{ t('Did you know?') }}</b>
-        <span class="muted small">{{ t('Fun facts and words. Read one, win a heart.') }}</span>
+        <span class="muted small">{{ t('Fun facts and words.') }}</span>
       </RouterLink>
       <RouterLink v-if="APP_IDIOMS.length" class="card tile act" :to="{ name: 'idioms' }">
         <span class="a-ico saffron" aria-hidden="true">😼</span>
         <b>{{ t('Persian idioms') }}</b>
-        <span class="muted small">{{ t('Pishi acts out sayings. Learn one, win a heart.') }}</span>
+        <span class="muted small">{{ t('Pishi acts them out.') }}</span>
       </RouterLink>
       <button v-if="persian" type="button" class="card tile act" @click="castOpen = true">
         <span class="a-ico lapis-soft" aria-hidden="true">👥</span>
         <b>{{ t('The cast') }}</b>
-        <span class="muted small">{{ t('Characters, Aria’s mistakes, Venus’ diary, songs.') }}</span>
+        <span class="muted small">{{ t('Characters, diaries, songs.') }}</span>
       </button>
       <RouterLink v-if="APP.alphabet" class="card tile act" :to="{ name: 'alphabet' }">
         <span class="a-ico accent fa-brand" lang="fa" aria-hidden="true">ب</span>
         <b>{{ t('Alphabet') }}</b>
-        <span class="muted small">{{ alphabetDone() ? t('All letters done. Open any time to look one up.') : t('32 letters, six short lessons. Open any time.') }}</span>
+        <span class="muted small">{{ alphabetDone() ? t('All done. Look up any letter.') : t('32 letters, 6 lessons.') }}</span>
       </RouterLink>
       <RouterLink v-if="APP.target === 'fa'" class="card tile act" :to="{ name: 'not-arabic' }">
         <span class="a-ico lapis-soft fa-brand" lang="fa" aria-hidden="true">پ</span>
         <b>{{ t('Persian is not Arabic') }}</b>
-        <span class="muted small">{{ t('Why you already know some words.') }}</span>
+        <span class="muted small">{{ t('Words you know.') }}</span>
       </RouterLink>
     </nav>
 

@@ -80,7 +80,7 @@ export const isReviewer = () => (account.profile?.role === 'reviewer' || account
 export const supabase = () => sb
 
 /** Lessons a guest may finish before signing up. */
-export const GUEST_LESSONS = 1
+export const GUEST_LESSONS = 5
 
 /** A guest who has used up the free lesson(s) must sign up before the next one. */
 export const needsAccount = () => account.enabled && !account.user && Object.keys(P.done).length >= GUEST_LESSONS

@@ -680,14 +680,19 @@ function wordsLesson(u: Unit, kind: LessonKind, o: LessonOptions): Ex[] {
   const speech = !!o.canSay
   const key = (w: Word) => srsKey(u, w)
   const recall = (w: Word) => recallEx(w, u.id, { srs: key(w), speech })
-  // Meet, recognise, recall: each word is recalled one word later, so its card is never just above it.
+  // Meet, recognise, recall, spaced out: a word is recognised after the next word's card and recalled one
+  // step later still, so its question never sits right under its own card (that would test nothing).
   const first: Ex[] = []
+  const recognise = (w: Word) => faToEn(w, pool, { srs: key(w) })
   words.forEach((w, i) => {
     if (o.seen && !o.seen(key(w))) first.push(newWordCard(w, u.id))
-    first.push(faToEn(w, pool, { srs: key(w) }))
-    if (i > 0) first.push(recall(words[i - 1]))
+    if (i > 0) first.push(recognise(words[i - 1]))
+    if (i > 1) first.push(recall(words[i - 2]))
   })
-  if (words.length) first.push(recall(words[words.length - 1]))
+  const n = words.length
+  if (n) first.push(recognise(words[n - 1]))
+  if (n > 1) first.push(recall(words[n - 2]))
+  if (n) first.push(recall(words[n - 1]))
   const rest: Ex[] = [matchEx(words.length >= 4 ? words : pool), typeEx(pickOne(words), {})]
   if (a1 && o.hasVoice) {
     const lw = pickOne(words)

@@ -110,8 +110,9 @@ const nav = computed(() => [
         <button type="button" class="stat fish" :title="t('Fish shop')" :aria-label="t('{n} fish: open the fish shop', { n: fishOf(P) })" @click="openShop">
           <span aria-hidden="true">🐟</span><span>{{ fishOf(P) }}</span>
         </button>
-        <span class="stat hearts" :title="P.settings.relaxed ? t('Relaxed mode: no hearts') : t('Hearts left today')">
-          <AppIcon name="heart" /><span>{{ P.settings.relaxed ? '∞' : P.hearts }}</span><span class="sr-only"> {{ t('hearts') }}</span>
+        <!-- Hearts only when the learner plays with them (relaxed mode, the default, has none to show). -->
+        <span v-if="!P.settings.relaxed" class="stat hearts" :title="t('Hearts left today')">
+          <AppIcon name="heart" /><span>{{ P.hearts }}</span><span class="sr-only"> {{ t('hearts') }}</span>
         </span>
         <button v-if="showInstall" type="button" class="stat install" :aria-label="t('Install the app')" :title="t('Install the app')" :aria-expanded="isIOS ? iosHint : undefined" @click="install">
           <span aria-hidden="true">📲</span><span class="install-label">{{ t('Install') }}</span>
@@ -145,6 +146,8 @@ const nav = computed(() => [
 .stat.streak .frz .ico { color: var(--accent) }
 .stat.xp .ico { color: var(--accent) }
 .stat.hearts .ico { color: var(--bad) }
+/* Small phones: the XP total moves to the profile page, so the bar keeps streak, fish, hearts and the buttons. */
+@media (max-width: 430px) { .stat.xp { display: none } }
 .stat.install { cursor: pointer; font: inherit; font-weight: 700; font-size: 0.9rem; color: var(--accent); background: var(--accent-soft); border-color: transparent }
 .ios-hint { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--top-h)); z-index: 19; margin: 0; padding: 10px 16px; background: var(--accent-soft); color: var(--ink); font-weight: 600; text-align: center }
 .stat.fish { font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--ink); cursor: pointer; gap: 3px }

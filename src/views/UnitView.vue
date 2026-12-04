@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { saveUnitAudio } from '@/lib/offlineAudio.ts'
 import { useRouter } from 'vue-router'
 import { lessonsOf, levelOf, unitById } from '@/content/course.ts'
 import { P, lessonUnlocked, unitDone, unitProgress, unitUnlocked } from '@/lib/store.ts'
@@ -25,6 +26,8 @@ import { canShadow } from '@/lib/shadow.ts'
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 const unit = computed(() => unitById.get(props.id))
+// Website: save this unit's recordings in the background, so its lessons have sound offline.
+watch(unit, (u) => { if (u) void saveUnitAudio(u) }, { immediate: true })
 provideFaLevel(computed(() => unit.value?.level))
 // Who says each grammar example and sentence (the same speaker and voice as in the lessons).
 const said = (p: Phrase) => (unit.value ? sentenceSpeaker(p, unit.value.id) : undefined)

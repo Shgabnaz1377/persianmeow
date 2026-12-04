@@ -249,7 +249,7 @@ function testA1() {
     <div v-else class="w-step">
       <MeowCat mood="happy" :size="110" class="w-cat" />
       <h1>{{ t('Where do you want to start?') }}</h1>
-      <p class="muted">{{ account.enabled ? t('Sign in to keep your progress on every device.') : t('Your progress stays in this browser.') }}</p>
+      <p class="muted">{{ account.enabled ? t('No account needed to start. Later you can sign in to keep your progress on every device.') : t('Your progress stays in this browser.') }}</p>
       <div class="w-choices">
         <button type="button" class="btn primary" @click="goNext">{{ t('Start at A1') }}</button>
         <button type="button" class="btn ghost" @click="testA1">{{ t('I know some Persian: test out of A1') }}</button>

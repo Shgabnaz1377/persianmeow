@@ -38,6 +38,10 @@ export interface Settings {
   noListenUntil: number
   /** "Can't speak now": no speaking exercises until this time (ms; 0 = off). Kept per device. */
   noSpeakUntil: number
+  /** Hide the Finglish of words the learner already knows well (tap to see it). On by default. */
+  fadeTr: boolean
+  /** Set once hearts became optional (relaxed by default): older saves are switched to relaxed one time. */
+  relaxedV2?: boolean
 }
 
 export interface Progress {
@@ -129,8 +133,8 @@ export function freshProgress(): Progress {
     fishGot: 0, fishSpent: 0, boostUntil: 0, lostStreak: 0, lostDay: 0, monthQuests: {},
     gold: {}, mistakes: {}, me: freshAboutMe(), canSelf: {},
     settings: {
-      mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: false, theme: 'system', lang: detectLang(), vowels: 'auto', wordVoice: 'm',
-      noListenUntil: 0, noSpeakUntil: 0, motivation: true, reason: '',
+      mode: 'both', sfx: true, autoplay: true, goal: 30, relaxed: true, theme: 'system', lang: detectLang(), vowels: 'auto', wordVoice: 'm',
+      noListenUntil: 0, noSpeakUntil: 0, motivation: true, reason: '', fadeTr: true, relaxedV2: true,
     },
   }
 }
@@ -163,6 +167,8 @@ export function parseProgress(raw: string | null): Progress {
     const data = JSON.parse(raw)
     if (!data || typeof data !== 'object' || data.v !== 1) return base
     const p: Progress = { ...base, ...data, settings: { ...base.settings, ...(data.settings ?? {}) } }
+    // Hearts became optional: switch older saves to relaxed once; the learner can turn hearts back on.
+    if (data.settings?.relaxedV2 !== true) Object.assign(p.settings, { relaxed: true, relaxedV2: true })
     p.freezes = clampFreezes(p.freezes)
     p.frozeOn = Number.isFinite(p.frozeOn) ? p.frozeOn : 0
     p.quest = cleanQuest(p.quest)

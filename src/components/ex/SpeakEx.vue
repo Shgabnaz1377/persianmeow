@@ -45,6 +45,7 @@ const firstHeard = () => (answer.value ?? '').split('\n')[0]
     </button>
     <p v-if="answer" class="heard">{{ t('Heard:') }} <bdi :lang="APP.target" :dir="APP.targetDir">{{ firstHeard() }}</bdi></p>
     <p v-if="problem" class="small muted" role="status">{{ problem }}</p>
+    <p class="small muted mic-note">{{ t('Your browser turns your voice into text. In Chrome and Edge the recording is sent to Google or Microsoft to do it.') }}</p>
     <button v-if="!locked" type="button" class="btn ghost sm" @click="emit('skip')">{{ t('Skip this one') }}</button>
   </div>
 </template>
@@ -59,4 +60,5 @@ const firstHeard = () => (answer.value ?? '').split('\n')[0]
 .heard bdi { font-size: 1.25rem; font-weight: 600 }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent) } }
 @media (prefers-reduced-motion: reduce) { .mic.on { animation: none } }
+.mic-note { max-width: 34ch; text-align: center; margin: 0; font-size: 0.75rem }
 </style>

@@ -780,6 +780,7 @@ export const FA_BEGO: Record<string, string> = {
   "{app} is free, with no ads. If it helps you, a small tip keeps it that way and pays for native speakers to review the audio.": "{app} رایگان و بدون تبلیغ است. اگر به کارت می‌آید، یک کمک کوچک آن را رایگان نگه می‌دارد.",
   "Spoken:": "گفتاری:",
   "Support PersianMeow": "حمایت از PersianMeow",
+  "Follow us on Instagram": "ما را در اینستاگرام دنبال کن",
   "A learner’s wins and funny moments.": "موفقیت‌ها و لحظه‌های بامزه‌ی یک زبان‌آموز.",
   "A new day! {goal} XP is your goal. Let’s start with something short.": "یک روز تازه! هدفت {goal} امتیاز است. با یک چیز کوتاه شروع کنیم.",
   "Again": "دوباره",

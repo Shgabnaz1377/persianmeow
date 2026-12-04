@@ -32,6 +32,8 @@ export interface AppProfile {
   /** Has a script/alphabet section (the Persian alphabet). */
   alphabet: boolean
   webUrl: string
+  /** The app's Instagram account (Settings and landing page). */
+  instagram: string
   /** Native app id; also the URL scheme Google / Apple / Facebook sign-in returns to (capacitor.config.ts). */
   appId: string
   /** Pishi's lines: text in the target language, pronunciation, and meaning key for t(). */
@@ -60,6 +62,7 @@ const PROFILES: Record<AppId, AppProfile> = {
     ttsLang: 'fa-IR',
     alphabet: true,
     webUrl: 'https://shgabnaz1377.github.io/persianmeow/',
+    instagram: 'https://www.instagram.com/persianmeowacademy/',
     appId: 'com.shabnazghaffari.persianmeow',
     pishi: {
       hello: { fa: 'سلام! من پیشی‌ام', tr: 'salâm! man Pishi-am.' },
@@ -84,6 +87,7 @@ const PROFILES: Record<AppId, AppProfile> = {
     ttsLang: 'it-IT',
     alphabet: false,
     webUrl: 'https://shgabnaz1377.github.io/persianmeow/begociao/',
+    instagram: 'https://www.instagram.com/begociaoacademy/',
     appId: 'com.shabnazghaffari.begociao',
     pishi: {
       hello: { fa: 'Ciao! Sono Pishi.', tr: 'چائو! سُنو پیشی.' },

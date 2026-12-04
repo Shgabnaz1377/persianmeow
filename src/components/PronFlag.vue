@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { lastHeard } from '@/lib/speech.ts'
 import { clipKey, NARRATOR } from '@/content/voices.ts'
 import type { VoiceId } from '@/content/speakers.ts'
@@ -13,6 +14,9 @@ import BottomSheet from './BottomSheet.vue'
  * switched it on; reviewers and the owner have it on by default). Mounted once, in App.vue.
  */
 const SHOW_MS = 7000
+/** A lesson keeps Continue/Check at the bottom: there the bar sits under the lesson's top bar so it never covers them. */
+const route = useRoute()
+const atTop = computed(() => route.name === 'lesson')
 const clip = ref<ClipRef | null>(null)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -44,7 +48,7 @@ async function send() {
 </script>
 
 <template>
-  <div v-if="clip && !open" class="pron-bar" role="status">
+  <div v-if="clip && !open" class="pron-bar" :class="{ top: atTop }" role="status">
     <span class="what"><b class="fa" :lang="APP.target" :dir="APP.targetDir">{{ clip.fa }}</b><span v-if="clip.tr" class="muted"> · {{ clip.tr }}</span></span>
     <button type="button" class="btn ghost sm" @click="start">{{ t('Sounds wrong?') }}</button>
     <button type="button" class="x" :aria-label="t('Hide this')" @click="clip = null">×</button>
@@ -72,6 +76,7 @@ async function send() {
   max-width: 520px; margin-inline: auto; display: flex; align-items: center; gap: 10px;
   background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 10px 8px 14px; box-shadow: var(--shadow);
 }
+.pron-bar.top { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 64px) }
 .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .x { font: inherit; font-size: 1.3rem; line-height: 1; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 4px 6px }
 h2 { font-size: 1.2rem; font-weight: 800 }

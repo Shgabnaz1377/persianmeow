@@ -22,6 +22,8 @@ const limit = ref(PAGE)
  * Italian → Persian in Bego Ciao (src/content/dictionary/forApp.ts picks it).
  */
 const dictCount = ref(0)
+/** Words taught by the "More {level} words" practice: they come from the dictionary, so they are counted as taught, not as extra. */
+const vocabCount = ref(0)
 const loading = ref(true)
 const loadFailed = ref(false)
 const index = shallowRef<Indexed[]>(buildIndex(ALL_WORDS, []))
@@ -31,6 +33,7 @@ onMounted(async () => {
     const { loadDictionary } = await import('@/content/dictionary/forApp.ts')
     index.value = buildIndex(ALL_WORDS, await loadDictionary())
     dictCount.value = index.value.filter((r) => r.row.dict).length
+    vocabCount.value = (await import('@/content/vocab.ts')).VOCAB.length
   } catch {
     loadFailed.value = true
   } finally {
@@ -66,8 +69,8 @@ const status = (r: SearchRow) => {
     <div class="w-top">
       <h1>{{ t('Words') }}</h1>
       <p class="muted intro">
-        {{ t('{n} words across A1 to B2. Search in English, Finglish or Persian.', { n: ALL_WORDS.length }) }}
-        <template v-if="dictCount">{{ t('The dictionary adds {n} common words, open to everyone.', { n: dictCount }) }}</template>
+        {{ t('{n} words across A1 to B2. Search in English, Finglish or Persian.', { n: ALL_WORDS.length + vocabCount }) }}
+        <template v-if="dictCount > vocabCount">{{ t('The dictionary adds {n} common words, open to everyone.', { n: dictCount - vocabCount }) }}</template>
       </p>
     </div>
     <div class="filters card">

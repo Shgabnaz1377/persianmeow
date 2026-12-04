@@ -78,15 +78,21 @@ test('a words lesson: meet the word, pick it, then type it from its meaning and 
   const problems = watchConsole(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/lesson?u=a1-greetings&k=words-1')
-  // Hello: a card, then its meaning to pick (any pick: a miss only comes back later).
+  // Hello: a card, then the next word's card, and only then hello's meaning to pick
+  // (any pick: a miss only comes back later).
   await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
   await expect(page.locator('.ex .word')).toContainText('hello')
   expect(await fitsWidth(page)).toBe(true)
   await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
+  await expect(page.locator('.ex .word')).not.toContainText('hello')
+  await page.getByRole('button', { name: 'Continue' }).click()
   await page.locator('.choice').first().click()
   await page.getByRole('button', { name: 'Check' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
-  // The second word's card and pick, then hello is asked back: its meaning shown, the word typed in Finglish.
+  // The third word's card and the second word's pick, then hello is asked back: its meaning shown,
+  // the word typed in Finglish.
+  await expect(page.getByRole('heading', { name: 'New word' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.locator('.choice').first().click()
   await page.getByRole('button', { name: 'Check' }).click()

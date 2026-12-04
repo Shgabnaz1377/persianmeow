@@ -1,5 +1,5 @@
 import { APP } from '@/app.ts'
-import { isNative } from './platform.ts'
+import { isDesktopApp, isNative } from './platform.ts'
 
 /**
  * Speech recognition for "Say this out loud" (the browser's Web Speech API): Persian (fa-IR) in PersianMeow,
@@ -29,7 +29,8 @@ function ctor(): RecCtor | null {
 }
 
 /** Can this browser check speech in the language being learned? */
-export const canRecognize = () => !isNative && !!ctor()
+// Not in the desktop app: Electron has the API, but it needs Google's key to work, so it always fails there.
+export const canRecognize = () => !isNative && !isDesktopApp && !!ctor()
 
 export type HearResult = { ok: true; heard: string } | { ok: false; error: string }
 

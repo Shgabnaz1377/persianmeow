@@ -94,6 +94,7 @@ async function listen() {
     </button>
     <p v-if="heard" class="heard">{{ t('Heard:') }} <bdi :lang="APP.target" :dir="APP.targetDir">{{ heard }}</bdi></p>
     <p v-if="problem" class="small muted" role="status">{{ problem }}</p>
+    <p class="small muted mic-note">{{ t('Your browser turns your voice into text. In Chrome and Edge the recording is sent to Google or Microsoft to do it.') }}</p>
     <span class="or small muted">{{ t('or type it') }}</span>
   </div>
   <label class="sr-only" for="type-answer">{{ t('Your answer, in Persian script or Finglish') }}</label>
@@ -139,4 +140,5 @@ async function listen() {
 .type-in:focus { border-color: var(--lapis); outline: none }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent) } }
 @media (prefers-reduced-motion: reduce) { .mic.on { animation: none } }
+.mic-note { max-width: 34ch; text-align: center; margin: 0; font-size: 0.75rem }
 </style>

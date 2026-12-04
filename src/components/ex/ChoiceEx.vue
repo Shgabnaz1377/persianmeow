@@ -59,5 +59,12 @@ defineExpose({ choose })
 .choice.right { border-color: var(--good); background: var(--good-bg) }
 .choice.wrong { border-color: var(--bad); background: var(--bad-bg) }
 .choice:disabled { cursor: default }
-@media (max-width: 520px) { .choices { grid-template-columns: 1fr } .choices.fa-opts { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+/* Phones: two answers per row, so all four sit above the Check button without scrolling. */
+@media (max-width: 520px) {
+  .choices, .choices.fa-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .choice { min-height: 52px; padding: 10px; justify-content: center; text-align: center }
+  .fa-opts .choice { min-height: 72px; padding: 12px 8px }
+}
+/* Number keys mean nothing on a touch screen. */
+@media (hover: none) { .kbd { display: none } }
 </style>

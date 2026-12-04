@@ -180,6 +180,7 @@ describe('did you know? facts', () => {
   })
   it('a new fact earns a heart once', async () => {
     const { P, readFact } = await import('@/lib/store.ts')
+    P.settings.relaxed = false // hearts on (relaxed is the default)
     P.hearts = 3
     P.facts = {}
     expect(readFact('no-gender')).toBe('heart')
@@ -202,6 +203,7 @@ describe('idioms', () => {
   })
   it('a new idiom earns a heart once, separately from facts', async () => {
     const { P, learnIdiom, readFact } = await import('@/lib/store.ts')
+    P.settings.relaxed = false
     P.hearts = 3
     P.idioms = {}
     P.facts = {}

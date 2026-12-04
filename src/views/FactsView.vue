@@ -80,9 +80,10 @@ function prev() { i.value = (i.value - 1 + order.length) % order.length }
 
       <div v-if="isNew" class="reward" role="status">
         <template v-if="earned === 'heart'"><AppIcon name="heart" class="h" /> <b>{{ t('+1 heart! Thanks for reading.') }}</b></template>
-        <template v-else-if="earned === 'xp'"><b>{{ t('Hearts are full, so you get +2 XP instead.') }}</b></template>
+        <!-- Without hearts (relaxed mode, the default) a fact earns XP: no talk of hearts. -->
+        <template v-else-if="earned === 'xp'"><b>{{ P.settings.relaxed ? t('+2 XP! Thanks for reading.') : t('Hearts are full, so you get +2 XP instead.') }}</b></template>
         <template v-else>
-          <span class="small muted">{{ t('Keep reading… a heart is on its way') }}</span>
+          <span class="small muted">{{ P.settings.relaxed ? t('Keep reading… +2 XP are on their way') : t('Keep reading… a heart is on its way') }}</span>
           <span class="bar" aria-hidden="true"><i :style="{ width: progress * 100 + '%' }"></i></span>
         </template>
       </div>

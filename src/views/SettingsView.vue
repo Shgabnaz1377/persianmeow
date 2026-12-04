@@ -197,6 +197,9 @@ function restore() {
       <a class="btn primary sm" href="https://ko-fi.com/persianmeow" target="_blank" rel="noopener">{{ t('Support PersianMeow') }}</a>
     </section>
     <p class="muted small about">
+      <a :href="APP.instagram" target="_blank" rel="noopener">{{ t('Follow us on Instagram') }}</a>
+    </p>
+    <p class="muted small about">
       <RouterLink to="/privacy">{{ t('Privacy policy') }}</RouterLink> · <RouterLink to="/terms">{{ t('Terms of use') }}</RouterLink>
     </p>
   </main>

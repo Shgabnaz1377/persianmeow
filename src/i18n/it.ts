@@ -780,6 +780,7 @@ export const IT: Record<string, string> = {
   "{app} is free, with no ads. If it helps you, a small tip keeps it that way and pays for native speakers to review the audio.": "{app} è gratuita e senza pubblicità. Se ti è utile, una piccola mancia la mantiene così e paga i madrelingua che controllano l'audio.",
   "Spoken:": "Parlato:",
   "Support PersianMeow": "Sostieni PersianMeow",
+  "Follow us on Instagram": "Seguici su Instagram",
   "A learner’s wins and funny moments.": "Vittorie e momenti buffi di una studentessa.",
   "A new day! {goal} XP is your goal. Let’s start with something short.": "Un nuovo giorno! Il tuo obiettivo è {goal} XP. Cominciamo con qualcosa di breve.",
   "Again": "Ancora",

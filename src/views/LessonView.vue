@@ -41,6 +41,7 @@ import ProduceEx from '@/components/ex/ProduceEx.vue'
 import MeowCat from '@/components/MeowCat.vue'
 import { t, tn } from '@/i18n/index.ts'
 import { APP } from '@/app.ts'
+import { APP_FACTS } from '@/content/facts.ts'
 
 type Mode = 'lesson' | 'review' | 'test'
 const route = useRoute()
@@ -66,7 +67,7 @@ const mistakesRound = q.mistakes === '1'
 /** Started from the welcome screen: a pass offers the next level's test straight away. */
 const placement = q.place === '1'
 /** "More words": the level's vocabulary track (new words plus its due ones). */
-const vocabLevel = APP.id === 'persianmeow' ? (['A1', 'A2', 'B1', 'B2'] as Level[]).find((l) => l === q.vocab) : undefined
+const vocabLevel = (['A1', 'A2', 'B1', 'B2'] as Level[]).find((l) => l === q.vocab)
 const mode: Mode = q.review || checkpoint || mistakesRound ? 'review' : testLevel ? 'test' : 'lesson'
 
 let doneKey = ''
@@ -573,7 +574,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       <div class="actions">
         <button type="button" class="btn ghost" @click="leave">{{ t('Back') }}</button>
         <button v-if="canRefill" type="button" class="btn primary" @click="refill"><span aria-hidden="true">🐟</span> {{ t('Refill hearts for {n} fish', { n: PRICES.hearts }) }}</button>
-        <RouterLink v-if="APP.id === 'persianmeow'" class="btn ghost" :to="{ name: 'facts' }">{{ t('Read a fun fact to win a heart') }}</RouterLink>
+        <RouterLink v-if="APP_FACTS.length" class="btn ghost" :to="{ name: 'facts' }">{{ t('Read a fun fact to win a heart') }}</RouterLink>
         <RouterLink class="btn primary" :to="{ name: 'lesson', query: { review: '1' } }" replace>{{ t('Review to win a heart') }}</RouterLink>
       </div>
     </main>

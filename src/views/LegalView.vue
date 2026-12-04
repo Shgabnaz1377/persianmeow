@@ -12,7 +12,7 @@ const text = computed(() => legalText(props.doc, lang(), APP.fullName))
 <template>
   <main class="wrap page legal">
     <RouterLink to="/settings" class="back"><AppIcon name="arrow" /> {{ t('Settings') }}</RouterLink>
-    <article class="card" :lang="lang() === 'it' ? 'it' : 'en'" dir="ltr">
+    <article class="card" :lang="lang()" :dir="lang() === 'fa' ? 'rtl' : 'ltr'">
       <h1>{{ text.title }}</h1>
       <p class="muted small">{{ text.updated }}</p>
       <p>{{ text.intro }}</p>

@@ -1,3 +1,6 @@
+import { APP_ID } from '../app.ts'
+import { BEGO_FACTS } from '../courses/begociao/facts.ts'
+
 /**
  * "Did you know?": short fun facts about Persian and Iran, each with one word to learn.
  * Reading a new fact earns a heart (see FactsView). Facts are history and language trivia, kept
@@ -158,3 +161,9 @@ export const FACTS: Fact[] = [
     word: { fa: 'قربونت برم', tr: 'ghorbunet beram', en: 'you’re a sweetheart (lit. may I be sacrificed for you)', it: 'sei un tesoro (lett. che io sia sacrificato per te)' },
   },
 ]
+
+/**
+ * The facts this app shows: PersianMeow's about Persian and Iran, Bego Ciao's about Italian and Italy
+ * (src/courses/begociao/facts.ts, Persian text in both meaning fields).
+ */
+export const APP_FACTS: Fact[] = APP_ID === 'begociao' ? BEGO_FACTS : FACTS

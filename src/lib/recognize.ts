@@ -2,8 +2,9 @@ import { APP } from '@/app.ts'
 import { isDesktopApp, isNative } from './platform.ts'
 
 /**
- * Speech recognition for "Say this out loud" (the browser's Web Speech API, Persian: fa-IR).
- * Only on the web build of PersianMeow, where the browser has it; anywhere else speaking items never appear.
+ * Speech recognition for "Say this out loud" (the browser's Web Speech API): Persian (fa-IR) in PersianMeow,
+ * Italian (it-IT, APP.ttsLang) in Bego Ciao. Only on the web build, where the browser has it; anywhere else
+ * speaking items never appear.
  */
 interface RecAlternative { transcript: string }
 interface RecResultEvent { results: ArrayLike<ArrayLike<RecAlternative>> }
@@ -27,9 +28,9 @@ function ctor(): RecCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
-/** Can this browser check Persian speech? */
+/** Can this browser check speech in the language being learned? */
 // Not in the desktop app: Electron has the API, but it needs Google's key to work, so it always fails there.
-export const canRecognize = () => APP.id === 'persianmeow' && !isNative && !isDesktopApp && !!ctor()
+export const canRecognize = () => !isNative && !isDesktopApp && !!ctor()
 
 export type HearResult = { ok: true; heard: string } | { ok: false; error: string }
 
@@ -39,7 +40,7 @@ let active: Rec | null = null
  * Listen once and resolve with what was heard (all alternatives, one per line), or an error code
  * ('not-allowed', 'no-speech', 'unsupported', …). Never rejects.
  */
-export function hearOnce(lang = 'fa-IR'): Promise<HearResult> {
+export function hearOnce(lang = APP.ttsLang): Promise<HearResult> {
   const C = ctor()
   if (!C) return Promise.resolve({ ok: false, error: 'unsupported' })
   stopHearing()

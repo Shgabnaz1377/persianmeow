@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { App as NativeApp } from '@capacitor/app'
 import App from './App.vue'
 import { router } from './router.ts'
-import { isDesktopApp, isNative } from './lib/platform.ts'
+import { isDesktopApp, isNative, platform } from './lib/platform.ts'
 import { syncReminder } from './lib/reminders.ts'
 import { pushWidget, startWidgetSync } from './lib/widget.ts'
 // Fonts are served from this site, not Google Fonts, so no visitor data goes to Google (GDPR).
@@ -27,6 +27,8 @@ if (isNative) {
   void syncReminder()
   // Home-screen widget: rewritten when progress changes, and on return (a new day means new XP and a new word).
   startWidgetSync()
+  // Android: tell the learner when a newer APK is out (src/lib/appUpdate.ts).
+  if (platform === 'android') void import('./lib/appUpdate.ts').then((u) => u.startUpdateCheck((cb) => void NativeApp.addListener('resume', cb)))
   void NativeApp.addListener('resume', () => {
     void syncReminder()
     void pushWidget()

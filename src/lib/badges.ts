@@ -1,6 +1,7 @@
 import { ALL_WORDS, LEVELS } from '@/content/course.ts'
 import { LETTER_GROUPS } from '@/content/alphabet.ts'
-import { APP } from '@/app.ts'
+import { APP_FACTS } from '@/content/facts.ts'
+import { APP_IDIOMS } from '@/content/idioms.ts'
 import { t } from '@/i18n/index.ts'
 import { isLearned } from './srs.ts'
 import type { Progress } from './store.ts'
@@ -62,8 +63,12 @@ const ALL: Badge[] = [
   { id: 'idioms-10', icon: 'heart', name: () => t('Idiom lover'), hint: () => t('Learn 10 idioms.'), earned: (s) => s.idioms >= 10 },
 ]
 
-/** The badges this app offers (facts and idioms are PersianMeow content). */
-export const BADGES: Badge[] = APP.id === 'persianmeow' ? ALL : ALL.filter((b) => !b.id.startsWith('facts') && !b.id.startsWith('idioms'))
+/**
+ * The badges this app offers: the facts and idioms ones where the app has enough of that content to earn them
+ * (both apps do: Bego Ciao reads its own Italian facts and idioms, src/courses/begociao/).
+ */
+export const BADGES: Badge[] = ALL.filter((b) =>
+  (!b.id.startsWith('facts') || APP_FACTS.length >= 10) && (!b.id.startsWith('idioms') || APP_IDIOMS.length >= 10))
 
 /** Ids of the badges this progress has earned. */
 export function earnedBadges(p: Progress): string[] {

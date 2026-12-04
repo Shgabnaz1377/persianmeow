@@ -3,8 +3,8 @@ import { LETTERS } from './alphabet.ts'
 import { VOWELS, VOWEL_PAIRS } from './vowels.ts'
 import { HOMOGRAPHS } from './homographs.ts'
 import { COGNATES, EXTRA_LETTERS, LOANWORDS, NO_GENDER } from './notArabic.ts'
-import { FACTS } from './facts.ts'
-import { IDIOMS } from './idioms.ts'
+import { APP_FACTS } from './facts.ts'
+import { APP_IDIOMS } from './idioms.ts'
 import { POEMS, SONGS } from './music.ts'
 import { APP } from '../app.ts'
 import { callVoices, dialogueVoices, type VoiceId } from './speakers.ts'
@@ -76,9 +76,9 @@ export function allSpeech(): SpeechItem[] {
   }
   // The "Persian is not Arabic" page.
   if (APP.alphabet) for (const w of [...COGNATES, ...EXTRA_LETTERS.map((l) => l.word), ...NO_GENDER, ...LOANWORDS]) add(w.fa, 'Persian is not Arabic', { tr: w.tr, en: w.en })
-  // "Did you know?" words.
-  if (APP.alphabet) for (const f of FACTS) add(f.word.fa, 'Did you know?', { tr: f.word.tr, en: f.word.en })
-  if (APP.alphabet) for (const i of IDIOMS) {
+  // "Did you know?" words and the idioms: each app's own (Bego Ciao's are Italian, src/courses/begociao/).
+  for (const f of APP_FACTS) add(f.word.fa, 'Did you know?', { tr: f.word.tr, en: f.word.en })
+  for (const i of APP_IDIOMS) {
     add(i.fa, 'Idioms', { tr: i.tr, en: i.meaning.en })
     add(i.example.fa, 'Idioms', { tr: i.example.tr, en: i.example.en })
   }

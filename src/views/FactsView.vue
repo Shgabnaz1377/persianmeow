@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { FACTS } from '@/content/facts.ts'
+import { APP_FACTS as FACTS } from '@/content/facts.ts'
 import { P, MAX_HEARTS, readFact } from '@/lib/store.ts'
 import { lang, t } from '@/i18n/index.ts'
 import { meow } from '@/lib/sfx.ts'
@@ -12,7 +12,8 @@ import SpeakButton from '@/components/SpeakButton.vue'
 
 /**
  * "Did you know?": one fun fact at a time, each with a word. Staying on a new fact for a few
- * seconds earns a heart (once per fact); unread facts come first.
+ * seconds earns a heart (once per fact); unread facts come first. Each app has its own facts (APP_FACTS):
+ * Persian and Iran in PersianMeow, Italian and Italy in Bego Ciao.
  */
 const READ_MS = 5000
 const order = [...FACTS].sort((a, b) => Number(!!P.facts[a.id]) - Number(!!P.facts[b.id]))

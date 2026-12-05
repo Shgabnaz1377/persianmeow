@@ -8,11 +8,13 @@ import { APP } from '@/app.ts'
  * (components/MoveBanner.vue) that opens the new address carrying the learner's saved data in the URL
  * fragment (#move=…). A fragment never leaves the browser: it is not sent to any server.
  *
- * On the new address main.ts calls takeMove() before the app (and its router) starts: it reads the fragment,
- * checks it, imports it with a careful rule (applyMove: the copy with more progress is kept, the other one is
- * saved aside, nothing is thrown away) and removes the fragment from the address bar.
+ * On the new address, main.ts imports this module first: when it loads it takes the move link out of the address
+ * bar (pendingMove), before the router can read it. main.ts then does not start the app: takeMove() checks the
+ * link, imports it with a careful rule (applyMove: the copy with more progress is kept, the other one is saved
+ * aside, nothing is thrown away), and the page reloads, so the store starts from the imported data. Nothing has
+ * changed the saved progress in between: the app was never mounted.
  *
- * This module imports nothing that reads storage (only app.ts), so it can run before the store loads.
+ * This module imports nothing that reads storage (only app.ts).
  */
 
 /** The old address, where the banner shows. */
@@ -243,32 +245,54 @@ export async function moveLink(): Promise<string> {
   return newAddress().replace(/#.*$/, '') + fragment
 }
 
-/** Set by takeMove() when a move link was imported, for the "your progress moved" toast. */
-export let moveResult: MoveOutcome | null = null
+/** Where takeMove() leaves its outcome across the reload, for the note on the new address (MoveBanner.vue). */
+export const RESULT_KEY = `${APP.storage}:move-result`
 
 /**
- * New address, at start, before the router reads the hash: import a move link if there is one.
- * The fragment is removed from the address bar at once (history.replaceState), whatever happens next.
+ * Take a move link out of the address bar (history.replaceState), returning it; null when there is none.
+ * Runs once when this module loads (pendingMove), before the router reads the address.
  */
-export async function takeMove(): Promise<void> {
-  if (typeof location === 'undefined' || !isMoveFragment(location.hash)) return
+export function captureMove(): string | null {
+  if (typeof location === 'undefined' || !isMoveFragment(location.hash)) return null
   const hash = location.hash
   try {
     history.replaceState(history.state, '', location.pathname + location.search + '#/')
   } catch {
     location.hash = '#/'
   }
-  // The old address never imports (its own data is already there).
-  if (onOldAddress()) return
+  return hash
+}
+export const pendingMove = captureMove()
+
+/**
+ * New address: import a move link taken by captureMove(). The old address never imports (its data is already
+ * there). The outcome is kept in sessionStorage for the note shown after the reload.
+ */
+export async function takeMove(hash: string): Promise<MoveOutcome | null> {
+  if (onOldAddress()) return null
   const payload = await decodeMove(hash)
   const kv = storage()
-  if (!payload || !kv) {
-    moveResult = 'failed'
-    return
+  let outcome: MoveOutcome = 'failed'
+  if (payload && kv) {
+    try {
+      outcome = applyMove(kv, payload)
+    } catch {
+      outcome = 'failed'
+    }
   }
   try {
-    moveResult = applyMove(kv, payload)
+    sessionStorage.setItem(RESULT_KEY, outcome)
+  } catch { /* storage blocked: no note */ }
+  return outcome
+}
+
+/** The outcome of a move just imported (read once, for the note). */
+export function takeMoveResult(): MoveOutcome | null {
+  try {
+    const r = sessionStorage.getItem(RESULT_KEY)
+    sessionStorage.removeItem(RESULT_KEY)
+    return r === 'moved' || r === 'kept' || r === 'failed' ? r : null
   } catch {
-    moveResult = 'failed'
+    return null
   }
 }

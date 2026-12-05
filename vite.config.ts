@@ -128,15 +128,8 @@ export default defineConfig(({ mode }) => {
       appConstant(appId),
       {
         name: 'app-html',
-        transformIndexHtml: (html: string, ctx?: { bundle?: Record<string, { type: string; name?: string; fileName: string }> }) =>
+        transformIndexHtml: (html: string) =>
           html
-            // main.ts starts the app (src/boot.ts) only after a move link was imported (src/lib/move.ts): fetch it at
-            // once anyway, alongside the small entry, so first visits do not wait for one file after the other.
-            .replace('</head>', () => {
-              const boot = Object.values(ctx?.bundle ?? {}).find((c) => c.type === 'chunk' && c.name === 'boot')
-              return `${boot ? `  <link rel="modulepreload" crossorigin href="./${boot.fileName}">
-  ` : ''}</head>`
-            })
             .replace('<!--app-seo-->', seoHead(app))
             .replace('<!--app-static-->', app.staticHtml)
             .replace(/<title>.*<\/title>/, `<title>${app.title}</title>`)

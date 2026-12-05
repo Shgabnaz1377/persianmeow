@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
-import { HIDDEN_KEY, HIDE_FOR, MOVED_KEY, moveLink, moveResult, newAddress, onOldAddress } from '@/lib/move.ts'
+import { HIDDEN_KEY, HIDE_FOR, MOVED_KEY, moveLink, newAddress, onOldAddress, takeMoveResult } from '@/lib/move.ts'
 import { isDesktopApp, isNative } from '@/lib/platform.ts'
 import { APP } from '@/app.ts'
 import { t } from '@/i18n/index.ts'
@@ -40,6 +40,7 @@ function hide() {
   write(HIDDEN_KEY, String(Date.now()))
 }
 
+const moveResult = takeMoveResult()
 const toast = ref(moveResult === 'moved' ? t('Your progress moved ✓') : moveResult === 'kept' ? t('You already had more progress here, so it was kept.') : moveResult === 'failed' ? t('That move link could not be read. Open the old address and try again.') : '')
 onMounted(() => { if (toast.value) setTimeout(() => { toast.value = '' }, 6000) })
 </script>

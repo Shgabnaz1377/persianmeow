@@ -140,45 +140,60 @@ describe('move import: the merge rule', () => {
   })
 })
 
-describe('move import at start (takeMove)', () => {
+describe('move import at start (captureMove, takeMove)', () => {
   const g = globalThis as unknown as Record<string, unknown>
   afterEach(() => {
-    for (const k of ['location', 'history', 'localStorage', 'window']) delete g[k]
+    for (const k of ['location', 'history', 'localStorage', 'sessionStorage', 'window']) delete g[k]
   })
 
+  /** A page opened at `hash`: the link is taken out of the address bar, then imported. */
   async function start(hash: string, kv: KV, hostname = 'persianmeow.shabnazghaffari.com') {
     const loc = { hash, hostname, pathname: '/', search: '' }
     const urls: string[] = []
+    const session = fakeStorage()
     g.location = loc
     g.history = { state: null, replaceState: (_s: unknown, _t: string, url: string) => { urls.push(url); loc.hash = url.slice(url.indexOf('#')) } }
     g.localStorage = kv
-    await move.takeMove()
-    return { loc, urls }
+    g.sessionStorage = session
+    const taken = move.captureMove()
+    const outcome = taken ? await move.takeMove(taken) : null
+    return { loc, urls, taken, outcome, note: move.takeMoveResult() }
   }
 
-  it('imports the link and clears it from the address bar before the app starts', async () => {
+  it('takes the link out of the address bar, imports it and leaves a note for after the reload', async () => {
     const kv = fakeStorage()
     const incoming = json(learner(3, 5, 60))
-    const { loc, urls } = await start(await encodeMove(payloadOf({ v1: incoming })), kv)
-    expect(urls).toEqual(['/#/'])
-    expect(loc.hash).toBe('#/')
+    const link = await encodeMove(payloadOf({ v1: incoming }))
+    const r = await start(link, kv)
+    expect(r.taken).toBe(link)
+    expect(r.urls).toEqual(['/#/'])
+    expect(r.loc.hash).toBe('#/')
     expect(kv.getItem(key('v1'))).toBe(incoming)
-    expect(move.moveResult).toBe('moved')
+    expect(r.outcome).toBe('moved')
+    expect(r.note).toBe('moved')
+    // The note is read once.
+    expect(move.takeMoveResult()).toBeNull()
   })
 
   it('says so when the link is damaged, and writes nothing', async () => {
     const kv = fakeStorage()
-    const { loc } = await start('#move=1.z.AAAA', kv)
-    expect(loc.hash).toBe('#/')
+    const r = await start('#move=1.z.AAAA', kv)
+    expect(r.loc.hash).toBe('#/')
     expect(kv.data.size).toBe(0)
-    expect(move.moveResult).toBe('failed')
+    expect(r.note).toBe('failed')
   })
 
   it('never imports on the old address, and leaves ordinary links alone', async () => {
     const kv = fakeStorage()
-    await start(await encodeMove(payloadOf({ v1: json(learner()) })), kv, move.OLD_HOST)
+    const r = await start(await encodeMove(payloadOf({ v1: json(learner()) })), kv, move.OLD_HOST)
+    expect(r.outcome).toBeNull()
     expect(kv.data.size).toBe(0)
-    const { urls } = await start('#/practice', kv)
-    expect(urls).toEqual([])
+    const plain = await start('#/practice', kv)
+    expect(plain.taken).toBeNull()
+    expect(plain.urls).toEqual([])
+  })
+
+  it('does nothing outside a browser (no address)', () => {
+    expect(move.pendingMove).toBeNull()
   })
 })

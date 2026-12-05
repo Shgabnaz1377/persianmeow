@@ -39,6 +39,38 @@
   color-scheme: dark;
 }
 
+/* Bego Ciao's palette: terracotta, olive, sea blue and cream (the brand of begociao.shabnazghaffari.com).
+   PersianMeow keeps its teal above; these rules only match html.app-begociao (set in index.html for that build
+   and by App.vue). Shades are darkened from the brand colours where needed so text passes WCAG AA (4.5:1):
+   light: terracotta #AD4A36 (brand #E2725B is 3.1:1 with white), olive #5F6E27 (#7A8B3A is 3.8:1),
+   sea blue #236C8C (#2E86AB is 4.1:1), on cream #FFF4E0; dark: the same hues lightened on a warm dark brown. */
+html.app-begociao {
+  --bg: #fff4e0; --surface: #fffdf8; --sunk: #f6e8cf; --ink: #2b2b2b; --muted: #6b5e52; --line: #ead9bc;
+  --accent: #ad4a36; --accent-ink: #ffffff; --accent-soft: #fbe4db;
+  --lapis: #236c8c; --lapis-ink: #ffffff; --lapis-soft: #e0eff5;
+  --good: #5f6e27; --good-ink: #ffffff; --good-bg: #eef1dc;
+  --scrim: rgba(43, 43, 43, 0.45);
+  --shadow: 0 1px 0 rgba(43, 43, 43, 0.05), 0 8px 20px -14px rgba(43, 43, 43, 0.35);
+}
+@media (prefers-color-scheme: dark) {
+  html.app-begociao:not([data-theme='light']) {
+    --bg: #1e1915; --surface: #29221d; --sunk: #332a24; --ink: #f6ebdd; --muted: #c2b2a0; --line: #463a31;
+    --accent: #f0937d; --accent-ink: #2a0e07; --accent-soft: #4a2419;
+    --lapis: #79bedc; --lapis-ink: #0b2430; --lapis-soft: #15303d;
+    --good: #b3c46a; --good-ink: #1c2206; --good-bg: #262e10;
+    --scrim: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+  }
+}
+html.app-begociao[data-theme='dark'] {
+  --bg: #1e1915; --surface: #29221d; --sunk: #332a24; --ink: #f6ebdd; --muted: #c2b2a0; --line: #463a31;
+  --accent: #f0937d; --accent-ink: #2a0e07; --accent-soft: #4a2419;
+  --lapis: #79bedc; --lapis-ink: #0b2430; --lapis-soft: #15303d;
+  --good: #b3c46a; --good-ink: #1c2206; --good-bg: #262e10;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+}
+
 *, *::before, *::after { box-sizing: border-box }
 html, body { margin: 0 }
 body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased }

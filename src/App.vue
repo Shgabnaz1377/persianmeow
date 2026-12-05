@@ -109,7 +109,7 @@ const nav = computed(() => [
         </span>
         <span class="stat xp" :title="t('Total XP')"><AppIcon name="star" /><span>{{ P.xp }}</span><span class="sr-only"> XP</span></span>
         <button type="button" class="stat fish" :title="t('Fish shop')" :aria-label="t('{n} fish: open the fish shop', { n: fishOf(P) })" @click="openShop">
-          <span aria-hidden="true">🐟</span><span>{{ fishOf(P) }}</span>
+          <span aria-hidden="true">{{ APP.coin }}</span><span>{{ fishOf(P) }}</span>
         </button>
         <!-- Hearts only when the learner plays with them (relaxed mode, the default, has none to show). -->
         <span v-if="!P.settings.relaxed" class="stat hearts" :title="t('Hearts left today')">

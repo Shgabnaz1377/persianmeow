@@ -1,6 +1,6 @@
 # Bego Ciao (بگو چائو): course spec
 
-Bego Ciao teaches **Italian to Persian speakers**, A1 to B2. It reuses PersianMeow's engine and its `Unit` type
+Bego Ciao teaches **Italian to Persian speakers**, A1 to C2. It reuses PersianMeow's engine and its `Unit` type
 (`src/content/types.ts`), with the fields meaning something different:
 
 | field | in Bego Ciao |
@@ -16,7 +16,7 @@ Bego Ciao teaches **Italian to Persian speakers**, A1 to B2. It reuses PersianMe
 | `grammar.examples` | Italian `fa`, pronunciation `tr`, Persian `en`. |
 | `grammar.checks` | `q` and `why` in Persian; `options` are Italian; `optionsTr` their Persian-letter pronunciation; `answer` the right index. |
 | `dialogue` | `who` an Italian first name or role in Italian letters (Marco, Giulia, Cameriere); `fa` Italian; `tr` pronunciation; `en` Persian. |
-| `reading` (B1, B2) | `title` in Persian; `paragraphs[].fa` Italian, `paragraphs[].tr` **empty string ''** (too long to transliterate), `paragraphs[].en` Persian translation; `questions` in Persian with Persian options. |
+| `reading` (B1 to C2) | `title` in Persian; `paragraphs[].fa` Italian, `paragraphs[].tr` **empty string ''** (too long to transliterate), `paragraphs[].en` Persian translation; `questions` in Persian with Persian options. |
 | `digit` (numbers) | the number in Western digits, e.g. `'15'`. |
 
 Unit ids: `a1-…`, `a2-…` etc. as in the checker; they only need to be unique within Bego Ciao.
@@ -34,7 +34,7 @@ Write **every vowel visibly** so a Persian reader can say it right:
 - Correct, natural, contemporary Italian (standard, as spoken in Italy). Persian meanings and explanations: clear, natural standard Persian for an Iranian reader, using "تو" when addressing the learner.
 - Explain Italian grammar by comparing with Persian where it helps (Persian has no articles or grammatical gender; Italian does; Italian puts the verb in the middle, Persian at the end; etc.).
 - Facts in tips and readings must be real (Italian culture, food, places, history). Do not invent statistics, quotes or attributions; when unsure, leave it out or write a clearly everyday fictional scene.
-- Words: 12 per unit, Italian `fa` and Persian `en` both unique within a unit. Sentences: 5. Grammar: 3–4 examples, 3 checks. A2+: dialogue 6–10 lines. B1/B2: reading of 2–3 paragraphs (B1 ~80–140 Italian words, B2 ~150–250) with 3 questions.
+- Words: 12 per unit, Italian `fa` and Persian `en` both unique within a unit. Sentences: 5. Grammar: 3–4 examples, 3 checks. A2+: dialogue 6–10 lines. B1 and up: reading of 2–3 paragraphs (B1 ~80–140 Italian words, B2 ~150–250, C1 ~220–320, C2 ~250–350) with 3 questions. C1 and C2 files are split in parts (c1/part-a.ts …) and joined in c1.ts / c2.ts.
 - Use ZWNJ in Persian where needed, written as the escape `‌` in the TS source.
 
 Run `node scripts/check-bego.ts <level>` until it reports 0 problems.

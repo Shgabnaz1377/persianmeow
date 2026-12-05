@@ -26,8 +26,8 @@ const BEGO = APP_ID === 'begociao'
 
 /** Most new words a level's vocabulary track takes (the rest move to the next level). Bego's files are sized by hand. */
 const LEVEL_MAX: Record<Level, number> = BEGO
-  ? { A1: Infinity, A2: Infinity, B1: Infinity, B2: Infinity }
-  : { A1: 340, A2: 630, B1: 960, B2: Infinity }
+  ? { A1: Infinity, A2: Infinity, B1: Infinity, B2: Infinity, C1: Infinity, C2: Infinity }
+  : { A1: 340, A2: 630, B1: 960, B2: Infinity, C1: Infinity, C2: Infinity }
 
 export interface VocabWord {
   /** Spaced-review key: 'v:' + Persian (no vowel marks) + '=' + English. */
@@ -83,6 +83,6 @@ export const VOCAB: VocabWord[] = (() => {
 })()
 
 export const VOCAB_BY_LEVEL: Record<Level, VocabWord[]> = Object.fromEntries(
-  LEVELS.map((l) => [l, VOCAB.filter((v) => v.level === l)]),
+  (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as Level[]).map((l) => [l, VOCAB.filter((v) => v.level === l)]),
 ) as Record<Level, VocabWord[]>
 export const vocabByKey = new Map(VOCAB.map((v) => [v.key, v]))

@@ -1,9 +1,9 @@
-// Checks the Bego Ciao course (Italian for Persian speakers).  Usage: node scripts/check-bego.ts [a1|a2|b1|b2]
+// Checks the Bego Ciao course (Italian for Persian speakers).  Usage: node scripts/check-bego.ts [a1|a2|b1|b2|c1|c2]
 import { existsSync } from 'node:fs'
 import { validateUnits } from '../src/content/validate.ts'
 import type { Level, Unit } from '../src/content/types.ts'
 
-const levels = (process.argv[2] ? [process.argv[2]] : ['a1', 'a2', 'b1', 'b2']).map((l) => l.toLowerCase())
+const levels = (process.argv[2] ? [process.argv[2]] : ['a1', 'a2', 'b1', 'b2', 'c1', 'c2']).map((l) => l.toLowerCase())
 let bad = 0
 for (const l of levels) {
   const file = new URL(`../src/courses/begociao/${l}.ts`, import.meta.url)

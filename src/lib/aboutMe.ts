@@ -266,7 +266,7 @@ export function mergeAboutMe(a: unknown, b: unknown): AboutMe {
 
 /* ---------- Building the paragraph ---------- */
 
-const LEVEL_ORDER: Level[] = ['A1', 'A2', 'B1', 'B2']
+const LEVEL_ORDER: Level[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 export const levelIndex = (l: Level) => LEVEL_ORDER.indexOf(l)
 /** Is a sentence of this level open to a learner who has reached `reached`? */
 export const lineOpen = (level: Level, reached: Level) => levelIndex(level) <= levelIndex(reached)

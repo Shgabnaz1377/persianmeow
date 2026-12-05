@@ -68,8 +68,8 @@ export function validateUnits(units: Unit[], level: Level, target: 'fa' | 'it' =
     if ((level !== 'A1') && (!u.dialogue || u.dialogue.length < 6)) at('A2+ units need a dialogue of 6+ lines')
     for (const d of u.dialogue ?? []) if (!d.who || !d.fa || !d.tr || !d.en) at(`incomplete dialogue line ${d.fa}`)
 
-    if (level === 'B1' || level === 'B2') {
-      if (!u.reading) at('B1/B2 units need a reading')
+    if (level === 'B1' || level === 'B2' || level === 'C1' || level === 'C2') {
+      if (!u.reading) at('B1+ units need a reading')
       else {
         if (u.reading.paragraphs.length < 2) at('reading needs 2+ paragraphs')
         if (u.reading.questions.length < 3) at('reading needs 3 questions')

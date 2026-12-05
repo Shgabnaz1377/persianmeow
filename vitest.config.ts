@@ -7,6 +7,8 @@ export default defineConfig((env) =>
     test: {
       include: ['tests/**/*.test.ts'],
       environment: 'node',
+      // Some tests build every lesson of the course (Bego Ciao has A1 to C2): 5 s was too tight on a laptop.
+      testTimeout: 30_000,
     },
   }),
 )

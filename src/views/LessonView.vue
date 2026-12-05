@@ -69,7 +69,7 @@ const mistakesRound = q.mistakes === '1'
 /** Started from the welcome screen: a pass offers the next level's test straight away. */
 const placement = q.place === '1'
 /** "More words": the level's vocabulary track (new words plus its due ones). */
-const vocabLevel = (['A1', 'A2', 'B1', 'B2'] as Level[]).find((l) => l === q.vocab)
+const vocabLevel = (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as Level[]).find((l) => l === q.vocab)
 const mode: Mode = q.review || checkpoint || mistakesRound ? 'review' : testLevel ? 'test' : 'lesson'
 
 let doneKey = ''

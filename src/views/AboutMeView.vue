@@ -61,13 +61,13 @@ const SLOT_LABEL: Record<string, () => string> = {
   ifCond: () => t('If…'),
   ifResult: () => t('…you would'),
 }
-const LEVEL_NOTE: Record<Level, () => string> = {
+const LEVEL_NOTE: Partial<Record<Level, () => string>> = {
   A1: () => t('Who you are, your family and what you like.'),
   A2: () => t('The past and your plans.'),
   B1: () => t('Reasons with chon, and an opinion.'),
   B2: () => t('An agar… sentence: what you would do if…'),
 }
-const groups = computed(() => LEVELS.map((lv) => ({ level: lv.level, open: lineOpen(lv.level, reached.value), slots: SLOTS.filter((s) => s.level === lv.level) })))
+const groups = computed(() => LEVELS.filter((lv) => LEVEL_NOTE[lv.level]).map((lv) => ({ level: lv.level, open: lineOpen(lv.level, reached.value), slots: SLOTS.filter((s) => s.level === lv.level) })))
 const optionLabel = (s: Slot, op: Option) => (s.kind === 'count' ? op.id : `${lang() === 'it' ? op.it : op.en} · ${op.fa}`)
 
 function touch() { P.me.at = Date.now() }
@@ -215,7 +215,7 @@ onBeforeUnmount(() => { stopSpeech(); stopHearing() })
     <!-- Choose -->
     <section v-show="tab === 'choose'" id="me-panel-choose" class="panel" role="tabpanel" aria-labelledby="me-tab-choose">
       <div v-for="g in groups" :key="g.level" class="card group" :class="{ locked: !g.open }">
-        <h2 class="g-title"><span class="lv">{{ g.level }}</span> {{ LEVEL_NOTE[g.level]() }}</h2>
+        <h2 class="g-title"><span class="lv">{{ g.level }}</span> {{ LEVEL_NOTE[g.level]?.() }}</h2>
         <p v-if="!g.open" class="muted small lock-note"><AppIcon name="lock" /> {{ t('Opens when you reach {level}.', { level: g.level }) }}</p>
         <template v-else>
           <template v-if="g.level === 'A1'">

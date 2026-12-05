@@ -3,7 +3,7 @@
  * tests/content.test.ts enforces the rules written in the comments below.
  */
 
-export type Level = 'A1' | 'A2' | 'B1' | 'B2'
+export type Level = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
 
 /** Persian text with its transliteration and English meaning. */
 export interface Phrase {

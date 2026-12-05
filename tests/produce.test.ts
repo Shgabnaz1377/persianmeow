@@ -168,7 +168,7 @@ describe('level tests: listening and speaking parts', () => {
 })
 
 describe('shadowing', () => {
-  it('is offered for B1–B2 dialogues only', () => {
-    for (const u of ALL_UNITS) expect(canShadow(u)).toBe(!!u.dialogue?.length && (u.level === 'B1' || u.level === 'B2'))
+  it('is offered for B1 and up dialogues only', () => {
+    for (const u of ALL_UNITS) expect(canShadow(u)).toBe(!!u.dialogue?.length && ['B1', 'B2', 'C1', 'C2'].includes(u.level))
   })
 })

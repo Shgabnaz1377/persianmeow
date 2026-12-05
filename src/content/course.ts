@@ -7,6 +7,8 @@ import { A1 as IT_A1 } from '../courses/begociao/a1.ts'
 import { A2 as IT_A2 } from '../courses/begociao/a2.ts'
 import { B1 as IT_B1 } from '../courses/begociao/b1.ts'
 import { B2 as IT_B2 } from '../courses/begociao/b2.ts'
+import { C1 as IT_C1 } from '../courses/begociao/c1.ts'
+import { C2 as IT_C2 } from '../courses/begociao/c2.ts'
 import { APP_ID } from '../app.ts'
 import { TRACK_UNITS } from './tracks/index.ts'
 
@@ -40,6 +42,10 @@ const ITALIAN_COURSE: LevelInfo[] = [
     blurb: 'سفر، کار و تحصیل، بیان نظر، فرهنگ ایتالیا و تعریف کردن ماجرا.' },
   { level: 'B2', name: 'فوق متوسط', fa: 'Intermedio superiore', tr: 'اینتِرمِدیو سوپِریوره', units: IT_B2,
     blurb: 'محیط زیست، زبان رسمی و محاوره، ادبیات، جمله‌های شرطی و خواندن اخبار.' },
+  { level: 'C1', name: 'پیشرفته', fa: 'Avanzato', tr: 'آوانتساتو', units: IT_C1,
+    blurb: 'نوشتن رسمی و دانشگاهی، مذاکره، حقوق و سیاست، ظرافت‌های نظر دادن و طنز ایتالیایی.' },
+  { level: 'C2', name: 'تسلط کامل', fa: 'Padronanza', tr: 'پادرُنانتسا', units: IT_C2,
+    blurb: 'دانته و لئوپاردی، زبان اداری و حقوقی، قانون اساسی، بازی با کلمه‌ها و ترجمه میان فارسی و ایتالیایی.' },
 ]
 
 export const LEVELS: LevelInfo[] = APP_ID === 'begociao' ? ITALIAN_COURSE : PERSIAN_COURSE

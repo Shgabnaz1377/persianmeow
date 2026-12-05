@@ -67,7 +67,7 @@ describe.runIf(APP.id === 'persianmeow')('Italian interface', () => {
 describe.runIf(APP.id === 'persianmeow')('Italian course', () => {
   for (const lv of LEVELS) {
     it(`${lv.level} translation is complete and matches the course`, () => {
-      expect(validateTranslation(lv.units, IT_COURSE[lv.level])).toEqual([])
+      expect(validateTranslation(lv.units, IT_COURSE[lv.level as keyof typeof IT_COURSE])).toEqual([])
     })
   }
 

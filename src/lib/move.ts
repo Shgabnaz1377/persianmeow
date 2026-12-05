@@ -19,8 +19,12 @@ import { APP } from '@/app.ts'
 
 /** The old address, where the banner shows. */
 export const OLD_HOST = 'shgabnaz1377.github.io'
-/** Fragment prefix of a move link: #move=1.z.<data> (deflate-raw) or #move=1.j.<data> (plain JSON). */
-const FRAGMENT = /^#move=1\.([zj])\.([A-Za-z0-9_-]+)$/
+/**
+ * Fragment prefix of a move link: #move=1.z.<data> (deflate-raw) or #move=1.j.<data> (plain JSON).
+ * Also accepts #/move=…: a copy of the app cached before the move existed routes the link to that path,
+ * and after it updates and reloads, the link is still in the address bar in that form.
+ */
+const FRAGMENT = /^#\/?move=1\.([zj])\.([A-Za-z0-9_-]+)$/
 
 /**
  * What moves, as key names after the app's storage prefix (APP.storage). Every key the app writes, and why:

@@ -1,7 +1,7 @@
 // Retake the store screenshots from the live site: node scripts/store-screenshots.mjs
 // Play: 1080×1920 (store/screenshots/play), App Store 6.7″: 1290×2796 (store/screenshots/appstore).
 import { chromium } from '@playwright/test'
-const base = 'https://shgabnaz1377.github.io/persianmeow/'
+const base = 'https://persianmeow.shabnazghaffari.com/'
 const out = (kind, name) => new URL(`../store/screenshots/${kind}/${name}.png`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1')
 const pages = [['3-path', '#/'], ['4-unit', '#/unit/a1-greetings'], ['5-alphabet', '#/alphabet'], ['6-dictionary', '#/words'], ['7-characters', '#/characters'], ['8-idioms', '#/idioms']]
 const sizes = { play: { width: 360, height: 640 }, appstore: { width: 430, height: 932 } }

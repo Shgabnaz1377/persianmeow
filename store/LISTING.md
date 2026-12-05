@@ -9,11 +9,11 @@ App id (both stores): `com.shabnazghaffari.persianmeow`.
 | Play feature graphic 1024×500 | `store/feature-graphic.png` (source: `store/feature-graphic.html`) |
 | Play phone screenshots 1080×1920 | `store/screenshots/play/*.png` (in order 1 to 8) |
 | App Store 6.7″ screenshots 1290×2796 | `store/screenshots/appstore/*.png` |
-| Privacy policy URL | https://shgabnaz1377.github.io/persianmeow/#/privacy |
-| Terms URL | https://shgabnaz1377.github.io/persianmeow/#/terms |
-| Website / marketing URL | https://shgabnaz1377.github.io/persianmeow/learn-persian/ |
+| Privacy policy URL | https://persianmeow.shabnazghaffari.com/#/privacy |
+| Terms URL | https://persianmeow.shabnazghaffari.com/#/terms |
+| Website / marketing URL | https://persianmeow.shabnazghaffari.com/learn-persian/ |
 | Support URL | https://github.com/Shgabnaz1377/persianmeow/issues |
-| Account deletion URL (Play requires it) | https://shgabnaz1377.github.io/persianmeow/#/account (signed in → Delete my account) |
+| Account deletion URL (Play requires it) | https://persianmeow.shabnazghaffari.com/#/account (signed in → Delete my account) |
 
 To retake the screenshots after the app changes: `node scripts/store-screenshots.mjs` (uses the live site).
 

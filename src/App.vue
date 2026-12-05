@@ -16,6 +16,7 @@ import { boostMs, openShop } from '@/lib/shop.ts'
 import { canPrompt, installed, isIOS, promptInstall } from '@/lib/install.ts'
 import ShopSheet from '@/components/ShopSheet.vue'
 import MilestoneSheet from '@/components/MilestoneSheet.vue'
+import MoveBanner from '@/components/MoveBanner.vue'
 // Only signed-in people can flag pronunciation, so guests never download it.
 const PronFlag = defineAsyncComponent(() => import('@/components/PronFlag.vue'))
 
@@ -125,6 +126,8 @@ const nav = computed(() => [
     </div>
   </header>
   <p v-if="chrome && showInstall && iosHint" class="ios-hint" role="status">📲 {{ t('In Safari, tap Share, then Add to Home Screen. Every lesson then works offline.') }}</p>
+  <!-- The move to the app's own address (lib/move.ts): a card on the old address, a note on the new one. -->
+  <MoveBanner :card="chrome" />
   <RouterView :key="route.fullPath + P.settings.lang" />
   <ShopSheet />
   <MilestoneSheet />

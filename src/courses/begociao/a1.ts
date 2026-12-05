@@ -150,6 +150,15 @@ export const A1: Unit[] = [
         { q: 'کدام برای «ما» است؟', options: ['siamo', 'siete', 'sono'], optionsTr: ['سیامو', 'سیِته', 'سُنو'], answer: 0, why: 'noi siamo یعنی «ما هستیم»؛ siete برای voi است.' },
       ],
     },
+    // Chiara (an art student in Milan) meets Aseman (an Iranian singer): names, piacere, where they are from.
+    dialogue: [
+      { who: 'Chiara', fa: 'Ciao! Mi chiamo Chiara. E tu?', tr: 'چائو! می کیامو کیارا. اِ تو؟', en: 'سلام! اسمم کیارا است. تو چی؟' },
+      { who: 'Aseman', fa: 'Ciao, Chiara! Mi chiamo Aseman. Piacere!', tr: 'چائو، کیارا! می کیامو آسمان. پیاچِره!', en: 'سلام کیارا! اسمم آسمان است. خوشبختم!' },
+      { who: 'Chiara', fa: 'Piacere! Tu sei italiana?', tr: 'پیاچِره! تو سِی ایتالیانا؟', en: 'خوشبختم! تو ایتالیایی هستی؟' },
+      { who: 'Aseman', fa: 'No, io sono iraniana, di Shiraz. E tu?', tr: 'نو، ایو سُنو ایرانیانا، دی شیراز. اِ تو؟', en: 'نه، من ایرانی‌ام، اهل شیراز. تو چطور؟' },
+      { who: 'Chiara', fa: 'Io sono italiana, di Milano.', tr: 'ایو سُنو ایتالیانا، دی میلانو.', en: 'من ایتالیایی‌ام، اهل میلان.' },
+      { who: 'Aseman', fa: 'Ciao, Chiara! A presto!', tr: 'چائو، کیارا! آ پرِستو!', en: 'خداحافظ کیارا! به امید دیدار!' },
+    ],
   },
 
   // ───────────────────────────── 3. Numeri ─────────────────────────────
@@ -219,6 +228,15 @@ export const A1: Unit[] = [
         { q: '«آن‌ها دارند» کدام است؟', options: ['hanno', 'abbiamo', 'avete'], optionsTr: ['آنّو', 'آبّیامو', 'آوِته'], answer: 0, why: 'loro hanno؛ abbiamo برای «ما» و avete برای «شما» است.' },
       ],
     },
+    // Matteo (20) and his friend Kian (25): how old are you, brothers and sisters.
+    dialogue: [
+      { who: 'Matteo', fa: 'Ciao, Kian! Quanti anni hai?', tr: 'چائو، کیان! کوانتی آنّی آی؟', en: 'سلام کیان! چند سال داری؟' },
+      { who: 'Kian', fa: 'Ho venticinque anni. E tu?', tr: 'اُ وِنتیچینکوئه آنّی. اِ تو؟', en: 'بیست و پنج سال دارم. تو چطور؟' },
+      { who: 'Matteo', fa: "Io ho vent'anni.", tr: 'ایو اُ وِنتانّی.', en: 'من بیست سال دارم.' },
+      { who: 'Kian', fa: 'Tu hai fratelli?', tr: 'تو آی فراتِلّی؟', en: 'تو خواهر و برادر داری؟' },
+      { who: 'Matteo', fa: 'Sì, una sorella, Chiara. E tu?', tr: 'سی، اونا سُرِلّا، کیارا. اِ تو؟', en: 'آره، یک خواهر، کیارا. تو چطور؟' },
+      { who: 'Kian', fa: 'Io ho due fratelli e una sorella!', tr: 'ایو اُ دوئه فراتِلّی اِ اونا سُرِلّا!', en: 'من دو برادر و یک خواهر دارم!' },
+    ],
   },
 
   // ───────────────────────────── 4. La famiglia ─────────────────────────────
@@ -289,6 +307,15 @@ export const A1: Unit[] = [
         { q: '«خانه‌ی من» کدام است؟', options: ['mia casa', 'la mia casa', 'il mio casa'], optionsTr: ['میا کازا', 'لا میا کازا', 'ایل میو کازا'], answer: 1, why: 'casa عضو خانواده نیست، پس حرف تعریف می‌آید؛ و مؤنث است: la mia.' },
       ],
     },
+    // Nonna Rosa shows Yasi a photo of her family.
+    dialogue: [
+      { who: 'Nonna', fa: 'Yasi, questa è la mia famiglia.', tr: 'یاسی، کوِستا اِ لا میا فامیلیا.', en: 'یاسی، این خانواده‌ی من است.' },
+      { who: 'Yasi', fa: 'E lui?', tr: 'اِ لویی؟', en: 'و این آقا؟' },
+      { who: 'Nonna', fa: 'Lui è mio marito, Franco.', tr: 'لویی اِ میو ماریتو، فرانکو.', en: 'او شوهرم، فرانکو است.' },
+      { who: 'Yasi', fa: 'E lei?', tr: 'اِ لِی؟', en: 'و این خانم؟' },
+      { who: 'Nonna', fa: 'Lei è mia figlia, Giulia. Ha due figli.', tr: 'لِی اِ میا فیلیا، جولیا. آ دوئه فیلی.', en: 'او دخترم، جولیا است. دو تا بچه دارد.' },
+      { who: 'Yasi', fa: 'I miei genitori sono a Tabriz.', tr: 'ای میِی جِنیتُری سُنو آ تابریز.', en: 'پدر و مادر من در تبریز هستند.' },
+    ],
   },
 
   // ───────────────────────────── 5. Al bar e a tavola ─────────────────────────────
@@ -435,6 +462,15 @@ export const A1: Unit[] = [
         { q: '«ایتالیایی حرف می‌زنم» را طبیعی بگو:', options: ['Parlo italiano.', 'Parla italiano.', 'Parli italiano.'], optionsTr: ['پارلو ایتالیانو.', 'پارلا ایتالیانو.', 'پارلی ایتالیانو.'], answer: 0, why: 'o یعنی «من»، پس io لازم نیست؛ درست مثل «می‌زنم» در فارسی.' },
       ],
     },
+    // Prof. Marta asks Luca (a barista) about his week.
+    dialogue: [
+      { who: 'Marta', fa: 'Ciao, Luca! Lavori la domenica?', tr: 'چائو، لوکا! لاوُری لا دُمِنیکا؟', en: 'سلام لوکا! یکشنبه‌ها کار می‌کنی؟' },
+      { who: 'Luca', fa: 'No, lavoro dal lunedì al sabato.', tr: 'نو، لاوُرو دال لونِدی آل ساباتو.', en: 'نه، از دوشنبه تا شنبه کار می‌کنم.' },
+      { who: 'Marta', fa: 'E la domenica?', tr: 'اِ لا دُمِنیکا؟', en: 'یکشنبه‌ها چطور؟' },
+      { who: 'Luca', fa: 'La domenica dormo fino a tardi!', tr: 'لا دُمِنیکا دُرمو فینو آ تاردی!', en: 'یکشنبه‌ها تا دیروقت می‌خوابم!' },
+      { who: 'Marta', fa: 'La sera mangi a casa?', tr: 'لا سِرا مانجی آ کازا؟', en: 'شب‌ها در خانه غذا می‌خوری؟' },
+      { who: 'Luca', fa: 'Sì, la sera mangiamo a casa.', tr: 'سی، لا سِرا مانجامو آ کازا.', en: 'آره، شب‌ها در خانه غذا می‌خوریم.' },
+    ],
   },
 
   // ───────────────────────────── 7. Questo e quello ─────────────────────────────

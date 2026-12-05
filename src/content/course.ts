@@ -88,8 +88,8 @@ export const LESSON_NAMES: Record<LessonKind, string> = {
   roleplay: 'Role-play',
 }
 
-/** Bego Ciao units whose dialogue was written after they were published (the first unit had none at launch). */
-const BEGO_LATE_DIALOGUES: ReadonlySet<string> = new Set(['a1-greetings'])
+/** Bego Ciao units whose dialogue was written after they were published (the first five A1 units had none at launch). */
+const BEGO_LATE_DIALOGUES: ReadonlySet<string> = new Set(['a1-greetings', 'a1-me-and-you', 'a1-numbers', 'a1-family', 'a1-daily-life'])
 
 /** Lessons that came after the unit was published (see LessonDef.extra). */
 const isExtra = (u: Unit, kind: LessonKind) => kind === 'calls' || kind === 'grammar-2' ||

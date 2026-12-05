@@ -69,7 +69,7 @@ test('Pizzi, Prof. Marta and the new cast, with nothing left of Pishi', async ({
   expect(ignoreFonts(problems)).toEqual([])
 })
 
-test('the first unit opens on a real conversation (Yasi and Luca, with their faces); a unit with none says so', async ({ page }) => {
+test('the first five units open on a real conversation, each with two faces of its own', async ({ page }) => {
   const problems = watchConsole(page)
   await toPath(page)
   await page.goto('/#/lesson?u=a1-greetings&k=dialogue')
@@ -77,10 +77,18 @@ test('the first unit opens on a real conversation (Yasi and Luca, with their fac
   await expect(page.getByText('Bene, grazie. E tu?').first()).toBeVisible()
   await expect(page.locator('img[src*="cast/yasi/"]').first()).toBeVisible()
   await expect(page.locator('img[src*="cast/luca/"]').first()).toBeVisible()
-  // An old link to the dialogue of a unit without one: a clear message and the way back, not an empty screen.
-  await page.goto('/#/lesson?u=a1-me-and-you&k=dialogue')
-  await expect(page.getByRole('heading', { name: 'این واحد هنوز گفت‌وگو ندارد' })).toBeVisible()
-  await page.getByRole('link', { name: 'بازگشت به واحد' }).click()
-  await expect(page).toHaveURL(/#\/unit\/a1-me-and-you/)
+  // The next four units have their own short conversations now, each with two different faces.
+  const more: [string, string, string, string][] = [
+    ['a1-me-and-you', 'No, io sono iraniana, di Shiraz. E tu?', 'chiara', 'aseman'],
+    ['a1-numbers', 'Ho venticinque anni. E tu?', 'matteo', 'kian'],
+    ['a1-family', 'Lei è mia figlia, Giulia. Ha due figli.', 'nonna', 'yasi'],
+    ['a1-daily-life', 'La domenica dormo fino a tardi!', 'teacher_f', 'luca'],
+  ]
+  for (const [u, line, a, b] of more) {
+    await page.goto(`/#/lesson?u=${u}&k=dialogue`)
+    await expect(page.getByText(line).first(), u).toBeVisible()
+    await expect(page.locator(`img[src*="cast/${a}/"]`).first(), u).toBeVisible()
+    await expect(page.locator(`img[src*="cast/${b}/"]`).first(), u).toBeVisible()
+  }
   expect(ignoreFonts(problems)).toEqual([])
 })

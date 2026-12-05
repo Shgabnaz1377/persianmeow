@@ -50,7 +50,7 @@ export const BEGO_FACES: Record<string, string | { f: string; m: string }> = {
   Marta: 'teacher_f', Elena: 'mamma', Giulia: 'zia', Paolo: 'zio', Marco: 'papa',
   Luca: 'luca', Chiara: 'chiara', Davide: 'davide', Matteo: 'matteo', Sofia: 'sofia', Nonno: 'nonno', Nonna: 'nonna',
   // Iranians in Italy: the women are Yasi and Aseman, the men all Kian (never two of them in one dialogue)
-  Yasi: 'yasi', Sara: 'yasi', Nadia: 'aseman', Reza: 'kian', Nima: 'kian', Omid: 'kian', Arash: 'kian', Babak: 'kian',
+  Yasi: 'yasi', Sara: 'yasi', Aseman: 'aseman', Nadia: 'aseman', Kian: 'kian', Reza: 'kian', Nima: 'kian', Omid: 'kian', Arash: 'kian', Babak: 'kian',
   // Other Italians, by age and gender
   Francesca: 'aurora', Elisa: 'bianca', Martina: 'gaia', Anna: 'nina',
   Simone: 'ale', Giorgio: 'ale', Tommaso: 'teacher_m', 'Signora Rossi': 'nonna',

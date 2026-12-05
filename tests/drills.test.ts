@@ -90,17 +90,22 @@ describe('saved progress stays valid', () => {
     expect(nextLesson()?.unit.id).toBe(A1[1].id)
   })
 
-  it.runIf(APP.id === 'begociao')('the first unit\'s new dialogue is extra: a learner who finished it before keeps the next unit open', () => {
-    P.done = {}
-    const u = A1[0]
-    expect(u.id).toBe('a1-greetings')
-    expect(u.dialogue?.length).toBeGreaterThanOrEqual(5)
-    expect(lessonsOf(u).find((l) => l.kind === 'dialogue')?.extra).toBe(true)
-    for (const l of lessonsOf(u)) if (l.kind !== 'dialogue') P.done[l.key] = true
-    expect(unitDone(u)).toBe(true)
-    expect(unitUnlocked(A1[1])).toBe(true)
+  it.runIf(APP.id === 'begociao')('the new dialogues of the first five units are extra: a learner who finished them before keeps the next unit open', () => {
+    const late = ['a1-greetings', 'a1-me-and-you', 'a1-numbers', 'a1-family', 'a1-daily-life']
+    for (const id of late) {
+      P.done = {}
+      const i = A1.findIndex((u) => u.id === id)
+      const u = A1[i]
+      expect(u, id).toBeDefined()
+      expect(u.dialogue?.length, id).toBeGreaterThanOrEqual(5)
+      expect(u.dialogue?.length, id).toBeLessThanOrEqual(8)
+      expect(lessonsOf(u).find((l) => l.kind === 'dialogue')?.extra, id).toBe(true)
+      for (const v of A1.slice(0, i + 1)) for (const l of lessonsOf(v)) if (l.kind !== 'dialogue') P.done[l.key] = true
+      expect(unitDone(u), id).toBe(true)
+      expect(unitUnlocked(A1[i + 1]), id).toBe(true)
+    }
     // Every other Bego Ciao A1 dialogue stays a required lesson, as it was.
-    for (const v of A1.slice(1)) expect(lessonsOf(v).filter((l) => l.extra && l.kind === 'dialogue'), v.id).toEqual([])
+    for (const v of A1.filter((u) => !late.includes(u.id))) expect(lessonsOf(v).filter((l) => l.extra && l.kind === 'dialogue'), v.id).toEqual([])
   })
 
   it('every other level keeps its lessons as they were (only the optional "More grammar" was added)', () => {

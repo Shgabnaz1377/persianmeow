@@ -68,3 +68,19 @@ test('Pizzi, Prof. Marta and the new cast, with nothing left of Pishi', async ({
   }
   expect(ignoreFonts(problems)).toEqual([])
 })
+
+test('the first unit opens on a real conversation (Yasi and Luca, with their faces); a unit with none says so', async ({ page }) => {
+  const problems = watchConsole(page)
+  await toPath(page)
+  await page.goto('/#/lesson?u=a1-greetings&k=dialogue')
+  await expect(page.getByText('Ciao, Luca! Buongiorno!').first()).toBeVisible()
+  await expect(page.getByText('Bene, grazie. E tu?').first()).toBeVisible()
+  await expect(page.locator('img[src*="cast/yasi/"]').first()).toBeVisible()
+  await expect(page.locator('img[src*="cast/luca/"]').first()).toBeVisible()
+  // An old link to the dialogue of a unit without one: a clear message and the way back, not an empty screen.
+  await page.goto('/#/lesson?u=a1-me-and-you&k=dialogue')
+  await expect(page.getByRole('heading', { name: 'این واحد هنوز گفت‌وگو ندارد' })).toBeVisible()
+  await page.getByRole('link', { name: 'بازگشت به واحد' }).click()
+  await expect(page).toHaveURL(/#\/unit\/a1-me-and-you/)
+  expect(ignoreFonts(problems)).toEqual([])
+})

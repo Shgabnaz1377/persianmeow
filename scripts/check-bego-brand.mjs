@@ -56,8 +56,14 @@ for (const f of ['pizzi/talk.webp', 'pizzi/talking.webp', 'cast/teacher_f/avatar
 const js = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n')
 if (!js.includes('Ciao! Sono Pizzi.')) errs.push('Pizzi does not say hello (Ciao! Sono Pizzi.)')
 if (!js.includes('استاد مارتا')) errs.push('Prof. Marta (استاد مارتا) is not the coach')
+// The service worker precaches the cast's 21 small round avatars (faces at once, offline) and nothing else of the
+// cast: its moods and poses (about 1.5 MB) are cached as they are seen.
 const sw = readFileSync(join(DIST, 'sw.js'), 'utf8')
-if (/cast\//.test(sw.replace(/begociao-cast|\/cast\//g, ''))) errs.push('the service worker precaches the cast (it should be cached as it is seen)')
+const precachedCast = sw.replace(/begociao-cast|\/cast\//g, '').match(/cast\/[^"']*/g) ?? []
+for (const url of precachedCast.filter((u) => !/^cast\/\w+\/avatar\.webp$/.test(u))) errs.push(`the service worker precaches ${url} (only the avatars are precached; the rest is cached as it is seen)`)
+const castIds = readdirSync(join(DIST, 'cast')).filter((d) => statSync(join(DIST, 'cast', d)).isDirectory())
+for (const id of castIds) if (!precachedCast.includes(`cast/${id}/avatar.webp`)) errs.push(`the service worker does not precache cast/${id}/avatar.webp`)
+if (castIds.length !== 21) errs.push(`the cast has ${castIds.length} people, expected 21`)
 
 if (errs.length) {
   console.error(`Bego Ciao build still has PersianMeow's mascot or cast (${errs.length}):\n  ${errs.slice(0, 40).join('\n  ')}`)

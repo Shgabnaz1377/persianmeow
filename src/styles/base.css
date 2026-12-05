@@ -69,6 +69,8 @@ html.app-begociao body, html.app-begociao h1, html.app-begociao h2, html.app-beg
 html.app-begociao .fa { font-family: var(--f-body); direction: ltr; font-weight: 500 }
 html.app-begociao .tr { font-family: var(--f-fa) }
 html.app-begociao .eyebrow, html.app-begociao .chip { letter-spacing: 0 }
+/* Bego Ciao: a cast avatar is a soft cream circle (Pizzi's cream) until its picture arrives, never an empty card. */
+html.app-begociao .cast-avatar, html.app-begociao .cast .who img { background: #FFF4E0 }
 .fa-brand { font-family: var(--f-fa) }
 [dir='rtl'] .back .ico { transform: scaleX(-1) }
 [dir='rtl'] .flip { transform: none }

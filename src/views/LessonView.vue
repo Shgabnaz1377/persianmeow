@@ -55,6 +55,8 @@ const unit = typeof q.u === 'string' ? unitById.get(q.u) : undefined
 // Website: save the unit's recordings for offline use (also when the lesson is opened straight from the path).
 if (unit) void saveUnitAudio(unit)
 const kind = (typeof q.k === 'string' ? q.k : '') as LessonKind
+/** A dialogue or role-play opened for a unit that has no conversation (an old link): say so, and lead back to the unit. */
+const noDialogue = !!unit && (kind === 'dialogue' || kind === 'roleplay') && !unit.dialogue?.length
 const alpha = typeof q.alpha === 'string' ? Number(q.alpha) : NaN
 const testLevel = (typeof q.test === 'string' ? q.test : '') as Level
 const vowels = q.vowels === '1'
@@ -579,7 +581,14 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       </div>
     </main>
 
-    <main v-if="phase === 'empty'" class="wrap end">
+    <main v-if="phase === 'empty' && noDialogue && unit" class="wrap end">
+      <AppMascot mood="think" :size="130" />
+      <h1>{{ t('No conversation in this unit yet') }}</h1>
+      <p class="muted msg">{{ t('Its other lessons are ready: words, grammar and sentences.') }}</p>
+      <RouterLink class="btn primary" :to="{ name: 'unit', params: { id: unit.id } }" replace>{{ t('Back to the unit') }}</RouterLink>
+    </main>
+
+    <main v-else-if="phase === 'empty'" class="wrap end">
       <AppMascot mood="think" :size="130" />
       <h1>{{ t('Nothing to practise yet') }}</h1>
       <p class="muted msg">{{ t('Finish a lesson first. Words you learn come back here for review.') }}</p>

@@ -743,6 +743,8 @@ function sentencesLesson(u: Unit, o: LessonOptions): Ex[] {
 
 function dialogueLesson(u: Unit, o: LessonOptions): Ex[] {
   const d = u.dialogue ?? []
+  // No conversation, no lesson (never a "Read the conversation" card with nothing in it): the lesson screen says so.
+  if (!d.length) return []
   const voices = dialogueVoices(u)
   const voiceOf = (line: DialogueLine) => voices.get(line.who)
   const faceOf = (line: DialogueLine) => (castMember(line.who) ? line.who : undefined)

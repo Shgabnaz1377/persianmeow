@@ -70,6 +70,16 @@ export const A1: Unit[] = [
         { q: 'کدام فعل با Lei می‌آید؟ «Lei come …?»', options: ['stai', 'sta', 'sto'], optionsTr: ['ستای', 'ستا', 'ستو'], answer: 1, why: 'Lei مثل «او» صرف می‌شود: sta.' },
       ],
     },
+    // The first conversation of the course: Yasi (an Iranian student in Italy) and her friend Luca say hello and goodbye.
+    dialogue: [
+      { who: 'Luca', fa: 'Ciao, Yasi!', tr: 'چائو، یاسی!', en: 'سلام یاسی!' },
+      { who: 'Yasi', fa: 'Ciao, Luca! Buongiorno!', tr: 'چائو، لوکا! بوُنجُرنو!', en: 'سلام لوکا! صبح بخیر!' },
+      { who: 'Luca', fa: 'Come stai?', tr: 'کُمه ستای؟', en: 'حالت چطور است؟' },
+      { who: 'Yasi', fa: 'Bene, grazie. E tu?', tr: 'بِنه، گراتسیه. اِ تو؟', en: 'خوبم، ممنون. تو چطور؟' },
+      { who: 'Luca', fa: 'Molto bene, grazie!', tr: 'مُلتو بِنه، گراتسیه!', en: 'خیلی خوبم، ممنون!' },
+      { who: 'Yasi', fa: 'Arrivederci, Luca!', tr: 'آریوِدِرچی، لوکا!', en: 'خداحافظ لوکا!' },
+      { who: 'Luca', fa: 'Ciao, Yasi! A presto!', tr: 'چائو، یاسی! آ پرِستو!', en: 'خداحافظ یاسی! به امید دیدار!' },
+    ],
   },
 
   // ───────────────────────────── 2. Io e te ─────────────────────────────

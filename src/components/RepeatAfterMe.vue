@@ -122,7 +122,7 @@ onBeforeUnmount(stop)
 <template>
   <div class="ram">
     <div class="who">
-      <CastFace v-if="name" :name="name" :talking="running && step !== 'turn' && step !== 'meaning'" :reacts="false" class="bust" />
+      <CastFace v-if="name" :name="name" :voice="voice" :talking="running && step !== 'turn' && step !== 'meaning'" :reacts="false" class="bust" />
       <div class="bubble">
         <p class="step-name">{{ step ? label(step) : t('Repeat after me') }}</p>
         <p class="muted small">{{ step ? hint(step) : t('Seven short steps, like in our videos. Press play and say it with me.') }}</p>

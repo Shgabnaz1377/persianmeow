@@ -5,7 +5,9 @@
  */
 import type { Artist, Song } from './music.ts'
 
+/* @__NO_SIDE_EFFECTS__ */
 const w = (fa: string, tr: string, en: string, it: string) => ({ fa, tr, en, it })
+/* @__NO_SIDE_EFFECTS__ */
 const x = (en: string, it: string) => ({ en, it })
 
 export const MORE_ARTISTS: Artist[] = [

@@ -4,7 +4,9 @@
 import { chromium } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
+// Bego Ciao's icons come from the owner's art (scripts/make-bego-art.mjs), not from these SVGs.
 const bego = process.env.APP === 'begociao'
+if (bego) throw new Error('Bego Ciao has its own art: node scripts/make-bego-art.mjs <BegoCiao_assets folder>')
 const A = bego ? 'assets-begociao' : 'assets'
 const P = bego ? 'public-begociao' : 'public'
 const fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Vazirmatn:wght@700&display=block">'

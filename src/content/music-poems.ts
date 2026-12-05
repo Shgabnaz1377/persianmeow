@@ -6,6 +6,7 @@
 import type { Poem } from './music.ts'
 
 type L4 = [string, string, string, string]
+/* @__NO_SIDE_EFFECTS__ */
 const x = (en: string, it: string) => ({ en, it })
 const POETS = {
   hafez: { poet: { fa: 'حافظ', name: 'Hafez' }, when: x('14th century', 'XIV secolo') },
@@ -17,6 +18,7 @@ const POETS = {
   bahar: { poet: { fa: 'ملک‌الشعرا بهار', name: 'Malek-o-Sho’arâ Bahâr' }, when: x('1886–1951', '1886–1951') },
   parvin: { poet: { fa: 'پروین اعتصامی', name: 'Parvin E’tesâmi' }, when: x('1907–1941', '1907–1941') },
 }
+/* @__NO_SIDE_EFFECTS__ */
 const p = (id: string, who: keyof typeof POETS, title: { en: string; it: string }, lines: L4[], note: { en: string; it: string }): Poem =>
   ({ id, ...POETS[who], title, lines: lines.map(([fa, tr, en, it]) => ({ fa, tr, en, it })), note })
 

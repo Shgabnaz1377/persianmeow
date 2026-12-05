@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { APP } from '@/app.ts'
+import { APP, APP_ID } from '@/app.ts'
 
 /**
  * Visitors from PersianMeow's Instagram ("Comment MEOW for the free course link") land with
@@ -18,9 +18,12 @@ function detect(): boolean {
   }
 }
 
-export const fromInstagram = ref(APP.id === 'persianmeow' && typeof location !== 'undefined' && detect())
+export const fromInstagram = ref(APP_ID === 'persianmeow' && typeof location !== 'undefined' && detect())
 
 export function dismissInstagram() {
   fromInstagram.value = false
   try { localStorage.setItem(KEY, 'hidden') } catch { /* storage blocked */ }
 }
+
+/** The comment keyword of PersianMeow's Instagram posts (only PersianMeow shows the welcome, so Bego Ciao has none). */
+export const INSTAGRAM_WORD = APP_ID === 'persianmeow' ? 'MEOW' : ''

@@ -5,22 +5,16 @@ import { canRepair, type Reason } from '@/lib/motivation.ts'
 import { openShop } from '@/lib/shop.ts'
 import { t, tn } from '@/i18n/index.ts'
 import CastFace from './CastFace.vue'
-import MeowCat from './MeowCat.vue'
 import { APP } from '@/app.ts'
 
 /**
- * Khorshid, "your Persian coach": a daily check-in that reads the learner's progress and says the one thing
+ * The coach (APP.coach): Khorshid in PersianMeow, Prof. Marta in Bego Ciao. A daily check-in that reads the learner's progress and says the one thing
  * to do next (start, save the streak, review, finish the goal, or rest).
  * - Practice: a strip with her face, the message and a link to do it.
- * - Progress (`mini`): in place of Pishi beside the title, a short line in a bubble, so the page still fits a phone.
+ * - Progress (`mini`): in place of the mascot beside the title, a short line in a bubble, so the page still fits a phone.
  * She knows why the learner is learning (asked on the first visit) and mentions it on a fresh start.
- * Bego Ciao has no Persian cast: there Pishi, the app's cat, is the coach, with the same messages.
  */
 defineProps<{ mini?: boolean }>()
-
-/** Khorshid coaches in PersianMeow; Pishi in Bego Ciao. */
-const khorshid = APP.id === 'persianmeow'
-const coachName = () => (khorshid ? 'Khorshid' : t('Pishi'))
 
 /** One line about why the learner is learning, for a fresh start ('' when they did not say). */
 const why = (r: Reason) => ({
@@ -29,6 +23,7 @@ const why = (r: Reason) => ({
   travel: t('Every word makes your next trip easier.'),
   culture: t('Every word opens up more of the culture.'),
   heritage: t('Every word brings your roots closer.'),
+  study: t('Every word brings your studies in Italy closer.'),
   other: '',
   '': '',
 })[r]
@@ -57,13 +52,11 @@ const msg = computed((): { text: string; short: string; cta: Cta | null } => {
   <div v-if="mini" class="mini" :aria-label="t('Your coach')" role="note">
     <button v-if="msg.cta?.act" type="button" class="m-bubble small m-btn" @click="msg.cta.act">{{ msg.short }}</button>
     <span v-else class="m-bubble small">{{ msg.short }}</span>
-    <CastFace v-if="khorshid" name="Khorshid" kind="avatar" class="m-face" :reacts="false" />
-    <MeowCat v-else mood="happy" face :size="48" class="m-face" />
+    <CastFace :name="APP.coach.speaker" kind="avatar" class="m-face" :reacts="false" />
   </div>
   <section v-else class="coach card" :aria-label="t('Your coach')">
-    <CastFace v-if="khorshid" name="Khorshid" kind="avatar" class="c-face" :reacts="false" />
-    <MeowCat v-else mood="happy" face :size="40" class="c-face" />
-    <p class="c-text"><b>{{ coachName() }}:</b> {{ msg.text }}<RouterLink v-if="msg.cta?.to" :to="msg.cta.to" class="c-go">{{ msg.cta.label }} →</RouterLink><button v-else-if="msg.cta?.act" type="button" class="c-go c-btn" @click="msg.cta.act">{{ msg.cta.label }} →</button></p>
+    <CastFace :name="APP.coach.speaker" kind="avatar" class="c-face" :reacts="false" />
+    <p class="c-text"><b>{{ APP.coach.name }}:</b> {{ msg.text }}<RouterLink v-if="msg.cta?.to" :to="msg.cta.to" class="c-go">{{ msg.cta.label }} →</RouterLink><button v-else-if="msg.cta?.act" type="button" class="c-go c-btn" @click="msg.cta.act">{{ msg.cta.label }} →</button></p>
   </section>
 </template>
 

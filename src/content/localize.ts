@@ -1,4 +1,5 @@
 import type { Lang } from '@/i18n/index.ts'
+import { APP_ID } from '../app.ts'
 import { LESSON_NAMES, LEVELS } from './course.ts'
 import { LETTERS } from './alphabet.ts'
 import type { CourseTr, PhraseTr } from './i18n/types.ts'
@@ -18,7 +19,8 @@ import { VOWELS, VOWEL_PAIRS } from './vowels.ts'
  * swapped in place (so every module holding a unit, word or letter sees the change); Persian, Finglish
  * and audio are never touched. Switching back restores the original English.
  */
-const IT: CourseTr = { ...IT_A1, ...IT_A2, ...IT_B1, ...IT_B2, ...IT_CULTURE, ...IT_COUPLES }
+// PersianMeow's course in Italian; Bego Ciao teaches Italian in Persian, so its build leaves this out.
+const IT: CourseTr = APP_ID === 'begociao' ? {} : { ...IT_A1, ...IT_A2, ...IT_B1, ...IT_B2, ...IT_CULTURE, ...IT_COUPLES }
 
 const ORIGINAL = structuredClone({
   levels: LEVELS.map((l) => ({ name: l.name, blurb: l.blurb, units: l.units })),

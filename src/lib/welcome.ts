@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { APP } from '@/app.ts'
+import { APP, APP_ID } from '@/app.ts'
 import { P, type Reason } from './store.ts'
 import { t } from '@/i18n/index.ts'
 
@@ -40,8 +40,13 @@ export const reasonOptions = (): { id: Exclude<Reason, ''>; icon: string; label:
   { id: 'travel', icon: '✈️', label: t('Travel') },
   { id: 'culture', icon: '🎶', label: t('Culture') },
   { id: 'heritage', icon: '🌳', label: t('Heritage') },
+  // Bego Ciao has a track for studying in Italy (src/courses/begociao/study.ts); choosing this opens on it.
+  ...(APP_ID === 'begociao' ? [{ id: 'study' as const, icon: '🎓', label: t('Study') }] : []),
   { id: 'other', icon: '✨', label: t('Other') },
 ]
+
+/** The track the Learn page opens on after the welcome, for the chosen reason (Bego Ciao: study → Study and live in Italy). */
+export const trackForReason = (r: Reason): string | undefined => (APP_ID === 'begociao' && r === 'study' ? 'study' : undefined)
 
 /** Daily goals offered on the first visit (XP a day), with a word for how hard each is. */
 export const goalOptions = () => [

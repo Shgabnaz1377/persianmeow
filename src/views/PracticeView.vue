@@ -6,7 +6,7 @@ import { mistakeKeys } from '@/lib/mistakes.ts'
 import { mistakeItems } from '@/lib/exercises.ts'
 import { QUEST_XP, bonusTaken, claimQuest, questRows } from '@/lib/quests.ts'
 import { BOOST_MS, FISH, challengeFor, challengeProgress, monthKey, monthLabel } from '@/lib/motivation.ts'
-import { APP } from '@/app.ts'
+import { APP, APP_ID, NAMES } from '@/app.ts'
 import { APP_FACTS } from '@/content/facts.ts'
 import { APP_IDIOMS } from '@/content/idioms.ts'
 import { t, tn } from '@/i18n/index.ts'
@@ -55,7 +55,9 @@ const mistakeCount = computed(() => {
 const reviewOpen = ref(false)
 const wotd = wordOfTheDay()
 /** The cast (characters, songs, Aria and Venus) is PersianMeow's own. */
-const persian = APP.id === 'persianmeow'
+const persian = APP_ID === 'persianmeow'
+/** Who hosts the cast's corners (PersianMeow only). */
+const CORNER_HOSTS = APP_ID === 'persianmeow' ? { mistakes: 'Aria', diary: 'Venus' } : { mistakes: '', diary: '' }
 </script>
 
 <template>
@@ -109,15 +111,20 @@ const persian = APP.id === 'persianmeow'
         <span class="muted small">{{ t('Fun facts and words.') }}</span>
       </RouterLink>
       <RouterLink v-if="APP_IDIOMS.length" class="card tile act" :to="{ name: 'idioms' }">
-        <span class="a-ico saffron" aria-hidden="true">😼</span>
+        <span class="a-ico saffron" aria-hidden="true">{{ persian ? '😼' : '🍕' }}</span>
         <b>{{ t('Persian idioms') }}</b>
-        <span class="muted small">{{ t('Pishi acts them out.') }}</span>
+        <span class="muted small">{{ t('{mascot} acts them out.', NAMES) }}</span>
       </RouterLink>
       <button v-if="persian" type="button" class="card tile act" @click="castOpen = true">
         <span class="a-ico lapis-soft" aria-hidden="true">👥</span>
         <b>{{ t('The cast') }}</b>
         <span class="muted small">{{ t('Characters, diaries, songs.') }}</span>
       </button>
+      <RouterLink v-else class="card tile act" :to="{ name: 'cast' }">
+        <span class="a-ico lapis-soft" aria-hidden="true">👥</span>
+        <b>{{ t('Characters') }}</b>
+        <span class="muted small">{{ t('Meet everyone who speaks in the dialogues.') }}</span>
+      </RouterLink>
       <RouterLink v-if="APP.alphabet" class="card tile act" :to="{ name: 'alphabet' }">
         <span class="a-ico accent fa-brand" lang="fa" aria-hidden="true">ب</span>
         <b>{{ t('Alphabet') }}</b>
@@ -148,13 +155,13 @@ const persian = APP.id === 'persianmeow'
       </nav>
     </BottomSheet>
 
-    <BottomSheet :open="castOpen" labelledby="cast-title" @close="castOpen = false">
+    <BottomSheet v-if="persian" :open="castOpen" labelledby="cast-title" @close="castOpen = false">
       <h2 id="cast-title" class="q-title">{{ t('The cast') }}</h2>
       <nav class="cast-links" :aria-label="t('The cast')">
         <RouterLink class="card tile act" :to="{ name: 'music' }"><b>🎵 {{ t('Learn with music') }}</b><span class="muted small">{{ t('Song titles and sung poems.') }}</span></RouterLink>
         <RouterLink class="card tile act" :to="{ name: 'cast' }"><b>👥 {{ t('Characters') }}</b><span class="muted small">{{ t('Meet everyone who speaks in the dialogues.') }}</span></RouterLink>
-        <RouterLink class="card tile act" :to="{ name: 'mistakes' }"><b>🙈 {{ t('Aria’s mistakes') }}</b><span class="muted small">{{ t('Common mistakes, and how to fix them.') }}</span></RouterLink>
-        <RouterLink class="card tile act" :to="{ name: 'diary' }"><b>📔 {{ t('Venus’ diary') }}</b><span class="muted small">{{ t('A learner’s wins and funny moments.') }}</span></RouterLink>
+        <RouterLink class="card tile act" :to="{ name: 'mistakes' }"><b>🙈 {{ t('{name}’s mistakes', { name: CORNER_HOSTS.mistakes }) }}</b><span class="muted small">{{ t('Common mistakes, and how to fix them.') }}</span></RouterLink>
+        <RouterLink class="card tile act" :to="{ name: 'diary' }"><b>📔 {{ t('{name}’s diary', { name: CORNER_HOSTS.diary }) }}</b><span class="muted small">{{ t('A learner’s wins and funny moments.') }}</span></RouterLink>
       </nav>
     </BottomSheet>
 
@@ -176,7 +183,7 @@ const persian = APP.id === 'persianmeow'
         </li>
       </ul>
       <p v-if="allClaimed" class="q-party" role="status">
-        <template v-if="P.settings.motivation">🎉 {{ t('All three quests done. Pishi is proud of you!') }}</template>
+        <template v-if="P.settings.motivation">🎉 {{ t('All three quests done. {mascot} is proud of you!', NAMES) }}</template>
         <template v-if="bonusNow"> {{ t('+{n} fish and {min} minutes of double XP!', { n: FISH.allQuests, min: BOOST_MS / 60000 }) }}</template>
       </p>
       <section class="month" aria-labelledby="month-title">

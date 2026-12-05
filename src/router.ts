@@ -1,8 +1,26 @@
 import { watch } from 'vue'
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
 import HomeView from './views/HomeView.vue'
 import { account, accountReady, needsAccount } from './lib/account.ts'
 import { takeReturn } from './lib/returnTo.ts'
+import { APP_ID } from './app.ts'
+
+/**
+ * Pages only PersianMeow has (the Persian alphabet, its songs and its cast's corners). Bego Ciao's build leaves them
+ * out entirely: APP_ID is the build's app id written in (vite.config.ts `app-constant`), so the bundler drops the dead
+ * branch and never makes those pages' files (scripts/check-bego-brand.mjs).
+ */
+const PERSIAN_ONLY: RouteRecordRaw[] = APP_ID === 'persianmeow'
+  ? [
+      { path: '/alphabet', name: 'alphabet', component: () => import('./views/AlphabetView.vue') },
+      { path: '/persian-not-arabic', name: 'not-arabic', component: () => import('./views/NotArabicView.vue') },
+      { path: '/music', name: 'music', component: () => import('./views/MusicView.vue') },
+      { path: '/mistakes', name: 'mistakes', component: () => import('./views/CastCornerView.vue'), props: { which: 'mistakes' } },
+      { path: '/diary', name: 'diary', component: () => import('./views/CastCornerView.vue'), props: { which: 'diary' } },
+      // Aseman's songs moved into Learn with music, which she hosts.
+      { path: '/songs', redirect: '/music' },
+    ]
+  : []
 
 export const router = createRouter({
   // Hash history so deep links work on any static host without rewrites.
@@ -12,7 +30,6 @@ export const router = createRouter({
     { path: '/practice', name: 'practice', component: () => import('./views/PracticeView.vue') },
     { path: '/unit/:id', name: 'unit', component: () => import('./views/UnitView.vue'), props: true },
     { path: '/lesson', name: 'lesson', component: () => import('./views/LessonView.vue') },
-    { path: '/alphabet', name: 'alphabet', component: () => import('./views/AlphabetView.vue') },
     { path: '/words', name: 'words', component: () => import('./views/WordsView.vue') },
     { path: '/progress', name: 'progress', component: () => import('./views/ProgressView.vue') },
     { path: '/league', name: 'league', component: () => import('./views/LeagueView.vue') },
@@ -21,15 +38,10 @@ export const router = createRouter({
     { path: '/review', name: 'review', component: () => import('./views/ReviewView.vue') },
     { path: '/admin', name: 'admin', component: () => import('./views/AdminView.vue') },
     { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
-    { path: '/persian-not-arabic', name: 'not-arabic', component: () => import('./views/NotArabicView.vue') },
     { path: '/did-you-know', name: 'facts', component: () => import('./views/FactsView.vue') },
     { path: '/idioms', name: 'idioms', component: () => import('./views/IdiomsView.vue') },
-    { path: '/music', name: 'music', component: () => import('./views/MusicView.vue') },
     { path: '/characters', name: 'cast', component: () => import('./views/CastView.vue') },
-    { path: '/mistakes', name: 'mistakes', component: () => import('./views/CastCornerView.vue'), props: { which: 'mistakes' } },
-    { path: '/diary', name: 'diary', component: () => import('./views/CastCornerView.vue'), props: { which: 'diary' } },
-    // Aseman's songs moved into Learn with music, which she hosts.
-    { path: '/songs', redirect: '/music' },
+    ...PERSIAN_ONLY,
     { path: '/quick', name: 'quick', component: () => import('./views/QuickQuizView.vue') },
     { path: '/speak', name: 'speak', component: () => import('./views/SpeakView.vue') },
     { path: '/me-in-persian', name: 'me', component: () => import('./views/AboutMeView.vue') },

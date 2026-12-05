@@ -1,15 +1,16 @@
 <script setup lang="ts">
+import { NAMES } from '@/app.ts'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ALL_WORDS, LEVELS, type WordRef } from '@/content/course.ts'
 import { P, addXp } from '@/lib/store.ts'
 import { pick, shuffle } from '@/lib/random.ts'
 import { speak, stopSpeech } from '@/lib/speech.ts'
-import { meow } from '@/lib/sfx.ts'
+import { mascotSound } from '@/lib/sfx.ts'
 import { t } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 
 /**
  * Quick formats from PersianMeow's Reels:
@@ -82,13 +83,13 @@ function reveal(i: number | null) {
   picked.value = i
   const ok = i !== null && options.value[i] === answer.value
   if (ok) score.value++
-  meow(ok ? 'happy' : 'sad')
+  mascotSound(ok ? 'happy' : 'sad')
   phase.value = 'reveal'
 }
 
 function rate(ok: boolean) {
   if (ok) score.value++
-  meow(ok ? 'happy' : 'mew')
+  mascotSound(ok ? 'happy' : 'mew')
   next()
 }
 
@@ -131,7 +132,7 @@ const ring = computed(() => `${(left.value / SECONDS) * 100}`)
     </header>
 
     <section v-if="phase === 'ready'" class="card intro">
-      <MeowCat mood="wave" :size="130" />
+      <AppMascot mood="wave" :size="130" />
       <h1>{{ mode === 'guess' ? t('3-second challenge') : t('Listen & repeat') }}</h1>
       <p class="muted">
         {{ mode === 'guess'
@@ -165,7 +166,7 @@ const ring = computed(() => `${(left.value / SECONDS) * 100}`)
           </button>
         </div>
         <div v-if="phase === 'reveal'" class="after">
-          <MeowCat :mood="picked !== null && options[picked] === answer ? 'cheer' : 'sad'" :size="64" />
+          <AppMascot :mood="picked !== null && options[picked] === answer ? 'cheer' : 'sad'" :size="64" />
           <p><b>{{ picked === null ? t('Time is up!') : options[picked] === answer ? t('Correct.') : t('Not quite. The answer is:') }}</b> {{ answer }}</p>
           <button type="button" class="btn primary" @click="next">{{ t('Continue') }}</button>
         </div>
@@ -187,9 +188,9 @@ const ring = computed(() => `${(left.value / SECONDS) * 100}`)
     </section>
 
     <section v-else class="card intro">
-      <MeowCat :mood="score >= words.length * 0.7 ? 'cheer' : 'happy'" :size="140" />
+      <AppMascot :mood="score >= words.length * 0.7 ? 'cheer' : 'happy'" :size="140" />
       <h1>{{ t('{score} of {total}!', { score, total: words.length }) }}</h1>
-      <p class="muted">{{ score >= words.length * 0.7 ? t('Pishi is impressed.') : t('Every round makes the next one easier.') }}</p>
+      <p class="muted">{{ score >= words.length * 0.7 ? t('{mascot} is impressed.', NAMES) : t('Every round makes the next one easier.') }}</p>
       <div class="row">
         <button type="button" class="btn primary" @click="router.go(0)">{{ t('Play again') }}</button>
         <RouterLink class="btn ghost" to="/">{{ t('Back to the course') }}</RouterLink>

@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import { NAMES } from '@/app.ts'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { APP_IDIOMS as IDIOMS } from '@/content/idioms.ts'
 import { P, MAX_HEARTS, learnIdiom } from '@/lib/store.ts'
 import { lang, t } from '@/i18n/index.ts'
-import { meow } from '@/lib/sfx.ts'
+import { mascotSound } from '@/lib/sfx.ts'
 import { speak, stopSpeech } from '@/lib/speech.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 /**
@@ -45,7 +46,7 @@ function pause(ms: number, id: number): Promise<boolean> {
 function reward() {
   if (earned.value !== null || P.idioms[idiom.value.id]) return
   earned.value = learnIdiom(idiom.value.id)
-  if (earned.value) meow('happy')
+  if (earned.value) mascotSound('happy')
 }
 
 async function play() {
@@ -92,7 +93,7 @@ function prev() { i.value = (i.value - 1 + list.value.length) % list.value.lengt
 
     <header>
       <h1>{{ t('Persian idioms') }}</h1>
-      <p class="muted">{{ t('Pishi acts out Persian sayings: hear one, see what it says word for word, then what it really means. Each new one wins a heart.') }}</p>
+      <p class="muted">{{ t('{mascot} acts out Persian sayings: hear one, see what it says word for word, then what it really means. Each new one wins a heart.', NAMES) }}</p>
       <p class="small muted">
         {{ t('{n} of {total} learned', { n: learned, total: IDIOMS.length }) }} ·
         <AppIcon name="heart" class="h" /> {{ P.settings.relaxed ? '∞' : `${P.hearts}/${MAX_HEARTS}` }}
@@ -102,7 +103,7 @@ function prev() { i.value = (i.value - 1 + list.value.length) % list.value.lengt
 
     <article :key="idiom.id" class="card idiom">
       <div class="scene" :class="act ? 'act-' + act : ''">
-        <MeowCat :mood="mood" :size="120" />
+        <AppMascot :mood="mood" :size="120" />
         <div class="say">
           <span class="emoji" aria-hidden="true">{{ idiom.emoji }}</span>
           <FaText :fa="idiom.fa" :tr="idiom.tr" size="lg" keep-tr />

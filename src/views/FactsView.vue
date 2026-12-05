@@ -3,11 +3,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { APP_FACTS as FACTS } from '@/content/facts.ts'
 import { P, MAX_HEARTS, readFact } from '@/lib/store.ts'
 import { lang, t } from '@/i18n/index.ts'
-import { meow } from '@/lib/sfx.ts'
+import { mascotSound } from '@/lib/sfx.ts'
 import { speak } from '@/lib/speech.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 /**
@@ -37,7 +37,7 @@ function startTimer() {
     if (progress.value < 1) { raf = requestAnimationFrame(tick); return }
     earned.value = readFact(fact.value.id)
     // Browsers block sound before the first tap; opened straight from a link, the reward stays silent.
-    if (earned.value && navigator.userActivation?.hasBeenActive !== false) meow('happy')
+    if (earned.value && navigator.userActivation?.hasBeenActive !== false) mascotSound('happy')
   }
   raf = requestAnimationFrame(tick)
 }
@@ -58,7 +58,7 @@ function prev() { i.value = (i.value - 1 + order.length) % order.length }
     <RouterLink to="/" class="back"><AppIcon name="arrow" /> {{ t('Learn') }}</RouterLink>
 
     <header class="f-head">
-      <MeowCat mood="think" :size="84" />
+      <AppMascot mood="think" :size="84" />
       <div>
         <h1>{{ t('Did you know?') }}</h1>
         <p class="muted">{{ t('Fun facts about Persian and Iran, each with a word. Read a new one to earn a heart.') }}</p>

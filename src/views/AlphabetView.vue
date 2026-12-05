@@ -7,7 +7,7 @@ import { P, alphabetUnlocked } from '@/lib/store.ts'
 import { speak } from '@/lib/speech.ts'
 import StarNode from '@/components/StarNode.vue'
 import AppIcon from '@/components/AppIcon.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
 import TraceLetter from '@/components/TraceLetter.vue'
 import { t } from '@/i18n/index.ts'
@@ -62,7 +62,7 @@ const near = (d: number) => (selIdx.value + d + LETTERS.length) % LETTERS.length
           <p class="eyebrow">{{ t('The Persian alphabet') }} · <span class="fa keep" lang="fa">الفبای فارسی</span></p>
           <h1>{{ t('32 letters, right to left') }}</h1>
         </div>
-        <MeowCat mood="think" :size="56" />
+        <AppMascot mood="think" :size="56" />
       </div>
       <ol class="nodes">
         <StarNode v-for="(g, i) in LETTER_GROUPS" :key="i" :state="state(i)" :number="faNum(i + 1)" :label="t('Letters {letters}', { letters: g.title })" @go="router.push({ name: 'lesson', query: { alpha: String(i) } })">

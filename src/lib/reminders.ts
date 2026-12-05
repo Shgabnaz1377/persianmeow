@@ -5,7 +5,7 @@ import { P, streakActiveToday } from './store.ts'
 import { dayNumber } from './srs.ts'
 import { parseReminderPrefs, reminderDates } from './reminderTime.ts'
 import { t } from '@/i18n/index.ts'
-import { APP } from '@/app.ts'
+import { APP, APP_ID, NAMES } from '@/app.ts'
 
 /**
  * Daily reminder, scheduled on the device only (local notifications: no server, no push, nothing leaves the phone).
@@ -42,20 +42,20 @@ watch(reminder, () => {
 
 /**
  * The rotating lines: [title, body]. The day number picks one, so a reschedule keeps the same line for a day.
- * In PersianMeow the reminder comes from Khorshid, the cast's coach; Bego Ciao keeps Pishi.
+ * In PersianMeow the reminder comes from the coach (Khorshid); in Bego Ciao from the mascot (Pizzi).
  */
-const lines = (): [string, string][] => APP.id === 'persianmeow' ? [
-  [t('Khorshid: time for Persian'), t('I watch your progress every single day. Five minutes today?')],
-  [t('Khorshid: your daily check-in'), t('A few words today, and they stay with you tomorrow.')],
-  [t('Khorshid: ready?'), t('Your review words are waiting. One short lesson, and you are done.')],
-  [t('Khorshid misses you'), t('Come back for a quick lesson. Pishi says hi too.')],
-  [t('Khorshid: âfarin so far!'), t('Keep going: a small lesson every day beats a long one once a week.')],
+const lines = (): [string, string][] => APP_ID === 'persianmeow' ? [
+  [t('{coach}: time for Persian', NAMES), t('I watch your progress every single day. Five minutes today?')],
+  [t('{coach}: your daily check-in', NAMES), t('A few words today, and they stay with you tomorrow.')],
+  [t('{coach}: ready?', NAMES), t('Your review words are waiting. One short lesson, and you are done.')],
+  [t('{coach} misses you', NAMES), t('Come back for a quick lesson. {mascot} says hi too.', NAMES)],
+  [t('{coach}: âfarin so far!', NAMES), t('Keep going: a small lesson every day beats a long one once a week.')],
 ] : [
-  [t('Time for a lesson'), t('Pishi is waiting with a short lesson. Five minutes is enough.')],
-  [t('Meow?'), t('Pishi has sat by your phone all day. One lesson, then a nap.')],
+  [t('Time for a lesson'), t('{mascot} is waiting with a short lesson. Five minutes is enough.', NAMES)],
+  [t('Ciao, ciao?'), t('{mascot} has flown around your phone all day. One lesson, then a slice of pizza.', NAMES)],
   [t('Your daily practice'), t('A few words today, and they stay with you tomorrow.')],
-  [t('Pishi misses you'), t('Come back for a quick lesson. Pishi promises not to sit on the keyboard.')],
-  [t('Ready for some words?'), t('Your review words are waiting. Pishi already warmed them up.')],
+  [t('{mascot} misses you', NAMES), t('Come back for a quick lesson. {mascot} promises not to drop crumbs on the keyboard.', NAMES)],
+  [t('Ready for some words?'), t('Your review words are waiting. {mascot} already warmed them up in the oven.', NAMES)],
 ]
 
 /** The notifications to schedule from now on. Only the first mentions the streak: it is the one that can still save it. */
@@ -63,7 +63,7 @@ export function reminderNotifications(now = new Date()) {
   const all = lines()
   return reminderDates(now, reminder.time, streakActiveToday(), DAYS).map((at, i) => {
     const [title, body] = i === 0 && P.streak > 0
-      ? [t('Keep your {n}-day streak', { n: P.streak }), APP.id === 'persianmeow' ? t('Khorshid is watching: one short lesson keeps it going.') : t('Pishi is waiting: one short lesson keeps it going.')]
+      ? [t('Keep your {n}-day streak', { n: P.streak }), APP_ID === 'persianmeow' ? t('{coach} is watching: one short lesson keeps it going.', NAMES) : t('{mascot} is waiting: one short lesson keeps it going.', NAMES)]
       : all[dayNumber(at) % all.length]
     return { id: IDS[i], title, body, schedule: { at, allowWhileIdle: true }, isExactNotification: false }
   })

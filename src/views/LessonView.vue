@@ -24,7 +24,7 @@ import { FISH, PRICES, challengeFor, challengeProgress, fishOf, monthKey } from 
 import { blocked, boostMs, buy } from '@/lib/shop.ts'
 import ShareButton from '@/components/ShareButton.vue'
 import { earnedBadges, newBadges } from '@/lib/badges.ts'
-import { hasClip, hasVoice, speak, stopSpeech } from '@/lib/speech.ts'
+import { hasClip, hasVoice, nowSpeaking, speak, stopSpeech } from '@/lib/speech.ts'
 import { chime } from '@/lib/sfx.ts'
 import { syncReminder } from '@/lib/reminders.ts'
 import { react } from '@/lib/castMood.ts'
@@ -38,9 +38,9 @@ import TypeEx from '@/components/ex/TypeEx.vue'
 import CardEx from '@/components/ex/CardEx.vue'
 import SpeakEx from '@/components/ex/SpeakEx.vue'
 import ProduceEx from '@/components/ex/ProduceEx.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import { t, tn } from '@/i18n/index.ts'
-import { APP } from '@/app.ts'
+import { APP, NAMES } from '@/app.ts'
 import { APP_FACTS } from '@/content/facts.ts'
 
 type Mode = 'lesson' | 'review' | 'test'
@@ -347,7 +347,7 @@ function leave() {
   quitOpen.value = false
   if (unit) router.replace({ name: 'unit', params: { id: unit.id } })
   else if (mistakesRound) router.replace({ name: 'practice' })
-  else if (!Number.isNaN(alpha) || vowels) router.replace({ name: 'alphabet' })
+  else if ((!Number.isNaN(alpha) || vowels) && router.hasRoute('alphabet')) router.replace({ name: 'alphabet' })
   else router.replace({ name: 'home' })
 }
 function askQuit() {
@@ -437,7 +437,7 @@ const notes = computed(() => {
   if (ex && 'note' in ex && ex.note) out.push(ex.note)
   return out
 })
-const endLine = computed(() => (mode === 'test' && !summary.value.passed ? APP.pishi.noProblem : APP.pishi.cheer))
+const endLine = computed(() => (mode === 'test' && !summary.value.passed ? APP.mascot.lines.noProblem : APP.mascot.lines.cheer))
 const endFa = computed(() => endLine.value.fa)
 const endTr = computed(() => `${endLine.value.tr} ${mode === 'test' && !summary.value.passed ? t('(no problem)') : t('(well done)')}`)
 const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
@@ -459,7 +459,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       <p class="crumb">{{ title }}</p>
       <div class="ex" :class="{ locked: !!result }">
         <div class="ask">
-          <MeowCat :mood="result ? (result.ok ? 'happy' : 'sad') : 'think'" :size="58" class="ask-cat" />
+          <AppMascot :mood="result ? (result.ok ? 'happy' : 'sad') : 'think'" :size="58" class="ask-cat" />
           <h1 class="kicker">
             {{ current.title }}
           </h1>
@@ -480,7 +480,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
 
     <footer v-if="phase === 'run' && current" class="foot" :class="result ? (result.ok ? 'good' : 'bad') : ''">
       <div class="wrap foot-in">
-        <MeowCat v-if="result" :key="'fb' + renderKey" :mood="result.ok ? 'cheer' : 'sad'" :size="64" class="fb-cat" />
+        <AppMascot v-if="result" :key="'fb' + renderKey" :mood="result.ok ? 'cheer' : 'sad'" :size="64" class="fb-cat" :talking="!!nowSpeaking" />
         <div v-if="result" class="fb" aria-live="polite">
           <h2>
             <AppIcon :name="result.ok ? 'check' : 'x'" />
@@ -523,7 +523,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
     </footer>
 
     <main v-if="phase === 'done'" class="wrap end">
-      <MeowCat :mood="mode === 'test' && !summary.passed ? 'sad' : 'cheer'" :size="150" />
+      <AppMascot :mood="mode === 'test' && !summary.passed ? 'sad' : 'cheer'" :size="150" />
       <template v-if="pep">
         <div class="big-fa fa keep" :lang="APP.target" :dir="APP.targetDir" :class="{ bad: mode === 'test' && !summary.passed }">{{ endFa }}</div>
         <p class="muted">{{ endTr }}</p>
@@ -549,7 +549,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <span v-if="hard">{{ summary.gold ? t('{unit} is gold now.', { unit: unit?.title ?? '' }) : t('Finish with {n} mistakes or fewer to turn this unit gold.', { n: GOLD_MAX_MISTAKES }) }}</span>
         </template>
       </p>
-      <p v-if="summary.fish" class="new-badge fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for Pishi', { n: summary.fish }) }}</p>
+      <p v-if="summary.fish" class="new-badge fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for {mascot}', { ...NAMES, n: summary.fish }) }}</p>
       <p v-if="summary.challenge" class="new-badge" role="status"><AppIcon name="trophy" /> {{ t('Monthly challenge complete!') }}</p>
       <p v-if="pep && summary.perfect" class="new-badge" role="status">✨ {{ t('Perfect lesson: no mistakes! +5 XP') }}</p>
       <p v-if="summary.comboXp" class="new-badge" role="status">🔥 {{ t('Best run: {n} in a row (+{xp} XP)', { n: summary.combo, xp: summary.comboXp }) }}</p>
@@ -565,9 +565,9 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
     </main>
 
     <main v-if="phase === 'hearts'" class="wrap end">
-      <MeowCat mood="sleep" :size="150" />
-      <div class="big-fa bad fa keep" :lang="APP.target" :dir="APP.targetDir">{{ APP.pishi.oops.fa }}</div>
-      <p class="muted">{{ APP.pishi.oops.tr }} {{ t('(oh no)') }}</p>
+      <AppMascot mood="sleep" :size="150" />
+      <div class="big-fa bad fa keep" :lang="APP.target" :dir="APP.targetDir">{{ APP.mascot.lines.oops.fa }}</div>
+      <p class="muted">{{ APP.mascot.lines.oops.tr }} {{ t('(oh no)') }}</p>
       <h1>{{ t('You are out of hearts') }}</h1>
       <p class="muted msg">{{ t('Hearts refill tomorrow. A review round uses no hearts and wins one back. You can also switch on relaxed mode in Settings.') }}</p>
       <p v-if="!canRefill" class="muted small">{{ t('You have {n} fish; a refill costs {price}.', { n: fishOf(P), price: PRICES.hearts }) }}</p>
@@ -580,7 +580,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
     </main>
 
     <main v-if="phase === 'empty'" class="wrap end">
-      <MeowCat mood="think" :size="130" />
+      <AppMascot mood="think" :size="130" />
       <h1>{{ t('Nothing to practise yet') }}</h1>
       <p class="muted msg">{{ t('Finish a lesson first. Words you learn come back here for review.') }}</p>
       <RouterLink class="btn primary" to="/">{{ t('Go to the course') }}</RouterLink>

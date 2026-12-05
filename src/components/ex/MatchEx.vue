@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import type { MatchEx } from '@/lib/exercises.ts'
 import { shuffle } from '@/lib/random.ts'
 import { speak } from '@/lib/speech.ts'
-import { meow } from '@/lib/sfx.ts'
+import { mascotSound } from '@/lib/sfx.ts'
 import FaText from '../FaText.vue'
 import { t } from '@/i18n/index.ts'
 
@@ -35,11 +35,11 @@ function tap(side: 'L' | 'R', i: number) {
     matched.value = new Set([...matched.value, i])
     said.value = t('Match: {a} = {b}', { a: label(i), b: props.ex.pairs[i].en })
     if (matched.value.size === props.ex.pairs.length) emit('complete', misses)
-    else meow('mew')
+    else mascotSound('mew')
   } else {
     misses++
     said.value = t('Not a pair. Try again.')
-    meow('sad')
+    mascotSound('sad')
     wrong.value = side === 'L' ? { L: i, R: other.i } : { L: other.i, R: i }
     setTimeout(() => (wrong.value = null), 450)
   }

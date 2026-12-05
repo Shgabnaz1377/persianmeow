@@ -15,8 +15,8 @@ const props = defineProps<{ which: 'mistakes' | 'diary' }>()
 const loc = (l: Local) => (lang() === 'it' ? l.it : l.en)
 
 const host = computed(() => ({
-  mistakes: { name: 'Aria', voice: 'm' as const, title: t('Aria’s mistakes'), intro: t('I make all the mistakes first, so you don’t have to. Here is what I said, and what I should have said.') },
-  diary: { name: 'Venus', voice: 'f' as const, title: t('Venus’ diary'), intro: t('I’m learning Persian just like you. My mistakes, my wins, and all the funny moments. If I can do it, you can too!') },
+  mistakes: { name: 'Aria', voice: 'm' as const, title: t('{name}’s mistakes', { name: 'Aria' }), intro: t('I make all the mistakes first, so you don’t have to. Here is what I said, and what I should have said.') },
+  diary: { name: 'Venus', voice: 'f' as const, title: t('{name}’s diary', { name: 'Venus' }), intro: t('I’m learning Persian just like you. My mistakes, my wins, and all the funny moments. If I can do it, you can too!') },
 })[props.which])
 </script>
 

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { NAMES } from '@/app.ts'
 import { computed, ref } from 'vue'
 import { MAX_FREEZES, MAX_HEARTS, P, today } from '@/lib/store.ts'
 import { BOOST_MS, FISH, PRICES, canRepair, clock, fishOf, type ShopItem } from '@/lib/motivation.ts'
 import { blocked, boostMs, buy, shopOpen } from '@/lib/shop.ts'
 import { t } from '@/i18n/index.ts'
 import BottomSheet from './BottomSheet.vue'
-import MeowCat from './MeowCat.vue'
+import AppMascot from './AppMascot.vue'
 
 /** Pishi's fish shop: spend fish earned by learning (never money) on a freeze, hearts, a streak repair or a boost. */
 const done = ref<ShopItem | null>(null)
@@ -37,13 +38,13 @@ function close() {
   <BottomSheet :open="shopOpen" labelledby="shop-title" @close="close">
     <template v-if="shopOpen">
       <div class="shop-head">
-        <MeowCat mood="happy" :size="56" />
+        <AppMascot mood="happy" :size="56" />
         <div>
           <h2 id="shop-title" class="s-title">{{ t('Fish shop') }}</h2>
           <p class="balance"><span aria-hidden="true">🐟</span> {{ t('You have {n} fish', { n: fish }) }}</p>
         </div>
       </div>
-      <p class="muted small">{{ t('Pishi loves fish. Catch them by learning: {lesson} a lesson, {perfect} more with no mistakes, {quest} a daily quest, and more for streak milestones.', { lesson: FISH.lesson, perfect: FISH.perfect, quest: FISH.quest }) }}</p>
+      <p class="muted small">{{ t('{mascot} loves fish. Catch them by learning: {lesson} a lesson, {perfect} more with no mistakes, {quest} a daily quest, and more for streak milestones.', { ...NAMES, lesson: FISH.lesson, perfect: FISH.perfect, quest: FISH.quest }) }}</p>
       <p v-if="boostMs() > 0" class="boost small" role="status"><span aria-hidden="true">⚡</span> {{ t('Double XP is on: {time} left.', { time: clock(boostMs()) }) }}</p>
       <ul class="items">
         <li v-for="i in items" :key="i.id" class="item">

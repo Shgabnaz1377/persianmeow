@@ -1,11 +1,12 @@
-// Draws the app icon, splash screens and favicon from Pishi (src/lib/cat.ts).
-// PersianMeow → assets/ and public/; with APP=begociao → assets-begociao/ and public-begociao/.
-// Then `node scripts/render-icons.mjs` (same APP) turns them into PNGs.
+// Draws PersianMeow's app icon, splash screens and favicon from Pishi (src/lib/cat.ts) into assets/ and public/.
+// Then `node scripts/render-icons.mjs` turns them into PNGs.
+// Bego Ciao's come from the owner's art instead (Pizzi): node scripts/make-bego-art.mjs <BegoCiao_assets>, then npm run icons:bego.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { catSvg } from '../src/lib/cat.ts'
 import { APP } from '../src/app.ts'
 
 const bego = APP.id === 'begociao'
+if (bego) throw new Error('Bego Ciao has its own art: node scripts/make-bego-art.mjs <BegoCiao_assets folder>')
 const ASSETS = bego ? 'assets-begociao' : 'assets'
 const PUBLIC = bego ? 'public-begociao' : 'public'
 const BG = bego ? '#1e7a4b' : '#0a7b7a' // Italian green for Bego Ciao, turquoise tile for PersianMeow

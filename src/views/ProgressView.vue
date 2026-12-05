@@ -5,7 +5,7 @@ import { ALL_WORDS, LEVELS } from '@/content/course.ts'
 import { P, MAX_FREEZES, freezeSavedToday, learnedCount, seenCount, today, unitDone, streakActiveToday } from '@/lib/store.ts'
 import { BADGES, badgeStats } from '@/lib/badges.ts'
 import AppIcon from '@/components/AppIcon.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import FoldSection from '@/components/FoldSection.vue'
 import CanDoSheet from '@/components/CanDoSheet.vue'
 import CoachCard from '@/components/CoachCard.vue'
@@ -61,7 +61,7 @@ const dateOf = (d: number) => new Date(d * 86400000).toLocaleDateString(undefine
         </span>
       </div>
       <CoachCard v-if="pep" mini />
-      <MeowCat v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="pep && streakActiveToday() ? APP.pishi.cheer.tr : ''" :bubble-fa="APP.pishi.cheer.fa" />
+      <AppMascot v-else :mood="streakActiveToday() ? 'cheer' : P.streak ? 'sad' : 'sleep'" :size="56" :bubble="pep && streakActiveToday() ? APP.mascot.lines.cheer.tr : ''" :bubble-fa="APP.mascot.lines.cheer.fa" />
     </div>
     <div class="tiles">
       <div class="card tile"><span class="eyebrow">{{ t('Streak') }}</span><b>{{ P.streak }}</b><button v-if="repairable" type="button" class="repair small" @click="openShop">🩹 {{ t('Repair: {n} fish', { n: PRICES.repair }) }}</button><span v-else class="muted small">{{ t('best {n}', { n: P.bestStreak }) }}</span><span class="muted small freeze" :title="t('Streak freezes: one is earned every 7 streak days (up to {max}) and covers one missed day.', { max: MAX_FREEZES })"><AppIcon name="snow" />{{ tn(P.freezes, '{n} freeze', '{n} freezes') }}</span></div>

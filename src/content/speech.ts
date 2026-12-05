@@ -6,7 +6,7 @@ import { COGNATES, EXTRA_LETTERS, LOANWORDS, NO_GENDER } from './notArabic.ts'
 import { APP_FACTS } from './facts.ts'
 import { APP_IDIOMS } from './idioms.ts'
 import { POEMS, SONGS } from './music.ts'
-import { APP } from '../app.ts'
+import { APP, APP_ID } from '../app.ts'
 import { callVoices, dialogueVoices, type VoiceId } from './speakers.ts'
 import { NARRATOR, clipKey } from './voices.ts'
 import { TRACKS } from './tracks/index.ts'
@@ -25,7 +25,7 @@ export const INCLUDE_DICTIONARY_AUDIO = true
  * from the cast can teach a sentence word by word ("Repeat after me") and learners can choose the voice that
  * reads single words (Settings). Persian only.
  */
-export const INCLUDE_FEMALE_WORDS = APP.id === 'persianmeow'
+export const INCLUDE_FEMALE_WORDS = APP_ID === 'persianmeow'
 
 /** A voice id: the narrator, or a dialogue speaker's voice (see speakers.ts and voices.ts). */
 export type Voice = VoiceId
@@ -42,7 +42,7 @@ export interface SpeechItem {
 }
 
 /** Short lines Pishi says on screen, in the language being learned. */
-export const PISHI_LINES = Object.values(APP.pishi).map((l) => ({ text: l.fa, tr: l.tr, en: '' }))
+export const MASCOT_LINES = Object.values(APP.mascot.lines).map((l) => ({ text: l.fa, tr: l.tr, en: '' }))
 
 /**
  * Every text the app can read aloud, once per voice.
@@ -60,22 +60,22 @@ export function allSpeech(): SpeechItem[] {
     out.set(key, { text: t, where, ...extra, voice, key })
   }
 
-  if (APP.alphabet) for (const l of LETTERS) {
+  if (APP_ID === 'persianmeow') for (const l of LETTERS) {
     add(l.fa, 'Alphabet', { tr: l.name })
     add(l.example.fa, 'Alphabet', { tr: l.example.tr, en: l.example.en })
   }
-  if (APP.alphabet) for (const v of VOWELS) {
+  if (APP_ID === 'persianmeow') for (const v of VOWELS) {
     if (!v.long) add(v.fa, 'Vowels', { tr: `b${v.tr}` })
     for (const e of v.examples) add(e.fa, 'Vowels', { tr: e.tr, en: e.en })
   }
-  if (APP.alphabet) for (const pair of VOWEL_PAIRS) for (const e of pair) add(e.fa, 'Vowels', { tr: e.tr, en: e.en })
+  if (APP_ID === 'persianmeow') for (const pair of VOWEL_PAIRS) for (const e of pair) add(e.fa, 'Vowels', { tr: e.tr, en: e.en })
   // The homograph game: each vowelled reading and its context sentence.
-  if (APP.alphabet) for (const h of HOMOGRAPHS) for (const f of h.forms) {
+  if (APP_ID === 'persianmeow') for (const h of HOMOGRAPHS) for (const f of h.forms) {
     add(f.fa, 'Vowels · homographs', { tr: f.tr, en: f.en })
     add(f.context.fa, 'Vowels · homographs', { tr: f.context.tr, en: f.context.en })
   }
   // The "Persian is not Arabic" page.
-  if (APP.alphabet) for (const w of [...COGNATES, ...EXTRA_LETTERS.map((l) => l.word), ...NO_GENDER, ...LOANWORDS]) add(w.fa, 'Persian is not Arabic', { tr: w.tr, en: w.en })
+  if (APP_ID === 'persianmeow') for (const w of [...COGNATES, ...EXTRA_LETTERS.map((l) => l.word), ...NO_GENDER, ...LOANWORDS]) add(w.fa, 'Persian is not Arabic', { tr: w.tr, en: w.en })
   // "Did you know?" words and the idioms: each app's own (Bego Ciao's are Italian, src/courses/begociao/).
   for (const f of APP_FACTS) add(f.word.fa, 'Did you know?', { tr: f.word.tr, en: f.word.en })
   for (const i of APP_IDIOMS) {
@@ -83,14 +83,14 @@ export function allSpeech(): SpeechItem[] {
     add(i.example.fa, 'Idioms', { tr: i.example.tr, en: i.example.en })
   }
   // Learn with music: song titles (Aseman's picks in her voice) and their words, and every line of the sung poems.
-  if (APP.alphabet) for (const sg of SONGS) {
+  if (APP_ID === 'persianmeow') for (const sg of SONGS) {
     add(sg.fa, 'Music · songs', { tr: sg.tr, en: sg.meaning.en, voice: sg.voice })
     for (const w of sg.words ?? []) if (!w.fa.startsWith('-')) add(w.fa, 'Music · songs', { tr: w.tr, en: w.en })
   }
-  if (APP.alphabet) for (const pm of POEMS) for (const l of pm.lines) add(l.fa, `Music · ${pm.poet.name}`, { tr: l.tr, en: l.en })
-  for (const p of PISHI_LINES) add(p.text, 'Pishi', { tr: p.tr, en: p.en })
+  if (APP_ID === 'persianmeow') for (const pm of POEMS) for (const l of pm.lines) add(l.fa, `Music · ${pm.poet.name}`, { tr: l.tr, en: l.en })
+  for (const p of MASCOT_LINES) add(p.text, 'Mascot', { tr: p.tr, en: p.en })
   // The cast's corners: Aria's fixes (male voice) and Venus' diary words (female voice).
-  if (APP.id === 'persianmeow') {
+  if (APP_ID === 'persianmeow') {
     for (const m of ARIA_MISTAKES) add(m.right.fa, 'Aria’s mistakes', { tr: m.right.tr, en: m.right.meaning.en, voice: 'm' })
     for (const d of VENUS_DIARY) add(d.word.fa, 'Venus’ diary', { tr: d.word.tr, en: d.word.meaning.en, voice: 'f' })
   }
@@ -122,7 +122,7 @@ export function allSpeech(): SpeechItem[] {
       for (const p of u.reading?.paragraphs ?? []) add(p.fa, `${at} · reading`, { tr: p.tr, en: p.en })
     }
   }
-  if (INCLUDE_DICTIONARY_AUDIO && APP.id === 'persianmeow') {
+  if (INCLUDE_DICTIONARY_AUDIO && APP_ID === 'persianmeow') {
     for (const e of DICTIONARY) {
       add(e.fa, 'Dictionary', { tr: e.tr, en: e.en })
       if (e.ex) add(e.ex.fa, 'Dictionary · examples', { tr: e.ex.tr, en: e.ex.en })

@@ -10,6 +10,9 @@ export const LANGS: { code: Lang; name: string }[] = APP_ID === 'begociao'
   ? [{ code: 'fa', name: 'فارسی' }]
   : [{ code: 'en', name: 'English' }, { code: 'it', name: 'Italiano' }]
 
+/** PersianMeow's Italian interface (Bego Ciao is in Persian only, so its build leaves it out). */
+const IT_UI: Record<string, string> = APP_ID === 'begociao' ? {} : IT
+
 /** Reactive, so every template using t() re-renders when the learner switches language. */
 const current = ref<Lang>(APP_ID === 'begociao' ? 'fa' : 'en')
 export const setLang = (l: Lang) => { current.value = l }
@@ -21,7 +24,7 @@ export const lang = () => current.value
  * tests/i18n.test.ts fails if any t('…') in the code has no Italian entry.
  */
 export function t(en: string, params?: Record<string, string | number>): string {
-  const s = current.value === 'it' ? IT[en] ?? en : current.value === 'fa' ? FA_BEGO[en] ?? en : en
+  const s = current.value === 'it' ? IT_UI[en] ?? en : current.value === 'fa' ? FA_BEGO[en] ?? en : en
   return params ? s.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? `{${k}}`)) : s
 }
 

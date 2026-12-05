@@ -18,8 +18,11 @@
  * himself «پدر» or «آقا»), the speaker has that gender. Only Persian and Finglish are read, never the
  * English: the meaning is translated into Italian at run time, the Persian never changes.
  */
-import { APP } from '../app.ts'
-import { CAST, castMember, type CastMember } from './cast.ts'
+import { APP_ID } from '../app.ts'
+import type { CastMember } from './cast.ts'
+import { PERSIAN_CAST as CAST, PERSIAN_CAST_BY_NAME } from './castPersian.ts'
+
+const castMember = (name: string) => PERSIAN_CAST_BY_NAME.get(name)
 import type { Gender, VoiceId } from './speakers.ts'
 import { NARRATOR } from './voices.ts'
 
@@ -118,7 +121,7 @@ function hash(s: string): number {
  * (single words, and the Italian course Bego Ciao, which has no cast).
  */
 export function sentenceSpeaker(p: { fa: string; tr: string }, unitId: string): CastMember | undefined {
-  if (APP.id !== 'persianmeow') return undefined
+  if (APP_ID !== 'persianmeow') return undefined
   const fa = p.fa.trim()
   if (!fa.includes(' ')) return undefined
   const cue = speakerCue(fa, p.tr)

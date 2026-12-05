@@ -44,6 +44,15 @@ describe('move link: encode and decode', () => {
     expect(z).toMatch(/^#move=1\.z\.[A-Za-z0-9_-]+$/)
   })
 
+  it('also reads the link after an old cached copy of the app routed it to #/move=', async () => {
+    const payload = payloadOf({ v1: json(learner()) })
+    const z = await encodeMove(payload)
+    const routed = '#/' + z.slice(1)
+    expect(move.isMoveFragment(routed)).toBe(true)
+    expect(await decodeMove(routed)).toEqual(payload)
+    expect(move.isMoveFragment('#/moves')).toBe(false)
+  })
+
   it('keeps a typical learner small (well under what any browser takes in a URL)', async () => {
     const p = learner()
     const raw = json(p)

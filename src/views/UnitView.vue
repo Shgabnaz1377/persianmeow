@@ -202,6 +202,8 @@ function go(key: string) {
 /* Start / Continue stays in reach at the bottom of the screen, above the tab bar. */
 .start-bar { position: sticky; bottom: calc(var(--tab-h) + 10px); z-index: 5; margin-top: 4px; padding-top: 6px }
 .start { width: 100%; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 10px 24px -10px rgba(10, 123, 122, 0.6) }
+/* Bego Ciao: the glow is terracotta, not PersianMeow's teal. */
+:global(html.app-begociao) .start { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 10px 24px -10px rgba(173, 74, 54, 0.6) }
 .start-sub { font-weight: 500; opacity: 0.85 }
 .start-sub::before { content: '· ' }
 @media (max-width: 520px) {

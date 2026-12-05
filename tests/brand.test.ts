@@ -69,3 +69,19 @@ describe.runIf(APP.id === 'begociao')('Bego Ciao brand', () => {
     }
   })
 })
+
+describe('the play currency', () => {
+  it.runIf(APP.id === 'persianmeow')('is fish in PersianMeow (a cat\'s treat)', () => {
+    expect(APP.coin).toBe('🐟')
+  })
+  it.runIf(APP.id === 'begociao')('is pizza slices in Bego Ciao, in the icon and in every Persian string that names it', async () => {
+    expect(APP.coin).toBe('🍕')
+    const { FA_BEGO } = await import('@/i18n/fa-bego.ts')
+    const named = Object.entries(FA_BEGO).filter(([en]) => /fish/i.test(en))
+    expect(named.length).toBeGreaterThan(10)
+    for (const [en, fa] of named) {
+      expect(fa, en).not.toMatch(/ماهی/)
+      expect(fa, en).toMatch(/پیتزا|برش/)
+    }
+  })
+})

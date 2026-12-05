@@ -56,6 +56,11 @@ export interface AppProfile {
   }
   /** The coach who checks in every day (src/components/CoachCard.vue): a cast member, by dialogue name; `name` fills {coach}. */
   coach: { name: string; speaker: string }
+  /**
+   * The icon of the play currency: fish in PersianMeow (a cat's treat), pizza slices in Bego Ciao (Pizzi's).
+   * Only the picture and the words change: the saved counts stay the same (Progress.fishGot / fishSpent).
+   */
+  coin: string
 }
 
 // Two separate objects, so each build only carries its own (Vite drops the other one: APP_ID is a constant).
@@ -87,6 +92,7 @@ const PERSIANMEOW: AppProfile = {
     },
   },
   coach: { name: 'Khorshid', speaker: 'Khorshid' },
+  coin: '🐟',
 }
 
 const BEGOCIAO: AppProfile = {
@@ -117,6 +123,7 @@ const BEGOCIAO: AppProfile = {
     },
   },
   coach: { name: 'استاد مارتا', speaker: 'Marta' },
+  coin: '🍕',
 }
 
 export const APP: AppProfile = APP_ID === 'begociao' ? BEGOCIAO : PERSIANMEOW

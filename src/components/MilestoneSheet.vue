@@ -34,7 +34,7 @@ const close = () => { milestone.value = null }
       <h2 id="ms-title" class="ms-title">{{ t('{n}-day streak!', { n }) }}</h2>
       <div class="ms-fa fa keep" :lang="APP.target" :dir="APP.targetDir">{{ APP.mascot.lines.cheer.fa }}</div>
       <p class="muted">{{ line }}</p>
-      <p class="ms-fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for {mascot}', { ...NAMES, n: MILESTONE_FISH[n] ?? 0 }) }}</p>
+      <p class="ms-fish" role="status"><span aria-hidden="true">{{ APP.coin }}</span> {{ t('+{n} fish for {mascot}', { ...NAMES, n: MILESTONE_FISH[n] ?? 0 }) }}</p>
       <div class="ms-acts">
         <ShareButton card :text="shareLine" />
         <button type="button" class="btn primary" @click="close">{{ t('Continue') }}</button>

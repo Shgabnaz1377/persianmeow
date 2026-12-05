@@ -551,7 +551,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
           <span v-if="hard">{{ summary.gold ? t('{unit} is gold now.', { unit: unit?.title ?? '' }) : t('Finish with {n} mistakes or fewer to turn this unit gold.', { n: GOLD_MAX_MISTAKES }) }}</span>
         </template>
       </p>
-      <p v-if="summary.fish" class="new-badge fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for {mascot}', { ...NAMES, n: summary.fish }) }}</p>
+      <p v-if="summary.fish" class="new-badge fish" role="status"><span aria-hidden="true">{{ APP.coin }}</span> {{ t('+{n} fish for {mascot}', { ...NAMES, n: summary.fish }) }}</p>
       <p v-if="summary.challenge" class="new-badge" role="status"><AppIcon name="trophy" /> {{ t('Monthly challenge complete!') }}</p>
       <p v-if="pep && summary.perfect" class="new-badge" role="status">✨ {{ t('Perfect lesson: no mistakes! +5 XP') }}</p>
       <p v-if="summary.comboXp" class="new-badge" role="status">🔥 {{ t('Best run: {n} in a row (+{xp} XP)', { n: summary.combo, xp: summary.comboXp }) }}</p>
@@ -575,7 +575,7 @@ const testLevelName = LEVELS.find((l) => l.level === testLevel)?.name
       <p v-if="!canRefill" class="muted small">{{ t('You have {n} fish; a refill costs {price}.', { n: fishOf(P), price: PRICES.hearts }) }}</p>
       <div class="actions">
         <button type="button" class="btn ghost" @click="leave">{{ t('Back') }}</button>
-        <button v-if="canRefill" type="button" class="btn primary" @click="refill"><span aria-hidden="true">🐟</span> {{ t('Refill hearts for {n} fish', { n: PRICES.hearts }) }}</button>
+        <button v-if="canRefill" type="button" class="btn primary" @click="refill"><span aria-hidden="true">{{ APP.coin }}</span> {{ t('Refill hearts for {n} fish', { n: PRICES.hearts }) }}</button>
         <RouterLink v-if="APP_FACTS.length" class="btn ghost" :to="{ name: 'facts' }">{{ t('Read a fun fact to win a heart') }}</RouterLink>
         <RouterLink class="btn primary" :to="{ name: 'lesson', query: { review: '1' } }" replace>{{ t('Review to win a heart') }}</RouterLink>
       </div>

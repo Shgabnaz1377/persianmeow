@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NAMES } from '@/app.ts'
+import { APP, NAMES } from '@/app.ts'
 import { computed, ref } from 'vue'
 import { MAX_FREEZES, MAX_HEARTS, P, today } from '@/lib/store.ts'
 import { BOOST_MS, FISH, PRICES, canRepair, clock, fishOf, type ShopItem } from '@/lib/motivation.ts'
@@ -41,7 +41,7 @@ function close() {
         <AppMascot mood="happy" :size="56" />
         <div>
           <h2 id="shop-title" class="s-title">{{ t('Fish shop') }}</h2>
-          <p class="balance"><span aria-hidden="true">🐟</span> {{ t('You have {n} fish', { n: fish }) }}</p>
+          <p class="balance"><span aria-hidden="true">{{ APP.coin }}</span> {{ t('You have {n} fish', { n: fish }) }}</p>
         </div>
       </div>
       <p class="muted small">{{ t('{mascot} loves fish. Catch them by learning: {lesson} a lesson, {perfect} more with no mistakes, {quest} a daily quest, and more for streak milestones.', { ...NAMES, lesson: FISH.lesson, perfect: FISH.perfect, quest: FISH.quest }) }}</p>
@@ -56,7 +56,7 @@ function close() {
             <span v-else-if="i.why && i.why !== 'fish'" class="small muted">{{ why(i.why) }}</span>
           </div>
           <button type="button" class="btn primary buy" :disabled="!!i.why" :aria-label="t('Buy {item} for {n} fish', { item: i.name, n: PRICES[i.id] })" @click="get(i.id)">
-            <span aria-hidden="true">🐟</span> {{ PRICES[i.id] }}
+            <span aria-hidden="true">{{ APP.coin }}</span> {{ PRICES[i.id] }}
           </button>
         </li>
       </ul>

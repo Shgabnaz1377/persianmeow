@@ -135,7 +135,7 @@ export default defineConfig(({ mode }) => {
             .replace(/<title>.*<\/title>/, `<title>${app.title}</title>`)
             .replace('<link rel="icon" href="./favicon.svg" type="image/svg+xml" />', app.favicon)
             .replace(/(<meta name="theme-color" content=")[^"]*"/, `$1${app.theme}"`)
-            .replace(/<html lang="en">/, `<html lang="${app.lang}" dir="${app.dir}">`)
+            .replace(/<html lang="en">/, `<html lang="${app.lang}" dir="${app.dir}"${appId === 'begociao' ? ' class="app-begociao"' : ''}>`)
             .replace(/content="PersianMeow"/g, `content="${app.short}"`)
             .replace(/(<meta name="description" content=")[^"]*"/, `$1${app.description}"`),
         // A sitemap so search engines find the app's address (hash routes are one page to them).

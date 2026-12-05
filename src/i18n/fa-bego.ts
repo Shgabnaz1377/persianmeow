@@ -1104,4 +1104,6 @@ export const FA_BEGO: Record<string, string> = {
   "Pishi": "پیشی",
   "You are (Italian words change with it)": "تو… (بعضی کلمه‌های ایتالیایی با آن عوض می‌شوند)",
   "Coffee at the bar, Italian holidays and greetings, the courses of a meal and table manners, gestures, dialects and regions.": "قهوه در بار، جشن‌ها و تبریک‌های ایتالیایی، ترتیب غذا و آداب سر میز، ژست‌ها، گویش‌ها و منطقه‌ها.",
+  "Study and live in Italy": "زندگی و تحصیل در ایتالیا",
+  "Arriving, the university office, the residence permit, tax code, bank and SIM, finding a room, scholarships, the doctor and student life.": "رسیدن به ایتالیا، دفتر دانشگاه، اجازهٔ اقامت، کد مالیاتی و بانک و سیم‌کارت، پیدا کردن اتاق، بورس تحصیلی، دکتر و زندگی دانشجویی.",
 }

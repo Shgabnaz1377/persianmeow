@@ -1104,4 +1104,6 @@ export const IT: Record<string, string> = {
   "Pishi": "Pishi",
   "You are (Italian words change with it)": "Sei (le parole italiane cambiano di conseguenza)",
   "Coffee at the bar, Italian holidays and greetings, the courses of a meal and table manners, gestures, dialects and regions.": "Il caffè al bar, le feste e gli auguri, le portate di un pasto e le buone maniere a tavola, i gesti, i dialetti e le regioni.",
+  "Study and live in Italy": "Vivere e studiare in Italia",
+  "Arriving, the university office, the residence permit, tax code, bank and SIM, finding a room, scholarships, the doctor and student life.": "L'arrivo, la segreteria dell'università, il permesso di soggiorno, codice fiscale, banca e SIM, trovare una stanza, le borse di studio, il medico e la vita da studente.",
 }

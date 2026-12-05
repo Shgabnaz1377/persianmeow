@@ -16,7 +16,7 @@ const NAMES: Record<string, Gender> = {
   // The PersianMeow cast
   ...Object.fromEntries((APP_ID === 'persianmeow' ? PERSIAN_CAST : []).map((c) => [c.name, c.gender])),
   // Bego Ciao's Persian speakers that PersianMeow's cast also has
-  ...(APP_ID === 'begociao' ? { Sara: 'f', Arash: 'm', Babak: 'm' } as const : {}),
+  ...(APP_ID === 'begociao' ? { Sara: 'f', Arash: 'm', Babak: 'm', Yasi: 'f' } as const : {}),
   // Bego Ciao: the Iranian learners in Italy (Sara, Arash and Babak are cast names too)
   Nima: 'm', Omid: 'm', Reza: 'm',
   // Italian names (Bego Ciao)

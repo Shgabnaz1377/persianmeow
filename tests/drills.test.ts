@@ -90,6 +90,19 @@ describe('saved progress stays valid', () => {
     expect(nextLesson()?.unit.id).toBe(A1[1].id)
   })
 
+  it.runIf(APP.id === 'begociao')('the first unit\'s new dialogue is extra: a learner who finished it before keeps the next unit open', () => {
+    P.done = {}
+    const u = A1[0]
+    expect(u.id).toBe('a1-greetings')
+    expect(u.dialogue?.length).toBeGreaterThanOrEqual(5)
+    expect(lessonsOf(u).find((l) => l.kind === 'dialogue')?.extra).toBe(true)
+    for (const l of lessonsOf(u)) if (l.kind !== 'dialogue') P.done[l.key] = true
+    expect(unitDone(u)).toBe(true)
+    expect(unitUnlocked(A1[1])).toBe(true)
+    // Every other Bego Ciao A1 dialogue stays a required lesson, as it was.
+    for (const v of A1.slice(1)) expect(lessonsOf(v).filter((l) => l.extra && l.kind === 'dialogue'), v.id).toEqual([])
+  })
+
   it('every other level keeps its lessons as they were (only the optional "More grammar" was added)', () => {
     for (const lv of LEVELS.filter((l) => l.level !== 'A1')) for (const u of lv.units) {
       expect(lessonsOf(u).filter((l) => l.extra && l.kind !== 'grammar-2'), u.id).toEqual([])
@@ -223,5 +236,14 @@ describe.runIf(APP.id === 'persianmeow')('ta’ârof call and response', () => {
       for (const l of [c.call, c.reply]) expect(keys.has(clipKey(l.fa, voices.get(l.who))), l.fa).toBe(true)
       for (const w of c.wrong) expect(keys.has(clipKey(w.fa, voices.get(c.reply.who))), w.fa).toBe(true)
     }
+  })
+})
+
+describe('a unit without a conversation', () => {
+  it('has no dialogue or role-play lesson to open (never an empty "Read the conversation" card)', () => {
+    const u = { ...ALL_UNITS[0], dialogue: undefined }
+    expect(lessonsOf(u).map((l) => l.kind)).not.toContain('dialogue')
+    expect(unitLesson(u, 'dialogue', { hasVoice: true })).toEqual([])
+    expect(roleplayLesson(u, { hasVoice: true })).toEqual([])
   })
 })

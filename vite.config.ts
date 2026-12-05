@@ -174,8 +174,10 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           // The whole course is in the JS bundle, so precaching the build makes every lesson work offline.
-          // Bego Ciao: Pizzi too (small WebPs, he is on almost every screen); its cast is cached as it is seen (below).
-          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}', ...(appId === 'begociao' ? ['pizzi/*.webp'] : [])],
+          // Bego Ciao: Pizzi too (small WebPs, he is on almost every screen), and the cast's 21 round avatars (about
+          // 100 KB in all), so the Characters page and the dialogue lines show faces at once, offline and on slow links.
+          // The cast's other drawings (moods, poses) are cached as they are seen (below).
+          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}', ...(appId === 'begociao' ? ['pizzi/*.webp', 'cast/*/avatar.webp'] : [])],
           // The whole course is one bundle of about 2 MB; allow up to 4 MB so it is never silently left out of the cache.
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           // The cast's faces the app shows (idle, happy, sad, confused, waving, talking, avatar) are precached for
@@ -193,8 +195,9 @@ export default defineConfig(({ mode }) => {
               handler: 'CacheFirst',
               options: { cacheName: `${appId}-audio`, rangeRequests: true, expiration: { maxEntries: 8000, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
             },
-            // Bego Ciao's cast (public-begociao/cast/, about 1.5 MB in all) is not precached, for learners on slow
-            // connections: each face is kept once it has been shown, so lessons seen before work offline.
+            // Bego Ciao's cast drawings (public-begociao/cast/, about 1.5 MB in all) are not precached, for learners on
+            // slow connections (only the small avatars are, above): each face is kept once it has been shown, so
+            // lessons seen before work offline.
             ...(appId === 'begociao' ? [{
               urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/cast/') && url.pathname.endsWith('.webp'),
               handler: 'CacheFirst' as const,

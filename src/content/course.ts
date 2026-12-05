@@ -88,8 +88,12 @@ export const LESSON_NAMES: Record<LessonKind, string> = {
   roleplay: 'Role-play',
 }
 
+/** Bego Ciao units whose dialogue was written after they were published (the first unit had none at launch). */
+const BEGO_LATE_DIALOGUES: ReadonlySet<string> = new Set(['a1-greetings'])
+
 /** Lessons that came after the unit was published (see LessonDef.extra). */
-const isExtra = (u: Unit, kind: LessonKind) => kind === 'calls' || kind === 'grammar-2' || (kind === 'dialogue' && u.level === 'A1' && APP_ID === 'persianmeow')
+const isExtra = (u: Unit, kind: LessonKind) => kind === 'calls' || kind === 'grammar-2' ||
+  (kind === 'dialogue' && u.level === 'A1' && (APP_ID === 'persianmeow' || BEGO_LATE_DIALOGUES.has(u.id)))
 
 export function lessonsOf(u: Unit): LessonDef[] {
   const kinds: LessonKind[] = ['words-1', 'words-2', 'grammar', 'sentences']

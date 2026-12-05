@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import FA_INDEX from '@/content/audio-index.json'
 import IT_INDEX from '@/courses/begociao/audio-index.json'
-import { APP } from '@/app.ts'
+import { APP, APP_ID } from '@/app.ts'
 import { audioKey } from './audioKey.ts'
 import { NARRATOR, clipKey } from '@/content/voices.ts'
 import { genderOfVoice, type VoiceId } from '@/content/speakers.ts'
@@ -15,7 +15,7 @@ import { P } from './store.ts'
  *    They play on every browser and phone, and inside the apps they are bundled, so they work offline.
  * 2. Fallback for anything without a clip: the browser's Persian voice (web) or the phone's speech engine (apps).
  */
-const CLIPS = new Set<string>((APP.id === 'begociao' ? IT_INDEX : FA_INDEX) as string[])
+const CLIPS = new Set<string>((APP_ID === 'begociao' ? IT_INDEX : FA_INDEX) as string[])
 /** Fallback voices must speak the language being learned (Persian or Italian). */
 const VOICE_LANG = APP.ttsLang.split('-')[0]
 const VOICE_RE = new RegExp(`^${VOICE_LANG}([-_]|$)`, 'i')
@@ -62,7 +62,7 @@ export const clipCount = CLIPS.size
 // clip, the device's voice reads her line).
 // With no speaker given, the learner's choice of voice for words (Settings) wins when that clip exists.
 function clipFor(text: string, voice?: VoiceId): string | null {
-  if (!voice && APP.id === 'persianmeow' && P.settings.wordVoice === 'f') {
+  if (!voice && APP_ID === 'persianmeow' && P.settings.wordVoice === 'f') {
     const female = clipKey(text, 'f')
     if (CLIPS.has(female)) return female
   }

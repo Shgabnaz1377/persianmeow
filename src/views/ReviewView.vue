@@ -5,7 +5,7 @@ import { feedbackList, review, reviewQueue, setStatus, type QueueItem } from '@/
 import type { VoiceId } from '@/content/speakers.ts'
 import { APP } from '@/app.ts'
 import { t } from '@/i18n/index.ts'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 /**
@@ -104,7 +104,7 @@ async function verdict(v: 'ok' | 'wrong') {
         <button type="button" class="linkish small" @click="next">{{ t('Skip') }}</button>
       </section>
       <section v-else class="card empty">
-        <MeowCat mood="cheer" :size="90" />
+        <AppMascot mood="cheer" :size="90" />
         <p>{{ t('All done for now. Thank you!') }}</p>
         <button type="button" class="btn ghost sm" @click="load">{{ t('Load more') }}</button>
       </section>

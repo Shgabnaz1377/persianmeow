@@ -3,12 +3,19 @@
  * public link to both; they are at /#/privacy and /#/terms.
  * Keep them true: when the app starts collecting something new, add it here in the same change.
  */
+import { APP_ID } from '../app.ts'
+
 export type LegalDoc = 'privacy' | 'terms'
 interface Section { h: string; p: string[] }
 interface Text { title: string; updated: string; intro: string; sections: Section[] }
 
 export const LEGAL_UPDATED = '2026-12-01'
 export const CONTACT_EMAIL = 'ghaffarishabnaz@gmail.com'
+
+/** The app's mascot, named in the copyright section (each build carries only its own). */
+const MASCOT = APP_ID === 'begociao'
+  ? { en: 'Pizzi the pizza-bird', it: 'Pizzi, l’uccello-pizza', fa: 'پیتزی، پرندهٔ پیتزایی' }
+  : { en: 'Pishi the cat', it: 'Il gatto Pishi', fa: 'پیشی گربه' }
 const OWNER = 'Shabnaz Ghaffari'
 
 const en = (app: string): Record<LegalDoc, Text> => ({
@@ -71,7 +78,7 @@ const en = (app: string): Record<LegalDoc, Text> => ({
         'When you send a correction or a recording, you allow us to use it to improve the course, without payment. Only send what you have the right to share.',
       ] },
       { h: 'Copyright', p: [
-        'The app’s code is open source under its licence on GitHub. Pishi the cat, the name and the course content belong to the owner; you may share screenshots, but not copy the course into another product.',
+        `The app’s code is open source under its licence on GitHub. ${MASCOT.en}, the name and the course content belong to the owner; you may share screenshots, but not copy the course into another product.`,
       ] },
       { h: 'Paid features', p: [
         'The app is free today. If paid features are added, their price and terms will be shown clearly before you pay, and nothing you already have for free will be taken away without notice.',
@@ -146,7 +153,7 @@ const it = (app: string): Record<LegalDoc, Text> => ({
         'Quando invii una correzione o una registrazione, ci permetti di usarla gratuitamente per migliorare il corso. Invia solo ciò che hai il diritto di condividere.',
       ] },
       { h: "Diritto d'autore", p: [
-        "Il codice dell'app è open source con la licenza indicata su GitHub. Il gatto Pishi, il nome e i contenuti del corso appartengono alla titolare; puoi condividere screenshot, ma non copiare il corso in un altro prodotto.",
+        `Il codice dell'app è open source con la licenza indicata su GitHub. ${MASCOT.it}, il nome e i contenuti del corso appartengono alla titolare; puoi condividere screenshot, ma non copiare il corso in un altro prodotto.`,
       ] },
       { h: 'Funzioni a pagamento', p: [
         "Oggi l'app è gratuita. Se verranno aggiunte funzioni a pagamento, prezzo e condizioni saranno mostrati chiaramente prima di pagare, e nulla di ciò che hai gratis ti verrà tolto senza preavviso.",
@@ -222,7 +229,7 @@ const fa = (app: string): Record<LegalDoc, Text> => ({
         'وقتی یک اصلاحیه یا یک صدای ضبط‌شده می‌فرستی، به ما اجازه می‌دهی بدون پرداخت از آن برای بهتر کردن دوره استفاده کنیم. فقط چیزی را بفرست که حق به اشتراک گذاشتنش را داری.',
       ] },
       { h: 'حق نشر', p: [
-        'کد اپ متن‌باز است و تحت مجوزش در GitHub منتشر شده. پیشی گربه، نام اپ و محتوای دوره متعلق به سازنده است؛ می‌توانی از صفحه عکس بگیری و آن را به اشتراک بگذاری، اما نمی‌توانی دوره را در محصول دیگری کپی کنی.',
+        `کد اپ متن‌باز است و تحت مجوزش در GitHub منتشر شده. ${MASCOT.fa}، نام اپ و محتوای دوره متعلق به سازنده است؛ می‌توانی از صفحه عکس بگیری و آن را به اشتراک بگذاری، اما نمی‌توانی دوره را در محصول دیگری کپی کنی.`,
       ] },
       { h: 'امکانات پولی', p: [
         'اپ امروز رایگان است. اگر امکانات پولی اضافه شود، قیمت و شرایطش پیش از پرداخت به‌روشنی نشان داده می‌شود، و هیچ چیزی که الان رایگان داری بی‌خبر از تو گرفته نمی‌شود.',

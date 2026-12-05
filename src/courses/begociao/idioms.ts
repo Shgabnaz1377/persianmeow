@@ -1,7 +1,7 @@
 import type { Idiom } from '../../content/idioms.ts'
 
 /**
- * Bego Ciao's idioms (modi di dire) that Pishi acts out: the Italian saying, its pronunciation in Persian
+ * Bego Ciao's idioms (modi di dire) that Pizzi acts out: the Italian saying, its pronunciation in Persian
  * letters, what it says word for word and what it really means (in Persian), the closest real Persian saying
  * where there is one, and an example. Ids are stored in progress, so never rename one.
  */

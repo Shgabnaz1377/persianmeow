@@ -139,7 +139,7 @@ const yourLine = (i: number) => mode.value === 'role' && props.lines[i].who === 
     </div>
     <div v-if="inCast(onStage)" class="stage" :aria-label="t('Now speaking')" role="group">
       <div v-for="s in speakers.filter(inCast)" :key="s" class="actor" :class="{ on: s === onStage }">
-        <CastFace :name="s" :talking="s === onStage && stageTalking" />
+        <CastFace :name="s" :voice="voices.get(s)" :talking="s === onStage && stageTalking" />
         <span class="actor-name">{{ s }}</span>
       </div>
     </div>
@@ -150,7 +150,7 @@ const yourLine = (i: number) => mode.value === 'role' && props.lines[i].who === 
         :aria-current="current === i ? 'step' : undefined"
       >
         <span class="who">
-          <CastFace v-if="inCast(l.who)" :name="l.who" kind="avatar" :talking="playing === i" />
+          <CastFace v-if="inCast(l.who)" :name="l.who" :voice="voices.get(l.who)" kind="avatar" :talking="playing === i" />
           <span v-else class="avatar" :class="'g-' + gender(l.who)" aria-hidden="true">{{ initial(l.who) }}</span>
           {{ l.who }}<span v-if="yourLine(i)" class="you"> · {{ t('you') }}</span>
         </span>

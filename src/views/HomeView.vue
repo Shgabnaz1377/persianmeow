@@ -14,12 +14,12 @@ import {
   P, lessonUnlocked, levelUnlocked, nextLesson, unitDone, unitProgress, unitUnlocked, xpToday,
 } from '@/lib/store.ts'
 import { account } from '@/lib/account.ts'
-import { fromInstagram, dismissInstagram } from '@/lib/instagram.ts'
-import { finishWelcome, goalOptions, reasonOptions, welcomeOpen } from '@/lib/welcome.ts'
-import { APP } from '@/app.ts'
+import { fromInstagram, dismissInstagram, INSTAGRAM_WORD } from '@/lib/instagram.ts'
+import { finishWelcome, goalOptions, reasonOptions, trackForReason, welcomeOpen } from '@/lib/welcome.ts'
+import { APP, NAMES } from '@/app.ts'
 import { LANGS, t } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import FaText from '@/components/FaText.vue'
 import VocabBar from '@/components/VocabBar.vue'
 import BottomSheet from '@/components/BottomSheet.vue'
@@ -101,7 +101,7 @@ const testState = computed<NodeState>(() => {
 /** Pishi sits beside the current unit (asleep at the start of a locked level, cheering at the end of a finished one). */
 // On the path Pishi has no speech bubble to explain a mood, so it stays welcoming: cheering once today's goal is met.
 const greetMood = computed(() => (xpToday() >= P.settings.goal ? 'cheer' as const : 'wave' as const))
-const pishi = computed(() => {
+const mascot = computed(() => {
   const us = group.value.units
   let i = curIdx.value
   let mood: 'cheer' | 'think' | 'sad' | 'wave' | 'sleep' = greetMood.value
@@ -130,7 +130,13 @@ function showPicked(smooth: boolean) {
 }
 onMounted(() => { void nextTick(() => { scrollToCurrent(false); showPicked(false) }) })
 watch(picked, () => { void nextTick(() => { scrollToCurrent(true); showPicked(true) }) })
-watch(welcomeOpen, (open) => { if (!open) void nextTick(() => scrollToCurrent(false)) })
+watch(welcomeOpen, (open) => {
+  if (open) return
+  // A learner who came to study in Italy starts on that track (Bego Ciao), once, right after the welcome.
+  const track = trackForReason(P.settings.reason)
+  if (track && groups.value.some((g) => g.id === track)) picked.value = track
+  void nextTick(() => scrollToCurrent(false))
+})
 
 /* ---------- The unit sheet ---------- */
 
@@ -187,14 +193,14 @@ function testA1() {
 <template>
   <main v-if="showWelcome" class="welcome">
     <section v-if="fromInstagram" class="insta" aria-live="polite">
-      <MeowCat mood="cheer" :size="40" />
-      <span class="insta-text"><b>{{ t('“Comment MEOW” brought you here 🐱') }}</b>
+      <AppMascot mood="cheer" :size="40" />
+      <span class="insta-text"><b>{{ t('“Comment {word}” brought you here 🐱', { word: INSTAGRAM_WORD }) }}</b>
         <RouterLink :to="{ name: 'quick', query: { mode: 'guess' } }">{{ t('3-second challenge') }}</RouterLink></span>
       <button type="button" class="icon-btn" :aria-label="t('Hide this')" @click="dismissInstagram"><AppIcon name="x" /></button>
     </section>
 
     <div v-if="step === 1" class="w-step">
-      <MeowCat mood="wave" :size="150" class="w-cat hero-cat" :bubble="`${APP.pishi.hello.tr} ${t('(Hello! I am Pishi.)')}`" :bubble-fa="APP.pishi.hello.fa" />
+      <AppMascot mood="wave" :size="150" class="w-cat hero-cat" :bubble="`${APP.mascot.lines.hello.tr} ${t('(Hello! I am {mascot}.)', NAMES)}`" :bubble-fa="APP.mascot.lines.hello.fa" />
       <p class="eyebrow">{{ t('Persian for English speakers · A1 to B2') }}</p>
       <h1>{{ t('Learn to read, speak and understand Persian.') }}</h1>
       <p class="muted">{{ t("You don't need to read the Persian alphabet: every word comes with Finglish, Persian in English letters (salâm = hello). Short lessons, grammar, dialogues, readings and spaced review.") }}</p>
@@ -209,7 +215,7 @@ function testA1() {
     </div>
 
     <div v-else-if="step === 2" class="w-step">
-      <MeowCat mood="think" :size="96" class="w-cat" />
+      <AppMascot mood="think" :size="96" class="w-cat" />
       <h1 id="why-title">{{ APP.target === 'fa' ? t('Why are you learning Persian?') : t('Why are you learning Italian?') }}</h1>
       <p class="muted">{{ t('Pick one. Your coach will keep it in mind.') }}</p>
       <div class="w-grid" role="radiogroup" aria-labelledby="why-title">
@@ -228,7 +234,7 @@ function testA1() {
     </div>
 
     <div v-else-if="step === 3" class="w-step">
-      <MeowCat mood="happy" :size="96" class="w-cat" />
+      <AppMascot mood="happy" :size="96" class="w-cat" />
       <h1 id="goal-title">{{ t('Pick a daily goal') }}</h1>
       <p class="muted">{{ t('A lesson is about 10 XP. You can change this any time in Settings.') }}</p>
       <div class="w-goals" role="radiogroup" aria-labelledby="goal-title">
@@ -247,7 +253,7 @@ function testA1() {
     </div>
 
     <div v-else class="w-step">
-      <MeowCat mood="happy" :size="110" class="w-cat" />
+      <AppMascot mood="happy" :size="110" class="w-cat" />
       <h1>{{ t('Where do you want to start?') }}</h1>
       <p class="muted">{{ account.enabled ? t('No account needed to start. Later you can sign in to keep your progress on every device.') : t('Your progress stays in this browser.') }}</p>
       <div class="w-choices">
@@ -265,8 +271,8 @@ function testA1() {
 
   <main v-else class="learn">
     <section v-if="fromInstagram" class="insta wrap-in" aria-live="polite">
-      <MeowCat mood="cheer" :size="40" />
-      <span class="insta-text"><b>{{ t('“Comment MEOW” brought you here 🐱') }}</b>
+      <AppMascot mood="cheer" :size="40" />
+      <span class="insta-text"><b>{{ t('“Comment {word}” brought you here 🐱', { word: INSTAGRAM_WORD }) }}</b>
         <RouterLink :to="{ name: 'quick', query: { mode: 'guess' } }">{{ t('3-second challenge') }}</RouterLink></span>
       <button type="button" class="icon-btn" :aria-label="t('Hide this')" @click="dismissInstagram"><AppIcon name="x" /></button>
     </section>
@@ -327,7 +333,7 @@ function testA1() {
             <span class="n-label" aria-hidden="true">{{ testState === 'done' ? t('Test passed') : t('Test out of {level}', { level: group.level }) }}</span>
           </li>
         </ol>
-        <MeowCat :mood="pishi.mood" :size="64" class="pishi" :style="{ left: pishi.x - 32 + 'px', top: pishi.y - 40 + 'px' }" />
+        <AppMascot :mood="mascot.mood" :size="64" class="path-mascot" :style="{ left: mascot.x - 32 + 'px', top: mascot.y - 40 + 'px' }" />
       </div>
     </div>
 
@@ -413,7 +419,7 @@ function testA1() {
   padding: 2px 8px; border-radius: 9px; background: var(--bg); box-shadow: 0 0 0 1px var(--sunk);
   display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none }
 .node.current + .n-label { top: 48px; color: var(--ink) }
-.pishi { position: absolute; pointer-events: none }
+.path-mascot { position: absolute; pointer-events: none }
 @keyframes halo { 0% { transform: scale(0.92); opacity: 0.7 } 100% { transform: scale(1.18); opacity: 0 } }
 
 /* ---------- The unit sheet ---------- */

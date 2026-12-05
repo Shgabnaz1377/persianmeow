@@ -8,7 +8,7 @@ import {
 import { P, addXp, bumpQuest, levelUnlocked, paused } from '@/lib/store.ts'
 import { hasClip, speak, stopSpeech } from '@/lib/speech.ts'
 import { canRecognize, hearOnce, stopHearing } from '@/lib/recognize.ts'
-import { meow } from '@/lib/sfx.ts'
+import { mascotSound } from '@/lib/sfx.ts'
 import { APP } from '@/app.ts'
 import { lang, t, tn } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
@@ -168,7 +168,7 @@ function settle(ok: boolean) {
   result.value = ok
   if (ok) right.value++
   stage.value = 'checked'
-  meow(ok ? 'happy' : 'sad')
+  mascotSound(ok ? 'happy' : 'sad')
 }
 function showAnswer() {
   result.value = null

@@ -7,9 +7,10 @@ import type { CapacitorConfig } from '@capacitor/cli'
  */
 const bego = process.env.APP === 'begociao'
 
-// Daily reminder (src/lib/reminders.ts): Pishi's head in the Android status bar (res/drawable/ic_stat_pishi.xml).
+// Daily reminder (src/lib/reminders.ts): the mascot in the Android status bar — Pishi's head in PersianMeow
+// (android/…/res/drawable/ic_stat_pishi.xml), Pizzi the pizza slice in Bego Ciao (native/begociao/…/ic_stat_pizzi.xml).
 const plugins: CapacitorConfig['plugins'] = {
-  LocalNotifications: { smallIcon: 'ic_stat_pishi', iconColor: '#0a7b7a' },
+  LocalNotifications: bego ? { smallIcon: 'ic_stat_pizzi', iconColor: '#E2725B' } : { smallIcon: 'ic_stat_pishi', iconColor: '#0a7b7a' },
 }
 
 const config: CapacitorConfig = bego

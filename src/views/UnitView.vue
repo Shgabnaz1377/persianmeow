@@ -8,7 +8,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 import StarNode from '@/components/StarNode.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import { t } from '@/i18n/index.ts'
 import RichText from '@/components/RichText.vue'
 import DialogueList from '@/components/DialogueList.vue'
@@ -80,7 +80,7 @@ function go(key: string) {
           <p class="muted small">{{ unit.can }}</p>
         </div>
         <span class="head-side">
-          <MeowCat :mood="unitDone(unit) ? 'cheer' : unitUnlocked(unit) ? 'wave' : 'sleep'" :size="56" />
+          <AppMascot :mood="unitDone(unit) ? 'cheer' : unitUnlocked(unit) ? 'wave' : 'sleep'" :size="56" />
         </span>
       </div>
       <p v-if="!unitUnlocked(unit)" class="tip"><b>{{ t('Locked.') }}</b> {{ t('Finish the unit before this one, or pass the {level} level test. You can still read everything below.', { level: unit.level }) }}</p>

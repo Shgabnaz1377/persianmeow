@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -15,6 +15,10 @@ const APPS = {
     lang: 'en',
     dir: 'ltr',
     publicDir: 'public',
+    theme: '#0a7b7a',
+    background: '#eef3f6',
+    favicon: '<link rel="icon" href="./favicon.svg" type="image/svg+xml" />',
+    includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
     outDir: 'dist',
     url: 'https://shgabnaz1377.github.io/persianmeow/',
     ogTitle: 'PersianMeow · Learn Persian with Pishi the cat',
@@ -28,21 +32,49 @@ const APPS = {
   begociao: {
     title: 'Bego Ciao · بگو چائو · یادگیری ایتالیایی',
     short: 'Bego Ciao',
-    description: 'ایتالیایی را از A1 تا B2 با پیشی، گربهٔ ایرانی، یاد بگیر: تلفظ هر کلمه با حروف فارسی و صدای ضبط‌شده.',
+    description: 'ایتالیایی را از A1 تا B2 با پیتزی، پرندهٔ پیتزایی، یاد بگیر: تلفظ هر کلمه با حروف فارسی و صدای ضبط‌شده.',
     lang: 'fa',
     dir: 'rtl',
     publicDir: 'public-begociao',
+    // The owner's palette (BegoCiao_assets README): terracotta and cream, the colours of Pizzi's icon.
+    theme: '#E2725B',
+    background: '#FFF4E0',
+    favicon: '<link rel="icon" href="./favicon.ico" sizes="48x48" />',
+    includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
     outDir: 'dist-begociao',
     url: 'https://shgabnaz1377.github.io/persianmeow/begociao/',
-    ogTitle: 'Bego Ciao · بگو چائو · یادگیری زبان ایتالیایی با پیشی',
+    ogTitle: 'Bego Ciao · بگو چائو · یادگیری زبان ایتالیایی با پیتزی',
     keywords: 'یادگیری ایتالیایی, آموزش زبان ایتالیایی, زبان ایتالیایی رایگان, ایتالیایی برای فارسی زبانان, learn Italian for Persian speakers, Bego Ciao, بگو چائو',
     staticHtml: `<main dir="rtl" style="max-width:680px;margin:0 auto;padding:24px 16px;font-family:Tahoma,system-ui,sans-serif;line-height:1.8">
-<h1>بگو چائو: یادگیری زبان ایتالیایی با پیشی</h1>
+<h1>بگو چائو: یادگیری زبان ایتالیایی با پیتزی</h1>
 <p>یک دورهٔ رایگان برای فارسی‌زبان‌ها که ایتالیایی را از سطح A1 تا B2 آموزش می‌دهد. تلفظ هر کلمهٔ ایتالیایی با حروف فارسی نوشته شده و صدای ضبط‌شده دارد.</p>
 <ul><li>۲۴ درس: سلام و احوال‌پرسی، اعداد، خانواده، غذا، خرید، سفر، کار، فرهنگ ایتالیا، ادبیات</li><li>دستور زبان به فارسی، ساختن جمله، گفت‌وگو و متن خواندنی</li><li>مرور فاصله‌دار، آزمون سطح و استفاده بدون اینترنت</li></ul>
 <p>ساختهٔ شبناز غفاری.</p></main>`,
   },
 } as const
+
+/**
+ * Each build is one app. Every comparison with APP_ID (src/app.ts) in the app's own code becomes a comparison of two
+ * literals ('begociao' === 'persianmeow'), so the bundler drops the other app's branches together with the pages,
+ * chunks and content only they import: Bego Ciao never carries PersianMeow's mascot, cast or dictionary, and the
+ * other way round (scripts/check-bego-brand.mjs checks the Bego Ciao build). Node scripts and tests read APP_ID as
+ * before (src/app.ts), so they still see both apps.
+ */
+function appConstant(appId: string): Plugin {
+  const lit = JSON.stringify(appId)
+  return {
+    name: 'app-constant',
+    // Only when building: the dev server and the tests keep reading APP_ID from src/app.ts.
+    apply: 'build',
+    enforce: 'post',
+    transform(code, id) {
+      const file = id.split('\\').join('/')
+      if (file.includes('/node_modules/') || !/\/src\/[^?]*\.(ts|vue)(\?|$)/.test(file) || !code.includes('APP_ID')) return null
+      const out = code.replace(/\bAPP_ID(?=\s*[!=]==)|(?<=[!=]==\s*)\bAPP_ID\b/g, lit)
+      return out === code ? null : { code: out, map: null }
+    },
+  }
+}
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
@@ -93,6 +125,7 @@ export default defineConfig(({ mode }) => {
     define: { __APP_ID__: JSON.stringify(appId) },
     plugins: [
       vue(),
+      appConstant(appId),
       {
         name: 'app-html',
         transformIndexHtml: (html: string) =>
@@ -100,6 +133,8 @@ export default defineConfig(({ mode }) => {
             .replace('<!--app-seo-->', seoHead(app))
             .replace('<!--app-static-->', app.staticHtml)
             .replace(/<title>.*<\/title>/, `<title>${app.title}</title>`)
+            .replace('<link rel="icon" href="./favicon.svg" type="image/svg+xml" />', app.favicon)
+            .replace(/(<meta name="theme-color" content=")[^"]*"/, `$1${app.theme}"`)
             .replace(/<html lang="en">/, `<html lang="${app.lang}" dir="${app.dir}">`)
             .replace(/content="PersianMeow"/g, `content="${app.short}"`)
             .replace(/(<meta name="description" content=")[^"]*"/, `$1${app.description}"`),
@@ -116,7 +151,7 @@ export default defineConfig(({ mode }) => {
         // Registered from main.ts, and only on the web: the native apps ship every file already.
         injectRegister: null,
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+        includeAssets: [...app.includeAssets],
         manifest: {
           id: './',
           name: app.title,
@@ -128,8 +163,8 @@ export default defineConfig(({ mode }) => {
           scope: './',
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#eef3f6',
-          theme_color: '#0a7b7a',
+          background_color: app.background,
+          theme_color: app.theme,
           categories: ['education'],
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -139,7 +174,8 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           // The whole course is in the JS bundle, so precaching the build makes every lesson work offline.
-          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
+          // Bego Ciao: Pizzi too (small WebPs, he is on almost every screen); its cast is cached as it is seen (below).
+          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}', ...(appId === 'begociao' ? ['pizzi/*.webp'] : [])],
           // The whole course is one bundle of about 2 MB; allow up to 4 MB so it is never silently left out of the cache.
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           // The cast's faces the app shows (idle, happy, sad, confused, waving, talking, avatar) are precached for
@@ -157,6 +193,13 @@ export default defineConfig(({ mode }) => {
               handler: 'CacheFirst',
               options: { cacheName: `${appId}-audio`, rangeRequests: true, expiration: { maxEntries: 8000, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
             },
+            // Bego Ciao's cast (public-begociao/cast/, about 1.5 MB in all) is not precached, for learners on slow
+            // connections: each face is kept once it has been shown, so lessons seen before work offline.
+            ...(appId === 'begociao' ? [{
+              urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/cast/') && url.pathname.endsWith('.webp'),
+              handler: 'CacheFirst' as const,
+              options: { cacheName: 'begociao-cast', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } },
+            }] : []),
           ],
         },
       }),
@@ -169,6 +212,13 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2022',
       outDir: app.outDir,
+      rolldownOptions: {
+        treeshake: {
+          // The course content (src/content/, src/courses/) is plain data: a module whose exports nothing uses is
+          // dropped whole, so one app's build never carries the other's songs, cast or dictionary.
+          moduleSideEffects: (id: string) => !/\/src\/(content|courses)\/[^?]*\.ts$/.test(id.split('\\').join('/')),
+        },
+      },
     },
   }
 })

@@ -40,3 +40,31 @@ test('the "Study and live in Italy" track opens next to the levels and starts it
   expect(await page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')).toBe(true)
   expect(ignoreFonts(problems)).toEqual([])
 })
+
+test('a learner who came to study picks «تحصیل» and the path opens on the study track', async ({ page }) => {
+  const problems = watchConsole(page)
+  await page.goto('/#/')
+  await page.getByRole('button', { name: 'بعدی' }).click()
+  await page.getByRole('radio', { name: /تحصیل/ }).click()
+  await expect(page.getByRole('radio', { name: /تحصیل/ })).toHaveAttribute('aria-checked', 'true')
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'بعدی' }).click()
+  await page.getByRole('button', { name: 'اول مسیر را نشانم بده' }).click()
+  await expect(page.getByRole('button', { name: 'زندگی و تحصیل در ایتالیا' })).toHaveAttribute('aria-pressed', 'true')
+  expect(ignoreFonts(problems)).toEqual([])
+})
+
+test('Pizzi, Prof. Marta and the new cast, with nothing left of Pishi', async ({ page }) => {
+  const problems = watchConsole(page)
+  await toPath(page)
+  await expect(page.locator('img[src*="pizzi/"]').first()).toBeVisible()
+  await page.goto('/#/characters')
+  await expect(page.getByText('استاد مارتا').first()).toBeVisible()
+  await expect(page.locator('img[src*="cast/teacher_f/"]').first()).toBeVisible()
+  for (const path of ['/#/', '/#/practice', '/#/settings', '/#/characters']) {
+    await page.goto(path)
+    await page.waitForTimeout(300)
+    const text = await page.locator('body').innerText()
+    expect(text, path).not.toMatch(/pishi|پیشی|khorshid|خورشید|meow/i)
+  }
+  expect(ignoreFonts(problems)).toEqual([])
+})

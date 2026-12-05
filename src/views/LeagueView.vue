@@ -8,7 +8,7 @@ import {
 } from '@/lib/league.ts'
 import { follow, formatCode, friends, inviteLink, loadMyCode, parseFriendCode, refreshFriends, unfollow } from '@/lib/friends.ts'
 import AppIcon from '@/components/AppIcon.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import ShareButton from '@/components/ShareButton.vue'
 import { APP } from '@/app.ts'
 import { t, tn } from '@/i18n/index.ts'
@@ -120,7 +120,7 @@ async function renewCode() {
   <main class="wrap page league">
     <div class="title-row">
       <h1>{{ t('Weekly league') }}</h1>
-      <MeowCat :mood="league.joined && myRank > 0 && myRank <= 3 ? 'cheer' : 'happy'" :size="56" />
+      <AppMascot :mood="league.joined && myRank > 0 && myRank <= 3 ? 'cheer' : 'happy'" :size="56" />
     </div>
 
     <!-- Guests: an account comes first. -->

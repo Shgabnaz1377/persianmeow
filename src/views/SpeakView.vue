@@ -6,11 +6,11 @@ import type { Phrase } from '@/content/types.ts'
 import { P, addXp, bumpQuest } from '@/lib/store.ts'
 import { shuffle } from '@/lib/random.ts'
 import { hasClip, speak, stopSpeech } from '@/lib/speech.ts'
-import { meow } from '@/lib/sfx.ts'
+import { mascotSound } from '@/lib/sfx.ts'
 import { t } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import RecordCompare from '@/components/RecordCompare.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
@@ -62,7 +62,7 @@ function next() {
 
 function finish() {
   phase.value = 'done'
-  meow('happy')
+  mascotSound('happy')
   bumpQuest('spoke')
   addXp(Math.max(2, Math.min(phrases.length, recorded.value)))
 }
@@ -77,7 +77,7 @@ onBeforeUnmount(stopSpeech)
     </header>
 
     <section v-if="phase === 'ready'" class="card intro">
-      <MeowCat mood="wave" :size="130" />
+      <AppMascot mood="wave" :size="130" />
       <h1>{{ t('Speaking practice') }}</h1>
       <p class="muted">{{ t('Listen to the phrase, record yourself saying it, then play both and compare. {n} phrases.', { n: phrases.length }) }}</p>
       <p class="muted small">{{ t('Your recordings stay on this device and are never sent anywhere.') }}</p>
@@ -99,7 +99,7 @@ onBeforeUnmount(stopSpeech)
     </section>
 
     <section v-else class="card intro">
-      <MeowCat mood="cheer" :size="140" />
+      <AppMascot mood="cheer" :size="140" />
       <h1>{{ t('Well spoken!') }}</h1>
       <p class="muted">{{ t('You practised {n} phrases out loud. Saying it is how it sticks.', { n: phrases.length }) }}</p>
       <div class="row">

@@ -866,9 +866,9 @@ export const A1: Unit[] = [
         tiles: ['Hai', 'un', 'gatto'], trTiles: ['آی', 'اون', 'گاتّو'],
       },
       {
-        fa: 'Il mio gatto si chiama Pishi.', tr: 'ایل میو گاتّو سی کیاما پیشی.', en: 'اسم گربه\u200cام پیشی است.',
-        alt: ['گربه\u200cی من اسمش پیشی است.', 'اسم گربه\u200cی من پیشی است.'],
-        tiles: ['Il', 'mio', 'gatto', 'si', 'chiama', 'Pishi'], trTiles: ['ایل', 'میو', 'گاتّو', 'سی', 'کیاما', 'پیشی'],
+        fa: 'Il mio gatto si chiama Micio.', tr: 'ایل میو گاتّو سی کیاما میچو.', en: 'اسم گربه\u200cام میچو است.',
+        alt: ['گربه\u200cی من اسمش میچو است.', 'اسم گربه\u200cی من میچو است.'],
+        tiles: ['Il', 'mio', 'gatto', 'si', 'chiama', 'Micio'], trTiles: ['ایل', 'میو', 'گاتّو', 'سی', 'کیاما', 'میچو'],
       },
       {
         fa: "C'è un uccello sulla finestra.", tr: 'چِ اون اوچِلّو سولّا فینِسترا.', en: 'یک پرنده روی پنجره است.',
@@ -906,7 +906,7 @@ export const A1: Unit[] = [
     },
     dialogue: [
       { who: 'Elena', fa: 'Reza, hai animali?', tr: 'رضا، آی آنیمالی؟', en: 'رضا، حیوان داری؟' },
-      { who: 'Reza', fa: 'Sì, ho un gatto. Si chiama Pishi.', tr: 'سی، اُ اون گاتّو. سی کیاما پیشی.', en: 'آره، یک گربه دارم. اسمش پیشی است.' },
+      { who: 'Reza', fa: 'Sì, ho un gatto. Si chiama Micio.', tr: 'سی، اُ اون گاتّو. سی کیاما میچو.', en: 'آره، یک گربه دارم. اسمش میچو است.' },
       { who: 'Elena', fa: 'Che bello! Di che colore è?', tr: 'که بِلّو! دی که کُلُره اِ؟', en: 'چه خوب! چه رنگی است؟' },
       { who: 'Reza', fa: 'È bianco e grigio. E tu?', tr: 'اِ بیانکو اِ گریجو. اِ تو؟', en: 'سفید و خاکستری است. تو چطور؟' },
       { who: 'Elena', fa: 'Io ho due cani e un coniglio!', tr: 'ایو اُ دوئه کانی اِ اون کُنیلیو!', en: 'من دو تا سگ و یک خرگوش دارم!' },

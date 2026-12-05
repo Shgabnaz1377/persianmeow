@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { castMember, faceUrl, avatarUrl, type Mood } from '@/content/cast.ts'
+import { castMember, faceUrl, avatarUrl, waveUrl, type Mood } from '@/content/cast.ts'
 import { castReaction, reactionTick } from '@/lib/castMood.ts'
 import type { VoiceId } from '@/content/speakers.ts'
 import { isSpeaking } from '@/lib/speech.ts'
@@ -12,7 +12,8 @@ import { isSpeaking } from '@/lib/speech.ts'
  *   opens and closes about 7 times a second (idle ↔ _talk). With prefers-reduced-motion it stays still.
  * - The bust also reacts to the learner (src/lib/castMood.ts): it waves hello, cheers after a right answer and
  *   looks sad or puzzled after a wrong one, talking with the matching face, and it breathes gently while idle.
- * The drawings are static files in public/characters/ (see src/content/cast.ts).
+ * The drawings are static files of each app (src/content/cast.ts): PersianMeow's in public/characters/, Bego Ciao's in
+ * public-begociao/cast/, where a speaker name gets its face by name and voice.
  */
 const props = withDefaults(defineProps<{
   name: string
@@ -26,7 +27,7 @@ const props = withDefaults(defineProps<{
   reacts?: boolean
 }>(), { kind: 'bust', text: undefined, voice: undefined, talking: false, reacts: true })
 
-const c = computed(() => castMember(props.name))
+const c = computed(() => castMember(props.name, props.voice))
 const base = import.meta.env.BASE_URL
 
 const reduced = ref(false)
@@ -55,7 +56,7 @@ const reaction = computed(() => (props.reacts ? castReaction.value : 'idle'))
 const mood = computed<Mood>(() => (reaction.value === 'wave' ? 'happy' : reaction.value))
 const stillUrl = computed(() => {
   if (!c.value) return ''
-  return reaction.value === 'wave' && !speaking.value ? `${base}characters/${c.value.id}_happy_wave.svg` : faceUrl(base, c.value.id, mood.value)
+  return reaction.value === 'wave' && !speaking.value ? waveUrl(base, c.value.id) : faceUrl(base, c.value.id, mood.value)
 })
 const talkUrl = computed(() => (c.value ? faceUrl(base, c.value.id, mood.value, true) : ''))
 
@@ -66,7 +67,7 @@ watch(() => (props.kind === 'bust' && props.reacts ? c.value?.id : undefined), (
     new Image().src = faceUrl(base, id, m)
     new Image().src = faceUrl(base, id, m, true)
   }
-  new Image().src = `${base}characters/${id}_happy_wave.svg`
+  new Image().src = waveUrl(base, id)
 }, { immediate: true })
 
 // A short movement for each reaction (Web Animations, so the gentle idle breathing in CSS keeps going after).
@@ -95,13 +96,13 @@ onBeforeUnmount(() => {
     class="cast-avatar"
     :class="{ speaking }"
     :src="avatarUrl(base, c.id)"
-    :alt="c.name"
+    :alt="name"
     loading="lazy"
     decoding="async"
     width="64"
     height="64"
   />
-  <span v-else-if="c" ref="bust" class="cast-bust" :class="[{ speaking }, 'r-' + reaction]" role="img" :aria-label="c.name">
+  <span v-else-if="c" ref="bust" class="cast-bust" :class="[{ speaking }, 'r-' + reaction]" role="img" :aria-label="name">
     <img :src="stillUrl" alt="" decoding="async" :class="{ off: open }" />
     <img :src="talkUrl" alt="" decoding="async" class="talk" :class="{ off: !open }" />
   </span>

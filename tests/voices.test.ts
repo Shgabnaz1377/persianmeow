@@ -15,7 +15,7 @@ const unit = (id: string, lines: [string, string][]): Unit =>
   ({ id, dialogue: lines.map(([who, fa]) => ({ who, fa, tr: '', en: '' })) }) as unknown as Unit
 
 describe('speaker genders', () => {
-  it('knows names, titles and per-unit roles', () => {
+  it.runIf(APP.id === 'persianmeow')('knows names, titles and per-unit roles', () => {
     expect(genderOf('Artemis')).toBe('f')
     expect(genderOf('Ali')).toBe('m')
     expect(genderOf('Mr Rostami')).toBe('m')
@@ -24,13 +24,27 @@ describe('speaker genders', () => {
     expect(genderOf('Somebody')).toBeUndefined()
   })
 
+  it.runIf(APP.id === 'begociao')('knows Bego Ciao’s names, titles and per-unit roles', () => {
+    // Bego Ciao has its own speakers, not PersianMeow's cast (Artemis, Kourosh… are not in its build)
+    expect(genderOf('Sara')).toBe('f')
+    expect(genderOf('Reza')).toBe('m')
+    expect(genderOf('Marta')).toBe('f')
+    expect(genderOf('Signor Bianchi')).toBe('m')
+    expect(genderOf('Signora Rossi')).toBe('f')
+    expect(genderOf('Agente', 'a2-home')).toBe('m')
+    expect(genderOf('Agente', 'study-arrivo')).toBe('f')
+    expect(genderOf('Artemis')).toBeUndefined()
+    expect(genderOf('Somebody')).toBeUndefined()
+  })
+
   it('gives each speaker a voice of their own gender, and two same-gender speakers different voices', () => {
     // The bug Shabnaz found: a woman (then Neda, now Saba) answered Ali in a male voice.
-    const past = dialogueVoices(unit('x', [['Ali', 'سلام صبا!'], ['Saba', 'سلام!']]))
-    expect(past.get('Ali')).toBe('m')
-    expect(past.get('Saba')).toBe('f')
-    const twoWomen = dialogueVoices(unit('x', [['Artemis', 'a'], ['Sara', 'b']]))
-    expect(twoWomen.get('Artemis')).toBe('f')
+    const [man, woman, woman2] = APP.id === 'persianmeow' ? ['Ali', 'Saba', 'Artemis'] : ['Reza', 'Sara', 'Marta']
+    const past = dialogueVoices(unit('x', [[man, 'سلام!'], [woman, 'سلام!']]))
+    expect(past.get(man)).toBe('m')
+    expect(past.get(woman)).toBe('f')
+    const twoWomen = dialogueVoices(unit('x', [[woman2, 'a'], ['Sara', 'b']]))
+    expect(twoWomen.get(woman2)).toBe('f')
     expect(twoWomen.get('Sara')).toBe('f2')
   })
 

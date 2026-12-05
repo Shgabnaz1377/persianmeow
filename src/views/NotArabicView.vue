@@ -4,7 +4,7 @@ import { lang, t } from '@/i18n/index.ts'
 import AppIcon from '@/components/AppIcon.vue'
 import FaText from '@/components/FaText.vue'
 import FoldSection from '@/components/FoldSection.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import SpeakButton from '@/components/SpeakButton.vue'
 
 const mean = (x: { en: string; it: string }) => (lang() === 'it' ? x.it : x.en)
@@ -14,7 +14,7 @@ const mean = (x: { en: string; it: string }) => (lang() === 'it' ? x.it : x.en)
   <main class="wrap page na">
     <RouterLink to="/alphabet" class="back"><AppIcon name="arrow" /> {{ t('Alphabet') }}</RouterLink>
     <section class="card hero">
-      <MeowCat mood="think" :size="64" class="hero-cat" />
+      <AppMascot mood="think" :size="64" class="hero-cat" />
       <div>
         <h1>{{ t('Persian is not Arabic') }}</h1>
         <p class="muted">{{ t('Persian borrowed the Arabic alphabet and many words, but it is an Indo-European language: a distant cousin of English and Italian. Its grammar is much closer to theirs than to Arabic.') }}</p>

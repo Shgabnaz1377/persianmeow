@@ -7,7 +7,7 @@ import {
 } from '@/lib/account.ts'
 import PasswordInput from '@/components/PasswordInput.vue'
 import SocialButtons from '@/components/SocialButtons.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { flagOn } from '@/lib/pron.ts'
 import { APP } from '@/app.ts'
@@ -183,7 +183,7 @@ const statusText = computed(() => {
     </div>
     <div class="title-row">
       <h1>{{ account.user ? t('Your account') : mode === 'signup' ? t('Create your free account') : t('Sign in') }}</h1>
-      <MeowCat :mood="account.user ? 'happy' : gated ? 'cheer' : 'wave'" :size="72" />
+      <AppMascot :mood="account.user ? 'happy' : gated ? 'cheer' : 'wave'" :size="72" />
     </div>
 
     <section v-if="!account.enabled" class="card block">

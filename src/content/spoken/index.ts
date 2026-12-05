@@ -1,3 +1,4 @@
+import { APP_ID } from '../../app.ts'
 import { SPOKEN_A1 } from './a1.ts'
 import { SPOKEN_A2 } from './a2.ts'
 import { SPOKEN_COUPLES } from './couples.ts'
@@ -23,4 +24,6 @@ export const SPOKEN: Record<string, string> = { ...SPOKEN_OTHER, ...SPOKEN_B1, .
  * Sara's promise on Instagram is that every phrase shows the colloquial form next to the written one.
  * A1–A2 and the For-couples track are shown only, never recorded (see SPOKEN above).
  */
-export const SPOKEN_SHOWN: Record<string, string> = { ...SPOKEN_A1, ...SPOKEN_A2, ...SPOKEN_COUPLES, ...SPOKEN }
+export const SPOKEN_SHOWN: Record<string, string> =
+  // Spoken Persian only: in Bego Ciao the target language is Italian, so the build leaves the map out.
+  APP_ID === 'begociao' ? {} : { ...SPOKEN_A1, ...SPOKEN_A2, ...SPOKEN_COUPLES, ...SPOKEN }

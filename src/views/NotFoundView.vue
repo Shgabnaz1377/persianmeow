@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import { APP } from '@/app.ts'
 import { t } from '@/i18n/index.ts'
 import { onMounted, ref } from 'vue'
@@ -31,9 +31,9 @@ onMounted(async () => {
 
 <template>
   <main class="wrap page nf">
-    <MeowCat mood="think" :size="140" />
-    <p class="fa keep big" :lang="APP.target" :dir="APP.targetDir">{{ APP.pishi.notFound.fa }}</p>
-    <p class="muted">{{ APP.pishi.notFound.tr }} {{ t('(not found)') }}</p>
+    <AppMascot mood="think" :size="140" />
+    <p class="fa keep big" :lang="APP.target" :dir="APP.targetDir">{{ APP.mascot.lines.notFound.fa }}</p>
+    <p class="muted">{{ APP.mascot.lines.notFound.tr }} {{ t('(not found)') }}</p>
     <h1>{{ t('This page does not exist') }}</h1>
     <p v-if="checking" class="muted small" role="status">{{ t('Checking for a newer version of the app…') }}</p>
     <RouterLink class="btn primary" to="/">{{ t('Back to the course') }}</RouterLink>

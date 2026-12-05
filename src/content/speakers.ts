@@ -1,5 +1,6 @@
 import type { Unit } from './types.ts'
-import { CAST } from './cast.ts'
+import { APP_ID } from '../app.ts'
+import { PERSIAN_CAST } from './castPersian.ts'
 
 export type Gender = 'f' | 'm'
 
@@ -7,12 +8,15 @@ export type Gender = 'f' | 'm'
  * Who speaks in the dialogues, so every line gets a voice of the right gender.
  * PersianMeow's speakers are the 26 people of the cast (src/content/cast.ts, from characters.json),
  * the track family included (mum Leila, dad Babak, the learners Aria and Venus).
- * Bego Ciao keeps its Italian names (and its Sara); a few role nouns with no gender (Cliente, Agente…) are set per unit.
+ * Bego Ciao keeps its own speaker names (each gets a face from its cast: src/courses/begociao/cast.ts BEGO_FACES);
+ * a few role nouns with no gender (Cliente, Agente…) are set per unit.
  * scripts/check-voices.ts fails if a dialogue speaker is missing here, or a PersianMeow speaker is not in the cast.
  */
 const NAMES: Record<string, Gender> = {
   // The PersianMeow cast
-  ...Object.fromEntries(CAST.map((c) => [c.name, c.gender])),
+  ...Object.fromEntries((APP_ID === 'persianmeow' ? PERSIAN_CAST : []).map((c) => [c.name, c.gender])),
+  // Bego Ciao's Persian speakers that PersianMeow's cast also has
+  ...(APP_ID === 'begociao' ? { Sara: 'f', Arash: 'm', Babak: 'm' } as const : {}),
   // Bego Ciao: the Iranian learners in Italy (Sara, Arash and Babak are cast names too)
   Nima: 'm', Omid: 'm', Reza: 'm',
   // Italian names (Bego Ciao)

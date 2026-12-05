@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { account } from '@/lib/account.ts'
 import { follow, parseFriendCode, previewCode, type Preview } from '@/lib/friends.ts'
 import AppIcon from '@/components/AppIcon.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import { t } from '@/i18n/index.ts'
 
 /** An invite link (/#/friend/<code>): when signed in, offers to follow the learner who shared it. */
@@ -43,7 +43,7 @@ async function go() {
   <main class="wrap page friend">
     <div class="title-row">
       <h1>{{ t('A friend invited you') }}</h1>
-      <MeowCat :mood="done ? 'cheer' : 'wave'" :size="64" />
+      <AppMascot :mood="done ? 'cheer' : 'wave'" :size="64" />
     </div>
 
     <section v-if="!code" class="card block">

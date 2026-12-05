@@ -120,7 +120,8 @@ export function completedMonths(p: Progress): string[] {
 }
 
 /** Why the learner is learning (asked on the first visit; Khorshid uses it). */
-export const REASONS = ['family', 'partner', 'travel', 'culture', 'heritage', 'other'] as const
+// 'study' is offered in Bego Ciao only (src/lib/welcome.ts): it opens the Learn page on the Study and live in Italy track.
+export const REASONS = ['family', 'partner', 'travel', 'culture', 'heritage', 'study', 'other'] as const
 export type Reason = (typeof REASONS)[number] | ''
 export const cleanReason = (r: unknown): Reason => (REASONS as readonly unknown[]).includes(r) ? (r as Reason) : ''
 

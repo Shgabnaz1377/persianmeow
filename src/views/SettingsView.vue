@@ -7,7 +7,7 @@ import { account } from '@/lib/account.ts'
 import { LANGS, t } from '@/i18n/index.ts'
 import InstallCard from '@/components/InstallCard.vue'
 import FoldSection from '@/components/FoldSection.vue'
-import { APP } from '@/app.ts'
+import { APP, APP_ID, NAMES } from '@/app.ts'
 import { isNative } from '@/lib/platform.ts'
 import { reminder, reminderNote, setReminder } from '@/lib/reminders.ts'
 import { parseTime } from '@/lib/reminderTime.ts'
@@ -115,13 +115,13 @@ function restore() {
         <label class="check"><input id="reminder" type="checkbox" :checked="reminder.on" :disabled="!isNative" @change="toggleReminder" /> {{ t('Daily reminder') }}</label>
         <input id="reminder-time" type="time" :value="reminder.time" :aria-label="t('Reminder time')" :disabled="!isNative || !reminder.on" @change="setReminderTime" />
       </div>
-      <p class="muted small">{{ isNative ? (APP.id === 'persianmeow' ? t('A check-in from Khorshid, your coach, once a day, skipped on days you have already practised.') : t('A nudge from Pishi once a day, skipped on days you have already practised.')) : t('Reminders work in the Android and iPhone app.') }}</p>
+      <p class="muted small">{{ isNative ? (APP_ID === 'persianmeow' ? t('A check-in from {coach}, your coach, once a day, skipped on days you have already practised.', NAMES) : t('A nudge from {mascot} once a day, skipped on days you have already practised.', NAMES)) : t('Reminders work in the Android and iPhone app.') }}</p>
       <p v-if="reminderNote" class="small" role="status">{{ reminderNote }}</p>
       <label class="check"><input id="relaxed" v-model="P.settings.relaxed" type="checkbox" /> {{ t('Relaxed mode: no hearts, mistakes cost nothing') }}</label>
       <p class="muted small">{{ t('On by default. Turn it off to play with five hearts a day.') }}</p>
       <label class="check"><input id="sfx" v-model="P.settings.sfx" type="checkbox" /> {{ t('Sound effects') }}</label>
       <label class="check"><input id="motivation" v-model="P.settings.motivation" type="checkbox" /> {{ t('Motivational messages') }}</label>
-      <p class="muted small">{{ APP.id === 'persianmeow' ? t('Khorshid’s and Pishi’s pep lines, and the streak celebrations.') : t('Pishi’s pep lines and the streak celebrations.') }}</p>
+      <p class="muted small">{{ t('{coach}’s and {mascot}’s pep lines, and the streak celebrations.', NAMES) }}</p>
       <p class="eyebrow">{{ t('Why I am learning') }}</p>
       <div class="seg" role="radiogroup" :aria-label="t('Why I am learning')">
         <template v-for="r in reasonOptions()" :key="r.id">
@@ -136,7 +136,7 @@ function restore() {
         <label class="check"><input id="no-speak" type="checkbox" :checked="paused('speak')" @change="togglePause('speak', $event)" /> {{ t("Can't speak now: no speaking exercises for an hour") }}</label>
         <p v-if="paused('speak')" class="muted small">{{ t('Speaking exercises come back at {time}.', { time: untilTime(P.settings.noSpeakUntil) }) }}</p>
       </template>
-      <template v-if="APP.id === 'persianmeow'">
+      <template v-if="APP_ID === 'persianmeow'">
         <p class="eyebrow">{{ t('Voice for single words') }}</p>
         <div class="seg" role="radiogroup" :aria-label="t('Voice for single words')">
           <template v-for="[v, label] in wordVoices" :key="v">
@@ -195,7 +195,7 @@ function restore() {
       {{ t('{app} is free and open source. The course content was written with AI help and is being reviewed by native speakers; if you spot a mistake,', { app: APP.fullName }) }}
       <a href="https://github.com/Shgabnaz1377/persianmeow/issues" target="_blank" rel="noopener">{{ t('open an issue on GitHub') }}</a>.
     </p>
-    <section v-if="APP.id === 'persianmeow'" class="card support">
+    <section v-if="APP_ID === 'persianmeow'" class="card support">
       <p>{{ t('{app} is free, with no ads. If it helps you, a small tip keeps it that way and pays for native speakers to review the audio.', { app: APP.fullName }) }}</p>
       <a class="btn primary sm" href="https://ko-fi.com/persianmeow" target="_blank" rel="noopener">{{ t('Support PersianMeow') }}</a>
     </section>

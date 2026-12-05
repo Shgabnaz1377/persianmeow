@@ -1,5 +1,5 @@
 import type { Unit } from '../types.ts'
-import { APP } from '../../app.ts'
+import { APP_ID } from '../../app.ts'
 import { CULTURE } from './culture.ts'
 import { COUPLES } from './couples.ts'
 import { CULTURE_IT } from '../../courses/begociao/culture.ts'
@@ -20,7 +20,7 @@ export interface Track {
   units: Unit[]
 }
 
-export const TRACKS: Track[] = APP.id === 'persianmeow'
+export const TRACKS: Track[] = APP_ID === 'persianmeow'
   ? [
       { id: 'culture', name: 'Culture', fa: 'فرهنگ', tr: 'farhang', units: CULTURE,
         blurb: 'Nowruz and the haft-sin, tea and tahdig, ta\'ârof at the door and at the table, Yalda night.' },

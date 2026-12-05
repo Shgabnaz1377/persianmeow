@@ -1,5 +1,6 @@
-// Renders the 1200×630 sharing image (og:image) with Pishi for each app.
-// Usage: node scripts/make-og.ts  (both apps; needs Playwright's Chromium)
+// Renders PersianMeow's 1200×630 sharing image (og:image) with Pishi.
+// Usage: node scripts/make-og.ts  (needs Playwright's Chromium)
+// Bego Ciao's comes from the owner's logo, with its other art: node scripts/make-bego-art.mjs <BegoCiao_assets>.
 // When the character cast lands, the family scene can join Pishi here; Pishi stays the mascot.
 import { chromium } from '@playwright/test'
 import { catSvg } from '../src/lib/cat.ts'
@@ -14,14 +15,6 @@ const apps = [
     sub: 'Finglish for every word, a real Persian voice, culture and dialogues.',
     fa: 'سلام! من پیشی‌ام', tr: 'salâm! man Pishi-am',
     brand: ['Persian', 'Meow'],
-  },
-  {
-    out: 'public-begociao/og-image.png', collar: 'italian' as const, dir: 'rtl',
-    kicker: 'رایگان · A1 تا B2',
-    title: 'ایتالیایی یاد بگیر<br>با پیشی',
-    sub: 'تلفظ هر کلمه با حروف فارسی و صدای واقعی ایتالیایی.',
-    fa: 'Ciao! Sono Pishi.', tr: 'چائو! سونو پیشی',
-    brand: ['Bego', 'Ciao'],
   },
 ]
 

@@ -6,7 +6,7 @@ import { account, initAccount } from '@/lib/account.ts'
 import { initLeague } from '@/lib/league.ts'
 import { initFriends } from '@/lib/friends.ts'
 import AppIcon from '@/components/AppIcon.vue'
-import MeowCat from '@/components/MeowCat.vue'
+import AppMascot from '@/components/AppMascot.vue'
 import { setLang, t, tn } from '@/i18n/index.ts'
 import { applyCourseLang } from '@/content/localize.ts'
 import { APP } from '@/app.ts'
@@ -87,7 +87,7 @@ const nav = computed(() => [
   <header v-if="chrome" class="top">
     <div class="top-in" :class="{ boosting: boostMs() > 0, installable: showInstall }">
       <RouterLink to="/" class="brand" :aria-label="t('{app}, home', { app: APP.fullName })">
-        <MeowCat face :size="32" class="mark" />
+        <AppMascot face :size="32" class="mark" />
         <span class="name" dir="ltr">{{ APP.name[0] }}<span class="name-2">{{ APP.name[1] }}</span></span>
         <span class="fa-brand brand-fa" lang="fa" dir="rtl">{{ APP.brandFa }}</span>
       </RouterLink>

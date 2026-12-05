@@ -2,10 +2,10 @@
 import { computed, watch } from 'vue'
 import { P, milestone } from '@/lib/store.ts'
 import { MILESTONE_FISH } from '@/lib/motivation.ts'
-import { APP } from '@/app.ts'
+import { APP, NAMES } from '@/app.ts'
 import { t } from '@/i18n/index.ts'
 import BottomSheet from './BottomSheet.vue'
-import MeowCat from './MeowCat.vue'
+import AppMascot from './AppMascot.vue'
 import ShareButton from './ShareButton.vue'
 
 /**
@@ -17,7 +17,7 @@ watch(() => [milestone.value, P.settings.motivation] as const, ([m, on]) => { if
 
 const n = computed(() => milestone.value ?? 0)
 const line = computed(() =>
-  n.value >= 365 ? t('A whole year, every single day. Pishi is speechless.')
+  n.value >= 365 ? t('A whole year, every single day. {mascot} is speechless.', NAMES)
     : n.value >= 100 ? t('One hundred days! You are a legend.')
       : n.value >= 50 ? t('Fifty days in a row. That is a real habit.')
         : n.value >= 30 ? t('A whole month without missing a day!')
@@ -29,12 +29,12 @@ const close = () => { milestone.value = null }
 <template>
   <BottomSheet :open="open" labelledby="ms-title" @close="close">
     <div v-if="open" class="ms">
-      <MeowCat mood="cheer" :size="130" class="ms-cat" />
+      <AppMascot mood="cheer" :size="130" class="ms-cat" />
       <p class="ms-flame" aria-hidden="true">🔥 <b>{{ n }}</b></p>
       <h2 id="ms-title" class="ms-title">{{ t('{n}-day streak!', { n }) }}</h2>
-      <div class="ms-fa fa keep" :lang="APP.target" :dir="APP.targetDir">{{ APP.pishi.cheer.fa }}</div>
+      <div class="ms-fa fa keep" :lang="APP.target" :dir="APP.targetDir">{{ APP.mascot.lines.cheer.fa }}</div>
       <p class="muted">{{ line }}</p>
-      <p class="ms-fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for Pishi', { n: MILESTONE_FISH[n] ?? 0 }) }}</p>
+      <p class="ms-fish" role="status"><span aria-hidden="true">🐟</span> {{ t('+{n} fish for {mascot}', { ...NAMES, n: MILESTONE_FISH[n] ?? 0 }) }}</p>
       <div class="ms-acts">
         <ShareButton card :text="shareLine" />
         <button type="button" class="btn primary" @click="close">{{ t('Continue') }}</button>

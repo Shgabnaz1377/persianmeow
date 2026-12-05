@@ -1109,4 +1109,15 @@ export const IT: Record<string, string> = {
   "Ciao, ciao?": "Ciao, ciao?",
   "Every word brings your studies in Italy closer.": "Ogni parola ti avvicina ai tuoi studi in Italia.",
   "Study": "Studio",
+  // The move to the app's own address (components/MoveBanner.vue).
+  "New address": "Nuovo indirizzo",
+  "You moved to the new address": "Hai già fatto il trasloco al nuovo indirizzo",
+  "{app} has a new address": "{app} ha un nuovo indirizzo",
+  "Your progress is there now. Open the new address to keep learning.": "Ora i tuoi progressi sono lì. Apri il nuovo indirizzo per continuare a imparare.",
+  "Move there in one tap: your lessons, XP and streak come with you.": "Spostati lì con un tocco: lezioni, XP e serie vengono con te.",
+  "Open the new address": "Apri il nuovo indirizzo",
+  "Move to the new address": "Passa al nuovo indirizzo",
+  "Your progress moved ✓": "I tuoi progressi sono stati spostati ✓",
+  "You already had more progress here, so it was kept.": "Qui avevi già più progressi, quindi sono stati mantenuti.",
+  "That move link could not be read. Open the old address and try again.": "Non è stato possibile leggere il link del trasloco. Apri il vecchio indirizzo e riprova.",
 }

@@ -1,3 +1,4 @@
+import { pendingMove, takeMove } from './lib/move.ts'
 import { createApp } from 'vue'
 import { App as NativeApp } from '@capacitor/app'
 import App from './App.vue'
@@ -15,9 +16,15 @@ import '@fontsource/vazirmatn/500.css'
 import '@fontsource/vazirmatn/700.css'
 import './styles/base.css'
 
-createApp(App).use(router).mount('#app')
+// A learner coming from the old address brings their progress in the link (#move=…, already taken out of the
+// address bar by lib/move.ts): import it, then reload so the store starts from it. The app is not started first,
+// so nothing writes the old progress back in between.
+if (pendingMove) void takeMove(pendingMove).finally(() => location.reload())
+else createApp(App).use(router).mount('#app')
 
-if (isNative) {
+if (pendingMove) {
+  // Nothing else starts: the page is about to reload (above).
+} else if (isNative) {
   // Android back button: go back inside the app, and leave it from the home screen.
   void NativeApp.addListener('backButton', ({ canGoBack }) => {
     if (router.currentRoute.value.name !== 'home' && canGoBack) router.back()

@@ -20,7 +20,7 @@ const APPS = {
     favicon: '<link rel="icon" href="./favicon.svg" type="image/svg+xml" />',
     includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
     outDir: 'dist',
-    url: 'https://shgabnaz1377.github.io/persianmeow/',
+    url: 'https://persianmeow.shabnazghaffari.com/',
     ogTitle: 'PersianMeow · Learn Persian with Pishi the cat',
     keywords: 'learn Persian free, learn Persian, learn Farsi, Persian course, Farsi lessons, Persian alphabet, Finglish, Persian for beginners, Persian for couples, Nowruz, PersianMeow, impara il persiano, imparare il persiano, imparare il farsi, corso di persiano gratis',
     staticHtml: `<main style="max-width:680px;margin:0 auto;padding:24px 16px;font-family:system-ui,sans-serif;line-height:1.6">
@@ -42,7 +42,7 @@ const APPS = {
     favicon: '<link rel="icon" href="./favicon.ico" sizes="48x48" />',
     includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
     outDir: 'dist-begociao',
-    url: 'https://shgabnaz1377.github.io/persianmeow/begociao/',
+    url: 'https://begociao.shabnazghaffari.com/',
     ogTitle: 'Bego Ciao · بگو چائو · یادگیری زبان ایتالیایی با پیتزی',
     keywords: 'یادگیری ایتالیایی, آموزش زبان ایتالیایی, زبان ایتالیایی رایگان, ایتالیایی برای فارسی زبانان, learn Italian for Persian speakers, Bego Ciao, بگو چائو',
     staticHtml: `<main dir="rtl" style="max-width:680px;margin:0 auto;padding:24px 16px;font-family:Tahoma,system-ui,sans-serif;line-height:1.8">

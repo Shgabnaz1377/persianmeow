@@ -1109,4 +1109,15 @@ export const FA_BEGO: Record<string, string> = {
   "Ciao, ciao?": "چائو، چائو؟",
   "Every word brings your studies in Italy closer.": "هر کلمه تو را به تحصیل در ایتالیا نزدیک‌تر می‌کند.",
   "Study": "تحصیل",
+  // The move to the app's own address (components/MoveBanner.vue).
+  "New address": "آدرس جدید",
+  "You moved to the new address": "به آدرس جدید منتقل شدی",
+  "{app} has a new address": "{app} آدرس جدید دارد",
+  "Your progress is there now. Open the new address to keep learning.": "پیشرفتت حالا آنجاست. برای ادامهٔ یادگیری، آدرس جدید را باز کن.",
+  "Move there in one tap: your lessons, XP and streak come with you.": "با یک ضربه به آنجا برو: درس‌ها، امتیاز و روزهای پیاپی‌ات هم با تو می‌آیند.",
+  "Open the new address": "باز کردن آدرس جدید",
+  "Move to the new address": "انتقال به آدرس جدید",
+  "Your progress moved ✓": "پیشرفتت منتقل شد ✓",
+  "You already had more progress here, so it was kept.": "اینجا از قبل پیشرفت بیشتری داشتی، پس همان نگه داشته شد.",
+  "That move link could not be read. Open the old address and try again.": "لینک انتقال خوانده نشد. آدرس قدیمی را باز کن و دوباره امتحان کن.",
 }

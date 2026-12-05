@@ -70,7 +70,7 @@ const PERSIANMEOW: AppProfile = {
   storage: 'bale-farsi', // first name of the app; kept so saved progress is never lost
   ttsLang: 'fa-IR',
   alphabet: true,
-  webUrl: 'https://shgabnaz1377.github.io/persianmeow/',
+  webUrl: 'https://persianmeow.shabnazghaffari.com/',
   instagram: 'https://www.instagram.com/persianmeowacademy/',
   appId: 'com.shabnazghaffari.persianmeow',
   mascot: {
@@ -100,7 +100,7 @@ const BEGOCIAO: AppProfile = {
   storage: 'bego-ciao',
   ttsLang: 'it-IT',
   alphabet: false,
-  webUrl: 'https://shgabnaz1377.github.io/persianmeow/begociao/',
+  webUrl: 'https://begociao.shabnazghaffari.com/',
   instagram: 'https://www.instagram.com/begociaoacademy/',
   appId: 'com.shabnazghaffari.begociao',
   mascot: {

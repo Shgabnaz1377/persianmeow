@@ -166,7 +166,7 @@ jobs:
           test -n "$(ls files)"
       - name: Create the release once
         run: |
-          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --target "$GITHUB_SHA" --latest --title "PersianMeow and Bego Ciao apps (latest)" --notes "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://shgabnaz1377.github.io/persianmeow/#/download"
+          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --target "$GITHUB_SHA" --latest --title "PersianMeow and Bego Ciao apps (latest)" --notes "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://persianmeow.shabnazghaffari.com/#/download"
       - name: Upload the files
         run: |
           gh release upload app-latest files/* --clobber
@@ -182,7 +182,7 @@ jobs:
           pm=$([ -f files/PersianMeow.apk ] && echo "$RUN" || keep android-persianmeow)
           bc=$([ -f files/BegoCiao.apk ] && echo "$RUN" || keep android-begociao)
           {
-            echo "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://shgabnaz1377.github.io/persianmeow/#/download"
+            echo "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://persianmeow.shabnazghaffari.com/#/download"
             echo
             echo "build: $RUN"
             if [ -n "$pm" ]; then echo "android-persianmeow: $pm"; fi

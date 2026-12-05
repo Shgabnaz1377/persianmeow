@@ -276,7 +276,7 @@ describe('sharing', () => {
     expect(await shareText('Hi', {})).toBe('failed')
   })
   it('links to the app', () => {
-    if (APP.id === 'persianmeow') expect(APP.webUrl).toBe('https://shgabnaz1377.github.io/persianmeow/')
+    expect(APP.webUrl).toBe(APP.id === 'persianmeow' ? 'https://persianmeow.shabnazghaffari.com/' : 'https://begociao.shabnazghaffari.com/')
   })
 })
 

@@ -2,7 +2,7 @@
 
 <img src="public/icon-192.png" width="96" alt="Pishi, the PersianMeow cat" align="right" />
 
-**Live:** https://shgabnaz1377.github.io/persianmeow/ · **Android test build:** see [Releases](https://github.com/Shgabnaz1377/persianmeow/releases)
+**Live:** https://persianmeow.shabnazghaffari.com/ (Bego Ciao: https://begociao.shabnazghaffari.com/) · **Android test build:** see [Releases](https://github.com/Shgabnaz1377/persianmeow/releases)
 
 PersianMeow is a free app that teaches Persian to English speakers, from first letters to upper-intermediate reading, with **Pishi** (<span lang="fa">پیشی</span>, "kitty"), a Persian cat who cheers you on. It runs entirely in the browser; progress is saved locally.
 
@@ -44,7 +44,7 @@ Without configuration PersianMeow is fully offline and keeps progress in the bro
 
 1. Create a [Supabase](https://supabase.com) project.
 2. In its SQL editor, run [`supabase/schema.sql`](supabase/schema.sql): one `progress` row per learner, with row level security so each learner can only read and write their own row.
-3. Under Authentication → URL Configuration, add the site URL (e.g. `https://shgabnaz1377.github.io/persianmeow/`) to the redirect URLs.
+3. Under Authentication → URL Configuration, add the site URLs (`https://persianmeow.shabnazghaffari.com/`, `https://begociao.shabnazghaffari.com/`, and the old `https://shgabnaz1377.github.io/persianmeow/` while it still serves learners) to the redirect URLs.
 4. Set the repository variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (Settings → Secrets and variables → Actions → Variables). Both are public by design. Locally, put them in `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 
 Sign-in uses a one-time email link (PKCE). Signing out clears the device so the next learner starts fresh.
@@ -52,6 +52,10 @@ Sign-in uses a one-time email link (PKCE). Signing out clears the device so the 
 ## Content quality
 
 The course content was drafted with AI assistance and checked automatically (`npm run check:content`) for structure: every sentence's tiles rebuild the sentence, every exercise has exactly one right answer, ZWNJ is used where Persian needs it. It still needs review by a native speaker; spoken vs written forms, transliteration choices and the quoted poetry are the places most worth checking. Corrections are very welcome as issues or pull requests: the whole course is plain TypeScript in [`src/content/`](src/content/).
+
+## Moving from the old address
+
+The apps now live at their own addresses. On the old one (`shgabnaz1377.github.io`) a card says so, with a "Move to the new address" button: it opens the new address with the learner's saved progress in the link's `#fragment` (never sent to any server), and the new address imports it before the app starts, keeping whichever copy has more progress and saving the other aside (`src/lib/move.ts`, `src/components/MoveBanner.vue`).
 
 ## Develop
 

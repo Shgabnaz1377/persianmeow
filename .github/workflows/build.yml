@@ -276,7 +276,6 @@ jobs:
       # The Android app reads its line here to offer an update (src/lib/appUpdate.ts). An app whose APK did not
       # build this time keeps its previous number, so nobody is sent to download the same APK again.
       - name: Write the build numbers into the release notes
-        env:
         run: |
           RUN=$((GITHUB_RUN_NUMBER + RUN_OFFSET))
           old="$(gh release view app-latest --json body -q .body | tr -d '\r')"

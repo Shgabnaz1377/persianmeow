@@ -1,0 +1,336 @@
+name: Build PersianMeow and Bego Ciao
+
+# The code lives in the private repo Shgabnaz1377/persianmeow-app. This public repo only builds it, read with a
+# read-only deploy key (secret SOURCE_DEPLOY_KEY), and serves the results: the website at
+# https://shgabnaz1377.github.io/persianmeow/ (Bego Ciao under /begociao/) and the app downloads in the
+# "app-latest" release. Runs every 20 minutes and builds only when the private main has moved since built.txt.
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the source has not changed
+        type: boolean
+        default: false
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Build numbers go on from the old "Native apps" runs (last one 229), so installed apps keep updating.
+  RUN_OFFSET: 230
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.s.outputs.sha }}
+      changed: ${{ steps.s.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        env:
+          KEY: ${{ secrets.SOURCE_DEPLOY_KEY }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/key" && echo "$KEY" > "$RUNNER_TEMP/key"
+          sha=$(GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o StrictHostKeyChecking=accept-new" git ls-remote git@github.com:Shgabnaz1377/persianmeow-app.git refs/heads/main | cut -f1)
+          rm -f "$RUNNER_TEMP/key"
+          test -n "$sha"
+          built=$(cat built.txt 2>/dev/null || echo none)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" != "$built" ] || [ "${{ inputs.force }}" = "true" ]; then echo changed=true >> "$GITHUB_OUTPUT"; else echo changed=false >> "$GITHUB_OUTPUT"; fi
+          echo "source main $sha, built $built"
+
+  web:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      VITE_AUTH_PROVIDERS: ${{ vars.AUTH_PROVIDERS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Shgabnaz1377/persianmeow-app
+          ref: ${{ needs.check.outputs.sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build PersianMeow (site root) and Bego Ciao (/begociao/)
+        run: |
+          npm run build
+          npm run build:bego
+          cp -r dist-begociao dist/begociao
+          find dist -name '*.map' -delete
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  pages:
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # Remember what was built. The commit also keeps this repo active, so GitHub does not switch the schedule off.
+  mark:
+    needs: [check, pages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo "${{ needs.check.outputs.sha }}" > built.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add built.txt
+          git diff --cached --quiet || (git commit -m "Built ${{ needs.check.outputs.sha }}" && git push)
+
+  android:
+    name: Android ${{ matrix.app.name }} (APK)
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - { id: persianmeow, name: PersianMeow, build: build, project: android }
+          - { id: begociao, name: Bego Ciao, build: 'build:bego', project: native/begociao/android }
+    env:
+      APP: ${{ matrix.app.id }}
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # Sign-in buttons shown (repo variable AUTH_PROVIDERS, e.g. "google"); each must be switched on in Supabase.
+      VITE_AUTH_PROVIDERS: ${{ vars.AUTH_PROVIDERS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Shgabnaz1377/persianmeow-app
+          ref: ${{ needs.check.outputs.sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+      - name: Build number (continues the numbers of the old builds)
+        shell: bash
+        run: n=$((GITHUB_RUN_NUMBER + RUN_OFFSET)); echo "BUILD_NUMBER=$n" >> "$GITHUB_ENV"; echo "VITE_APP_BUILD=$n" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: npm ci
+      - name: Build the web app
+        run: npm run ${{ matrix.app.build }}
+      - run: npx cap sync android
+      # Signed with the permanent key (repo secrets) so people can update without uninstalling.
+      # Without the key nothing is published: an unsigned APK could not update the installed app.
+      - name: Build APK
+        working-directory: ${{ matrix.app.project }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            ANDROID_KEYSTORE="$RUNNER_TEMP/upload.p12" ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/app.apk"
+            "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" verify --print-certs "$GITHUB_WORKSPACE/app.apk" | grep -i "certificate DN\|SHA-256"
+            rm -f "$RUNNER_TEMP/upload.p12"
+          else
+            echo "::warning::No signing key (secret ANDROID_KEYSTORE_BASE64), so no APK is published this time."
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.id }}-android-apk
+          path: app.apk
+          if-no-files-found: ignore
+          retention-days: 30
+
+  desktop:
+    name: Desktop ${{ matrix.app.name }} (${{ matrix.os.name }})
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ${{ matrix.os.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - { id: persianmeow, name: PersianMeow, build: build }
+          - { id: begociao, name: Bego Ciao, build: 'build:bego' }
+        os:
+          - { name: Windows, runner: windows-latest, flag: --win }
+          - { name: Mac, runner: macos-latest, flag: --mac }
+          - { name: Linux, runner: ubuntu-latest, flag: --linux }
+    env:
+      APP: ${{ matrix.app.id }}
+      # The app's version (1.0.<run number>), which installed apps compare to update themselves (desktop/main.mjs).
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Shgabnaz1377/persianmeow-app
+          ref: ${{ needs.check.outputs.sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+      - name: Build number (continues the numbers of the old builds)
+        shell: bash
+        run: n=$((GITHUB_RUN_NUMBER + RUN_OFFSET)); echo "BUILD_NUMBER=$n" >> "$GITHUB_ENV"; echo "VITE_APP_BUILD=$n" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - name: Build the web app
+        run: npm run ${{ matrix.app.build }}
+      - run: npm ci
+        working-directory: desktop
+      - name: Pack the desktop app
+        working-directory: desktop
+        run: node build.mjs ${{ matrix.os.flag }}
+      - name: Start the app and check it loads
+        if: matrix.os.name == 'Linux'
+        run: xvfb-run --auto-servernum node desktop/smoke.mjs
+      # Installed apps update from these files (desktop/main.mjs); without them updates silently stop.
+      - name: Check the update files
+        if: matrix.os.name != 'Mac'
+        working-directory: desktop
+        shell: bash
+        run: |
+          ls out
+          suffix=""; if [ "$RUNNER_OS" = Linux ]; then suffix=-linux; fi
+          yml="out/$APP$suffix.yml"
+          cat "$yml"
+          grep -q "^version: 1\.0\.$BUILD_NUMBER\$" "$yml"
+          if [ "$RUNNER_OS" = Linux ]; then
+            grep "channel: $APP" out/linux-unpacked/resources/app-update.yml
+            npx --no-install asar list out/linux-unpacked/resources/app.asar | grep -q '/node_modules/electron-updater/package.json'
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.id }}-desktop-${{ matrix.os.name }}
+          path: |
+            desktop/out/*.exe
+            desktop/out/*.dmg
+            desktop/out/*.AppImage
+            desktop/out/*.yml
+            desktop/out/*.blockmap
+            !desktop/out/builder-debug.yml
+          if-no-files-found: error
+          retention-days: 30
+
+  # Every push to main refreshes the "app-latest" release, whose files the in-app Download page links to
+  # under fixed names. Whatever built is published, so one late Mac runner never holds back Android.
+  release:
+    name: Publish downloads (app-latest release)
+    if: needs.check.outputs.changed == 'true' && !cancelled()
+    needs: [check, android, desktop]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect files under their download names
+        run: |
+          mkdir -p files
+          [ -f artifacts/persianmeow-android-apk/app.apk ] && cp artifacts/persianmeow-android-apk/app.apk files/PersianMeow.apk
+          [ -f artifacts/begociao-android-apk/app.apk ] && cp artifacts/begociao-android-apk/app.apk files/BegoCiao.apk
+          find artifacts -path '*-desktop-*' -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.AppImage' -o -name '*.yml' -o -name '*.blockmap' \) ! -name 'builder-*' -exec cp {} files/ \;
+          ls -la files
+          test -n "$(ls files)"
+      - name: Create the release once
+        run: |
+          gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --target main --latest --title "PersianMeow and Bego Ciao apps (latest)" --notes "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://persianmeow.shabnazghaffari.com/#/download"
+      - name: Upload the files
+        run: |
+          gh release upload app-latest files/* --clobber
+      # The Android app reads its line here to offer an update (src/lib/appUpdate.ts). An app whose APK did not
+      # build this time keeps its previous number, so nobody is sent to download the same APK again.
+      - name: Write the build numbers into the release notes
+        env:
+        run: |
+          RUN=$((GITHUB_RUN_NUMBER + RUN_OFFSET))
+          old="$(gh release view app-latest --json body -q .body | tr -d '\r')"
+          keep() { printf '%s\n' "$old" | sed -nE "s/^$1: *([0-9]+).*/\1/p" | head -1; }
+          pm=$([ -f files/PersianMeow.apk ] && echo "$RUN" || keep android-persianmeow)
+          bc=$([ -f files/BegoCiao.apk ] && echo "$RUN" || keep android-begociao)
+          {
+            echo "Android, Windows, Mac and Linux apps, rebuilt on every change. Pick yours on the Download page: https://persianmeow.shabnazghaffari.com/#/download"
+            echo
+            echo "build: $RUN"
+            if [ -n "$pm" ]; then echo "android-persianmeow: $pm"; fi
+            if [ -n "$bc" ]; then echo "android-begociao: $bc"; fi
+          } > notes.md
+          cat notes.md
+          gh release edit app-latest --notes-file notes.md
+
+  ios:
+    name: iOS ${{ matrix.app.name }} (simulator build, unsigned)
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - { id: persianmeow, name: PersianMeow, build: build, project: ios/App }
+          - { id: begociao, name: Bego Ciao, build: 'build:bego', project: native/begociao/ios/App }
+    env:
+      APP: ${{ matrix.app.id }}
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+      # Sign in with Google / Apple / Facebook on iPhone: Apple requires its own button wherever Google is offered,
+      # so iOS has its own list (repo variable AUTH_PROVIDERS_IOS, e.g. "apple,google" once Apple is set up).
+      VITE_AUTH_PROVIDERS: ${{ vars.AUTH_PROVIDERS_IOS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Shgabnaz1377/persianmeow-app
+          ref: ${{ needs.check.outputs.sha }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+      - name: Build number (continues the numbers of the old builds)
+        shell: bash
+        run: n=$((GITHUB_RUN_NUMBER + RUN_OFFSET)); echo "BUILD_NUMBER=$n" >> "$GITHUB_ENV"; echo "VITE_APP_BUILD=$n" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the web app
+        run: npm run ${{ matrix.app.build }}
+      - run: npx cap sync ios
+      - name: Build for the iOS simulator
+        run: |
+          xcodebuild -project ${{ matrix.app.project }}/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          test "${PIPESTATUS[0]}" -eq 0
